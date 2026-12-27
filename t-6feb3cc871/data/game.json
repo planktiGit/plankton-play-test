@@ -1,0 +1,18 @@
+{
+ "name": "Speed Test",
+ "version": "0.1",
+ "made": "2026-12-27 20:31",
+ "messages": 68,
+ "bytes": 41802981,
+ "textures": 1,
+ "sounds": 2,
+ "screen_files": 0,
+ "baked": [],
+ "vat_files": {
+  "as": "16-bit copies",
+  "baked_bytes": 0,
+  "exported_bytes": 0
+ },
+ "guard": 0,
+ "guard_hang": 10.0
+}
