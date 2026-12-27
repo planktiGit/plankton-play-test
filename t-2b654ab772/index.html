@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<!-- a phone has no full screen for a page: put on the Home Screen (Share > Add to Home Screen) the game opens without the browser's bars -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Web Play</title>
+<link rel="icon" href="data:,">
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: #ddd; font: 14px/1.4 sans-serif; }
+  /* the game's picture fills the page (the engine follows its size) */
+  canvas { display: block; outline: none; width: 100vw; height: 100vh; height: 100dvh; }
+  html, body { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+  [hidden] { display: none !important; }
+  /* what a notch or a home bar takes from the page's edges, for the engine (below) */
+  :root { --left: env(safe-area-inset-left, 0px); --top: env(safe-area-inset-top, 0px); --right: env(safe-area-inset-right, 0px); --bottom: env(safe-area-inset-bottom, 0px); }
+  .line { position: fixed; left: 0; right: 0; text-align: center; pointer-events: none; color: #fff; font-size: 16px; text-shadow: 0 0 4px #000; }
+  #hint { bottom: 8%; }
+  #note { position: fixed; left: 8px; right: 8px; bottom: 8px; pointer-events: none; }
+  #note div { display: table; background: rgba(0, 0, 0, 0.75); padding: 2px 8px; }
+  #note .stopped { font-size: 18px; color: #fff; border-left: 6px solid #ffd21f; padding: 8px 12px; }
+</style>
+</head>
+<body>
+<div id="hint" class="line" hidden></div>
+<div id="note"><div id="state">Plankton Engine: loading</div><div id="left" hidden></div></div>
+<script>
+// A phone's browser (Safari on iPhone) has no pointer lock: asking for it, or giving it back, must do nothing there
+// instead of stopping the engine with "exitPointerLock is not a function".
+if (!Document.prototype.exitPointerLock) Document.prototype.exitPointerLock = function () {};
+if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock = function () {};
+</script>
+<script type="module">
+  // The Plankton Engine (plankton_engine.wasm + its glue plankton_engine.js, made by web/build_web.sh). The engine
+  // fetches data/manifest.txt and the game files it lists, then puts its canvas into this page. Open the page through
+  // a web server (web/serve.py), never straight from disk: a page from disk cannot fetch its data.
+  import init, { longest_job } from './plankton_engine.js';
+  Error.stackTraceLimit = 64;   // a panic's whole place on the console
+  const state = document.getElementById('state'), left = document.getElementById('left');
+  const notes = [];
+  // What the engine says (core/src/page.rs): kind 'state' ("loading|what", "running|", "stopped|why"), kind 'note'
+  // (something this browser's version of the game leaves out or shows smaller). While it loads the page says how far
+  // it is; once the game's picture is there the words go after 15 seconds (they stay on the console, F12); a stop stays.
+  window.plankton_state = 'loading';
+  window.plankton_notes = notes;
+  window.plankton_page = (kind, text) => {
+    if (kind === 'hint') return set_hint(text);
+    if (kind === 'note') {
+      notes.push(text);
+      left.textContent = 'In this browser: ' + notes.join('; ');
+      left.hidden = false;
+      return;
+    }
+    if (window.plankton_state === 'stopped') return;
+    const [what, why] = [text.slice(0, text.indexOf('|')), text.slice(text.indexOf('|') + 1)];
+    window.plankton_state = what;
+    if (what !== 'running') hint.hidden = true;
+    if (what === 'running') {
+      state.hidden = true;
+      document.querySelector('canvas')?.focus();      // the keys go to the game without a click first
+      setTimeout(() => { left.hidden = true; }, 15000);
+    } else {
+      state.hidden = false;
+      state.className = what;
+      state.textContent = 'Plankton Engine ' + (what === 'stopped' ? 'stopped: ' : 'is loading: ') + why;
+    }
+  };
+
+  // ---- what a click does: one line, where a mouse is used and the game wants it (core/src/lib.rs web_turn) ----
+  const hint = document.getElementById('hint');
+  const set_hint = (text) => { hint.textContent = text; hint.hidden = !text; };
+
+  // ---- the device, for the engine (core/src/page.rs `device`): is it made for fingers, what its edges lose to a notch.
+  // The engine itself follows the fingers and draws the touch controls (core/src/touch.rs), here as on Windows.
+  const look_at_device = () => {
+    const c = getComputedStyle(document.documentElement), px = (k) => parseFloat(c.getPropertyValue('--' + k)) || 0;
+    window.plankton_device = { coarse: matchMedia('(pointer: coarse)').matches, left: px('left'), top: px('top'), right: px('right'), bottom: px('bottom') };
+  };
+  look_at_device();
+  addEventListener('resize', look_at_device);
+  matchMedia('(pointer: coarse)').addEventListener('change', look_at_device);
+  // the browser's own keys stay the browser's (the engine keeps every other key from it)
+  addEventListener('keydown', (e) => {
+    if (e.key === 'F5' || e.key === 'F12' || ((e.ctrlKey || e.metaKey) && ['r', 'R', 'i', 'I', 'l', 't', '+', '-', '0'].includes(e.key))) e.stopImmediatePropagation();
+  }, true);
+  window.plankton_longest_job = longest_job;    // for the checks (web/test/)
+
+  const stop = (why) => { console.error('plankton_engine (page): ' + why); window.plankton_page('state', 'stopped|' + why); };
+  if (!navigator.gpu) {
+    stop(window.isSecureContext ? 'this browser has no WebGPU (Chrome or Edge 113 and later, Firefox 141, Safari 26)'
+                                : 'WebGPU needs a secure address (https, or this computer\'s own 127.0.0.1)');
+  } else {
+    window.plankton_page('state', 'loading|the engine');
+    init({ module_or_path: './plankton_engine.wasm' }).catch((e) => stop('the engine did not start: ' + e));
+  }
+</script>
+</body>
+</html>
