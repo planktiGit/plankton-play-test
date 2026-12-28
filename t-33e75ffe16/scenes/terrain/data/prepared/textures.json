@@ -1,0 +1,42 @@
+{
+ "textures/aerial_grass_rock_diff_1k.jpg": {
+  "file": "aerial_grass_rock_diff_1k_38b2ff6adfb2.dds",
+  "kind": "colour",
+  "size": 1024
+ },
+ "textures/aerial_grass_rock_rough_1k.jpg": {
+  "file": "aerial_grass_rock_rough_1k_9c3262b5f30b.dds",
+  "kind": "data",
+  "size": 1024
+ },
+ "textures/coast_sand_01_diff_1k.jpg": {
+  "file": "coast_sand_01_diff_1k_2ecd02f0f5ec.dds",
+  "kind": "colour",
+  "size": 1024
+ },
+ "textures/coast_sand_01_rough_1k.jpg": {
+  "file": "coast_sand_01_rough_1k_4c5b476a1677.dds",
+  "kind": "data",
+  "size": 1024
+ },
+ "textures/rock_face_diff_1k.jpg": {
+  "file": "rock_face_diff_1k_11667ed6fd7b.dds",
+  "kind": "colour",
+  "size": 1024
+ },
+ "textures/rock_face_rough_1k.jpg": {
+  "file": "rock_face_rough_1k_ef9256e05263.dds",
+  "kind": "data",
+  "size": 1024
+ },
+ "textures/snow_02_diff_1k.jpg": {
+  "file": "snow_02_diff_1k_c607092fb4b2.dds",
+  "kind": "colour",
+  "size": 1024
+ },
+ "textures/snow_02_rough_1k.jpg": {
+  "file": "snow_02_rough_1k_7ffbe9abe598.dds",
+  "kind": "data",
+  "size": 1024
+ }
+}

@@ -1,0 +1,8 @@
+data/game.json
+data/game.plopg
+data/look.cfg
+data/textures/blocks_col.exr
+data/textures/blocks_pos.exr
+data/textures/blocks_rot.exr
+data/textures/sky_partly_cloudy_2k.hdr
+# 2052419 bytes

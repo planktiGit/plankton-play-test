@@ -1,0 +1,107 @@
+{
+ "textures/arrow_32.png": {
+  "file": "arrow_32_8ea2aaed3d9e.dds",
+  "kind": "colour",
+  "size": 32
+ },
+ "textures/count.0001.png": {
+  "file": "count.0001_3d6ffbc81406.dds",
+  "kind": "colour",
+  "size": 32
+ },
+ "textures/count.png": {
+  "file": "count_a3f6506e791a.dds",
+  "kind": "colour",
+  "size": 128
+ },
+ "textures/cut.png": {
+  "file": "cut_88840d8c7413.dds",
+  "kind": "colour",
+  "size": 128
+ },
+ "textures/free.png": {
+  "file": "free_37ee40517b8b.dds",
+  "kind": "colour",
+  "size": 512
+ },
+ "textures/glass.png": {
+  "file": "glass_7492aa1296ef.dds",
+  "kind": "colour",
+  "size": 128
+ },
+ "textures/glass_1.png": {
+  "file": "glass_1_11bb97a5e9fc.dds",
+  "kind": "colour",
+  "size": 32
+ },
+ "textures/glass_2.png": {
+  "file": "glass_2_d567d4dc1e8b.dds",
+  "kind": "colour",
+  "size": 32
+ },
+ "textures/keys.png": {
+  "file": "keys_31513a9e087a.dds",
+  "kind": "colour",
+  "size": 512
+ },
+ "textures/layers.png": {
+  "file": "layers_a7879c26607a.dds",
+  "kind": "colour",
+  "size": 128
+ },
+ "textures/lit.png": {
+  "file": "lit_2407aca1a0b8.dds",
+  "kind": "colour",
+  "size": 128
+ },
+ "textures/locked.png": {
+  "file": "locked_1a0714d5f887.dds",
+  "kind": "colour",
+  "size": 512
+ },
+ "textures/pixels_8.png": {
+  "file": "pixels_8_c28bed511ca4.dds",
+  "kind": "colour",
+  "size": 8
+ },
+ "textures/pixels_8_smooth.png": {
+  "file": "pixels_8_smooth_11e5a00f5d2b.dds",
+  "kind": "colour",
+  "size": 8
+ },
+ "textures/same.png": {
+  "file": "same_1d795e03bd0f.dds",
+  "kind": "colour",
+  "size": 512
+ },
+ "textures/sharp.png": {
+  "file": "sharp_e8425eea742e.dds",
+  "kind": "colour",
+  "size": 128
+ },
+ "textures/sheet.png": {
+  "file": "sheet_b49032e3d220.dds",
+  "kind": "colour",
+  "size": 128
+ },
+ "textures/sheet_4x4.png": {
+  "file": "sheet_4x4_05dbbbe4f971.dds",
+  "kind": "colour",
+  "size": 128
+ },
+ "textures/spritecrate.png": {
+  "file": "spritecrate_b93b7de55adf.dds",
+  "kind": "colour",
+  "size": 128
+ },
+ "textures/steps.png": {
+  "file": "steps_4ae8e6211a39.dds",
+  "kind": "colour",
+  "size": 512
+ },
+ "textures/unlit.png": {
+  "file": "unlit_5b99666b50ae.dds",
+  "kind": "colour",
+  "size": 128
+ }
+}

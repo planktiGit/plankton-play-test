@@ -1,0 +1,7 @@
+data/game.json
+data/game.plopg
+data/look.cfg
+data/textures/sky_partly_cloudy_2k.hdr
+data/textures/swirl_vat_col.exr
+data/textures/swirl_vat_pos.exr
+# 2063590 bytes

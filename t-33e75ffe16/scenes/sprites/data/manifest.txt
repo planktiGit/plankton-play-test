@@ -1,0 +1,13 @@
+data/game.json
+data/game.plopg
+data/look.cfg
+data/prepared/arrow_32_8ea2aaed3d9e.dds
+data/prepared/count.0001_3d6ffbc81406.dds
+data/prepared/glass_1_11bb97a5e9fc.dds
+data/prepared/glass_3_39d674897387.dds
+data/prepared/textures.json
+data/textures/count.0002.png
+data/textures/count.0003.png
+data/textures/glass_2.png
+data/textures/sky_partly_cloudy_2k.hdr
+# 2072135 bytes

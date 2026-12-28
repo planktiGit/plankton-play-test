@@ -1,0 +1,20 @@
+{
+ "name": "vat_rigid",
+ "version": "0.1",
+ "made": "2026-12-28 13:32",
+ "scans": 0,
+ "splats": 0,
+ "messages": 38,
+ "bytes": 1524507,
+ "textures": 4,
+ "sounds": 0,
+ "screen_files": 0,
+ "baked": [],
+ "vat_files": {
+  "as": "16-bit copies",
+  "baked_bytes": 8540,
+  "exported_bytes": 4200
+ },
+ "guard": 0,
+ "guard_hang": 10.0
+}

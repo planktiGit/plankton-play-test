@@ -1,0 +1,20 @@
+{
+ "name": "vat_files",
+ "version": "0.1",
+ "made": "2026-12-28 12:38",
+ "scans": 0,
+ "splats": 0,
+ "messages": 37,
+ "bytes": 1581275,
+ "textures": 3,
+ "sounds": 0,
+ "screen_files": 0,
+ "baked": [],
+ "vat_files": {
+  "as": "16-bit copies",
+  "baked_bytes": 145434,
+  "exported_bytes": 27848
+ },
+ "guard": 0,
+ "guard_hang": 10.0
+}

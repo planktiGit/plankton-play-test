@@ -1,0 +1,22 @@
+{
+ "textures/arrow_32.png": {
+  "file": "arrow_32_8ea2aaed3d9e.dds",
+  "kind": "colour",
+  "size": 32
+ },
+ "textures/count.0001.png": {
+  "file": "count.0001_3d6ffbc81406.dds",
+  "kind": "colour",
+  "size": 32
+ },
+ "textures/glass_1.png": {
+  "file": "glass_1_11bb97a5e9fc.dds",
+  "kind": "colour",
+  "size": 32
+ },
+ "textures/glass_3.png": {
+  "file": "glass_3_39d674897387.dds",
+  "kind": "colour",
+  "size": 32
+ }
+}

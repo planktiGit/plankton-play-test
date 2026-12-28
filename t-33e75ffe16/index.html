@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Plankton Engine: every element</title>
+<!-- Every element a game can hold, one small scene each (docs/NOTES.md "Every element in the web version"). Made by
+     build_gallery.py. #<id> opens one; anything behind ? that starts with PLOP goes on to the scenes. -->
+<style>
+  :root { --l: env(safe-area-inset-left, 0px); --r: env(safe-area-inset-right, 0px); --t: env(safe-area-inset-top, 0px); --b: env(safe-area-inset-bottom, 0px); }
+  html, body { margin: 0; height: 100%; background: #101418; color: #fff; font: 15px/1.35 -apple-system, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+  [hidden] { display: none !important; }
+  button { font: inherit; color: #fff; background: #1d252d; border: 1px solid #5d6b78; border-radius: 9px; touch-action: manipulation; box-sizing: border-box; }
+  button:active { background: #ffd21f; color: #000; }
+  #list { padding: calc(var(--t) + 16px) calc(var(--r) + 14px) calc(var(--b) + 24px) calc(var(--l) + 14px); }
+  h1 { font-size: 21px; font-weight: 600; margin: 0 0 4px; }
+  h2 { font-size: 15px; font-weight: 600; color: #ffd21f; margin: 20px 0 8px; }
+  p { margin: 0; color: #c4ced8; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
+  .grid button { min-height: 52px; padding: 7px 10px; text-align: left; line-height: 1.2; }
+  .grid button.seen { border-color: #ffd21f; }
+  .grid small { display: block; color: #9fc6ff; font-size: 12px; margin-top: 2px; }
+  #one { position: fixed; inset: 0; background: #000; display: flex; flex-direction: column; }
+  #bar { flex: none; display: flex; gap: 10px; align-items: center; background: #101418; padding: calc(var(--t) + 3px) calc(var(--r) + 8px) 3px calc(var(--l) + 8px); }
+  #bar button { flex: none; min-width: 76px; min-height: 46px; padding: 0 12px; font-size: 16px; }
+  #next { background: #ffd21f; border-color: #ffd21f; color: #000; }
+  #words { flex: 1; min-width: 0; font-size: 12px; line-height: 1.25; color: #c4ced8; }
+  #words b { color: #fff; font-size: 14px; }
+  #differs { color: #9fc6ff; }
+  #scene { flex: 1; position: relative; min-height: 0; }
+  #scene iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+</style>
+</head>
+<body>
+<div id="list">
+  <h1>Every element</h1>
+  <p id="what"></p>
+  <div id="groups"></div>
+</div>
+<div id="one" hidden>
+  <div id="bar"><button id="back" type="button">Back</button><div id="words"><b id="name"></b> <span id="see"></span> <span id="differs"></span></div><button id="next" type="button">Next</button></div>
+  <div id="scene"></div>
+</div>
+<script type="module">
+  const $ = (id) => document.getElementById(id);
+  const asked = new URLSearchParams(location.search), passed = [...asked].filter(([k]) => k.startsWith('PLOP'));
+  const { scenes, bytes } = await (await fetch('gallery.json')).json();
+  window.plankton_bench = { module: null };                      // the engine, fetched and compiled once for all scenes (frame.js)
+  // (the engine's own question of a device made for fingers: small.rs)
+  const phone = asked.get('PLOP_PHONE') === '1' || (navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches);
+  const other = (s) => (phone ? s.phone : s.web) ?? '';
+  const seen = new Set();
+
+  $('what').textContent = navigator.gpu
+    ? `${scenes.length} small scenes, without sound. Tap one; Next goes on to the following. The engine is loaded once (${Math.round(bytes / 1e6)} MB if you see them all). Hold a phone sideways.`
+    : 'This browser has no WebGPU: it cannot show them (Safari 26, Chrome or Edge 113, or later).';
+  for (const g of new Set(scenes.map((s) => s.group))) {
+    const h = document.createElement('h2'), d = document.createElement('div');
+    h.textContent = g;
+    d.className = 'grid';
+    for (const s of scenes.filter((x) => x.group === g)) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.id = 'to_' + s.id;
+      b.textContent = s.label;
+      if (other(s)) { const m = document.createElement('small'); m.textContent = /^Not /.test(other(s)) ? 'not in a browser' + (s.web ? '' : ' of a phone') : 'a bit different here'; b.append(m); }
+      b.onclick = () => { location.hash = s.id; };
+      d.append(b);
+    }
+    $('groups').append(h, d);
+  }
+
+  let frame = null, lock = null;
+  async function show() {
+    const k = scenes.findIndex((s) => '#' + s.id === location.hash), s = scenes[k];
+    $('one').hidden = !s;                                        // (Back: the list at once)
+    $('list').hidden = !!s;
+    // (the one before is gone before the next comes: a phone has room for one)
+    if (frame) {
+      try { frame.contentDocument.querySelector('canvas')?.remove(); } catch { /* not there */ }
+      frame.src = 'about:blank';
+      const f = frame;
+      frame = null;
+      await new Promise((r) => setTimeout(r, 100));
+      f.remove();
+      await new Promise((r) => setTimeout(r, 200));
+      if ('#' + (s?.id ?? '') !== (location.hash || '#')) return;  // (another was asked for meanwhile: its own call shows it)
+    }
+    if (!s) { lock?.release?.(); lock = null; return; }
+    seen.add(s.id);
+    $('to_' + s.id).classList.add('seen');
+    $('name').textContent = `${k + 1}. ${s.label}`;
+    $('see').textContent = s.see + (s.touch ? `. Try: ${s.touch}.` : '.');
+    $('differs').textContent = other(s);
+    const q = new URLSearchParams([['PLOP_NO_SOUND', '1'], ...(s.loading ? [] : [['PLOP_AUTOPILOT', s.auto]]), ...passed]);
+    frame = document.createElement('iframe');
+    frame.src = `scenes/${s.id}/index.html?${q}`;
+    $('scene').replaceChildren(frame);
+    frame.onload = () => frame?.contentWindow.focus();
+    try { lock ??= await navigator.wakeLock?.request('screen'); } catch { /* not given */ }
+  }
+  $('back').onclick = () => {
+    const at = location.hash.slice(1);
+    history.replaceState(null, '', location.pathname + location.search);
+    show();
+    $('to_' + at)?.scrollIntoView({ block: 'center' });
+  };
+  $('next').onclick = () => {
+    const k = scenes.findIndex((s) => '#' + s.id === location.hash);
+    location.replace('#' + scenes[(k + 1) % scenes.length].id);
+  };
+  addEventListener('hashchange', show);
+  show();
+</script>
+</body>
+</html>

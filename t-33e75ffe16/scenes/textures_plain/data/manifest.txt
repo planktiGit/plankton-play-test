@@ -1,0 +1,14 @@
+data/game.json
+data/game.plopg
+data/look.cfg
+data/textures/metal_plate_diff_1k.jpg
+data/textures/metal_plate_nor_gl_1k.jpg
+data/textures/metal_plate_rough_1k.jpg
+data/textures/red_brick_03_diff_1k.jpg
+data/textures/red_brick_03_nor_gl_1k.jpg
+data/textures/red_brick_03_rough_1k.jpg
+data/textures/sky_partly_cloudy_2k.hdr
+data/textures/wood_table_001_diff_1k.jpg
+data/textures/wood_table_001_nor_gl_1k.jpg
+data/textures/wood_table_001_rough_1k.jpg
+# 6722354 bytes

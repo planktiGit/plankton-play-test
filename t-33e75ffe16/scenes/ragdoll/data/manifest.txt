@@ -1,0 +1,8 @@
+data/game.json
+data/game.plopg
+data/look.cfg
+data/prepared/own_figure_blue_colour_08a60db5808c.dds
+data/prepared/own_figure_blue_roughness_41eac26f4748.dds
+data/prepared/textures.json
+data/textures/sky_partly_cloudy_2k.hdr
+# 3719544 bytes

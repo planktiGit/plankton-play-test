@@ -1,0 +1,22 @@
+{
+ "textures/own_figure_blue_colour.png": {
+  "file": "own_figure_blue_colour_b203653cadf3.dds",
+  "kind": "colour",
+  "size": 512
+ },
+ "textures/own_figure_blue_roughness.png": {
+  "file": "own_figure_blue_roughness_044f60f66b65.dds",
+  "kind": "data",
+  "size": 512
+ },
+ "textures/own_figure_yellow_colour.png": {
+  "file": "own_figure_yellow_colour_da3e0d1eca10.dds",
+  "kind": "colour",
+  "size": 512
+ },
+ "textures/own_figure_yellow_roughness.png": {
+  "file": "own_figure_yellow_roughness_6f3b82f3d027.dds",
+  "kind": "data",
+  "size": 512
+ }
+}

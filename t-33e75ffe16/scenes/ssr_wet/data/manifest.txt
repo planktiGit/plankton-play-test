@@ -1,0 +1,9 @@
+data/game.json
+data/game.plopg
+data/look.cfg
+data/prepared/concrete_floor_worn_001_diff_1k_5cbfadf04971.dds
+data/prepared/concrete_floor_worn_001_nor_gl_1k_ce2c72dad9d6.dds
+data/prepared/concrete_floor_worn_001_rough_1k_20e0bfa01927.dds
+data/prepared/textures.json
+data/textures/sky_partly_cloudy_2k.hdr
+# 4936291 bytes

@@ -1,0 +1,27 @@
+{
+ "textures/count.0001.png": {
+  "file": "count.0001_3d6ffbc81406.dds",
+  "kind": "colour",
+  "size": 32
+ },
+ "textures/glass_1.png": {
+  "file": "glass_1_11bb97a5e9fc.dds",
+  "kind": "colour",
+  "size": 32
+ },
+ "textures/glass_2.png": {
+  "file": "glass_2_d567d4dc1e8b.dds",
+  "kind": "colour",
+  "size": 32
+ },
+ "textures/pixels_8.png": {
+  "file": "pixels_8_c28bed511ca4.dds",
+  "kind": "colour",
+  "size": 8
+ },
+ "textures/sheet_4x4.png": {
+  "file": "sheet_4x4_05dbbbe4f971.dds",
+  "kind": "colour",
+  "size": 128
+ }
+}

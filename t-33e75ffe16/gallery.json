@@ -1,0 +1,1145 @@
+{
+ "scenes": [
+  {
+   "id": "mesh",
+   "group": "Shapes",
+   "label": "Meshes, point colours",
+   "see": "Seven shapes in yellow, blue and white, one with a colour ramp from yellow to blue",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "copies",
+   "group": "Shapes",
+   "label": "Copies of one object",
+   "see": "60 packed copies of one blue ball, each turned and sized its own way",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "thin",
+   "group": "Shapes",
+   "label": "Thin things far away",
+   "see": "Wires and a fence, thinner than a pixel",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "far_picture",
+   "group": "Shapes",
+   "label": "Far as Picture",
+   "see": "Text, rails, a fence and a bush far away, drawn as small pictures of themselves: they stay clean",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "double_sided",
+   "group": "Shapes",
+   "label": "Cards seen from both sides",
+   "see": "A blue and a yellow card, one shows its back: both are drawn",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "splat",
+   "group": "Shapes",
+   "label": "Gaussian splats (a scan)",
+   "see": "A scanned tree trunk, standing on the floor",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "terrain",
+   "group": "Shapes",
+   "label": "Terrain (HeightField)",
+   "see": "A landscape with grass, rock and snow by its layers, a cliff and a rock arch",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "volume",
+   "group": "Shapes",
+   "label": "Fog volumes (VDB)",
+   "see": "A white fog ball and a fog box floating over the floor",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "proxy",
+   "group": "Shapes",
+   "label": "Collision proxy",
+   "see": "A detailed statue on the floor; walk into it: a simple hull stops you",
+   "auto": "0-600:-",
+   "touch": "Walk into the statue"
+  },
+  {
+   "id": "breath",
+   "group": "Shapes",
+   "label": "Breathing objects, a flickering lamp",
+   "see": "A ball that slowly grows and shrinks, a lamp that flickers",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "vat_soft",
+   "group": "Baked animation (VAT)",
+   "label": "VAT Soft",
+   "see": "A blue flag waving (Soft-Body Deformation: every point moves)",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "vat_soft_packed",
+   "group": "Baked animation (VAT)",
+   "label": "VAT Soft, packed normals",
+   "see": "A yellow flag waving; its shading comes from the position picture alone (one picture less)",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "vat_soft_32",
+   "group": "Baked animation (VAT)",
+   "label": "VAT Soft, 32 bit",
+   "see": "A white flag waving, held at 32 bit on the graphics card",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "vat_soft_16",
+   "group": "Baked animation (VAT)",
+   "label": "VAT Soft, 16 bit files",
+   "see": "A blue flag waving, its files saved at 16 bit (half the download)",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "vat_rigid",
+   "group": "Baked animation (VAT)",
+   "label": "VAT Rigid",
+   "see": "Six yellow and blue blocks fall and tumble (Rigid-Body Dynamics), then again",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "vat_fluid",
+   "group": "Baked animation (VAT)",
+   "label": "VAT Fluid",
+   "see": "A blue blob that wobbles, splits in two and joins again (Dynamic Remeshing: the points change every frame)",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "vat_sprite",
+   "group": "Baked animation (VAT)",
+   "label": "VAT Sprite",
+   "see": "80 small cards, blue to yellow, swirling (Particle Sprites)",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "vat_bone",
+   "group": "Baked animation (VAT)",
+   "label": "VAT Bone",
+   "see": "A figure walks on the spot (Skeletal Animation: only its joints are baked, the graphics card moves its skin)",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "vat_clips",
+   "group": "Baked animation (VAT)",
+   "label": "VAT clips by a sensor",
+   "see": "Two figures walk on the spot; step on the yellow square: they fall down, step off: they walk again",
+   "auto": "0-0.5:-;0.5-1:W;1-600:-",
+   "touch": "Step on the yellow square"
+  },
+  {
+   "id": "vat_crowd",
+   "group": "Baked animation (VAT)",
+   "label": "VAT, a crowd of copies",
+   "see": "48 walking and falling figures from one bake, each at its own moment",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "vat_lod",
+   "group": "Baked animation (VAT)",
+   "label": "VAT, levels of detail",
+   "see": "Rows of wobbling balls into the distance: the far ones have fewer triangles, no difference should show",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "vat_handover",
+   "group": "Baked animation (VAT)",
+   "label": "VAT hand-over to a live character",
+   "see": "Baked figures walk on the spot; the ones near you become live characters, no jump should show",
+   "auto": "0-600:-",
+   "touch": "Walk up to them"
+  },
+  {
+   "id": "vat_files",
+   "group": "Baked animation (VAT)",
+   "label": "VAT from files",
+   "see": "Two flags waving: the right one reads the left one's files (Read existing files)",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "vat_rop",
+   "group": "Baked animation (VAT)",
+   "label": "VAT from a Labs ROP in the scene",
+   "see": "A yellow flag waving, baked by a Labs VAT ROP of the scene itself",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "vat_frame",
+   "group": "Baked animation (VAT)",
+   "label": "VAT frame driven by a value",
+   "see": "A flag whose moment follows where you walk: stand still and it stops",
+   "auto": "0-0.4:-;0.4-1.2:W;1.2-600:-",
+   "touch": "Walk forward and back"
+  },
+  {
+   "id": "player_robot",
+   "group": "Characters",
+   "label": "The Player's own body",
+   "see": "The robot seen from behind; it walks when you walk",
+   "auto": "0-0.5:-;0.5-2.5:W;2.5-600:-",
+   "touch": "Walk around"
+  },
+  {
+   "id": "character",
+   "group": "Characters",
+   "label": "Characters, bones and clips",
+   "see": "A figure walks across the floor (skin on bones, idle and walk blended)",
+   "auto": "0-600:-",
+   "web": "Different here: the picture has no ray tracing, so shaded sides are a little darker or lighter.",
+   "phone": "Different here: the picture has no ray tracing, so shaded sides are a little darker or lighter."
+  },
+  {
+   "id": "player_character",
+   "group": "Characters",
+   "label": "A character as the Player",
+   "see": "The Player wears a character: it walks when you walk",
+   "auto": "0-0.5:-;0.5-2.5:W;2.5-600:-",
+   "touch": "Walk around",
+   "web": "Different here: no ray tracing, so shaded sides are a little darker or lighter.",
+   "phone": "Different here: no ray tracing, so shaded sides are a little darker or lighter."
+  },
+  {
+   "id": "many_copies",
+   "group": "Characters",
+   "label": "Many copies of a character",
+   "see": "24 walking figures (Many copies: bone textures)",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "houdini_agents",
+   "group": "Characters",
+   "label": "Houdini's crowd agents",
+   "see": "People and animals from Houdini's Crowd nodes, walking",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "agents",
+   "group": "Characters",
+   "label": "Agents on a Walk Map",
+   "see": "A dog, a fox, sheep, a cat, a bird and a fish move by themselves",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "ragdoll",
+   "group": "Characters",
+   "label": "Ragdolls",
+   "see": "Five figures; three of them collapse after a second (T on a keyboard)",
+   "auto": "0-1:-;1-1.1:T;1.1-600:-"
+  },
+  {
+   "id": "attach",
+   "group": "Characters",
+   "label": "Things carried (Attach)",
+   "see": "A balloon tied to the Player follows you",
+   "auto": "0-0.5:-;0.5-2.5:W;2.5-600:-",
+   "touch": "Walk around"
+  },
+  {
+   "id": "bodies",
+   "group": "Physics, cloth, hair",
+   "label": "Physics bodies",
+   "see": "Yellow crates fall and pile up",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "rbd_wall",
+   "group": "Physics, cloth, hair",
+   "label": "A wall that breaks, a rope, a chain",
+   "see": "A glued wall, a stack, a spring, a chain and a rope hanging",
+   "auto": "0-600:-",
+   "touch": "Walk into the crates"
+  },
+  {
+   "id": "launcher",
+   "group": "Physics, cloth, hair",
+   "label": "A cannon (Launcher)",
+   "see": "Yellow balls shot from the left knock over a stack of blue blocks",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "cloth_flag",
+   "group": "Physics, cloth, hair",
+   "label": "Cloth: a flag",
+   "see": "A blue cloth flag on a pole in the wind",
+   "auto": "0-600:-",
+   "phone": "Not on this phone: cloth. The flag stands stiff."
+  },
+  {
+   "id": "cloth_drape",
+   "group": "Physics, cloth, hair",
+   "label": "Cloth falling on a ball",
+   "see": "A white cloth falls onto a ball and hangs over it",
+   "auto": "0-600:-",
+   "phone": "Not on this phone: cloth. The white cloth does not fall onto the ball."
+  },
+  {
+   "id": "cloth_curtain",
+   "group": "Physics, cloth, hair",
+   "label": "Cloth: a curtain",
+   "see": "A yellow curtain in a doorway; walk through it and it moves",
+   "auto": "0-0.5:-;0.5-1.2:W;1.2-600:-",
+   "phone": "Not on this phone: cloth. The curtain hangs stiff."
+  },
+  {
+   "id": "cloth_cape",
+   "group": "Physics, cloth, hair",
+   "label": "Cloth worn by a character",
+   "see": "A figure turns its shoulders to and fro, its blue cape swings along",
+   "auto": "0-600:-",
+   "phone": "Not on this phone: cloth. The cape stands stiff."
+  },
+  {
+   "id": "fur",
+   "group": "Physics, cloth, hair",
+   "label": "Fur and hair (Groom)",
+   "see": "A blue ball with yellow fur moving in the wind",
+   "auto": "0-600:-",
+   "phone": "Not on this phone: fur and hair. You see the bare ball."
+  },
+  {
+   "id": "hair",
+   "group": "Physics, cloth, hair",
+   "label": "Hair on a character",
+   "see": "A walking figure with long brown hair that swings",
+   "auto": "0-600:-",
+   "phone": "Not on this phone: hair. You see the head without it."
+  },
+  {
+   "id": "particles_sparks",
+   "group": "Particles, smoke, water",
+   "label": "Particles: sparks",
+   "see": "A fountain of glowing sparks, bouncing off a board and the floor",
+   "auto": "0-600:-",
+   "phone": "Not on this phone: particles. You see the place without the sparks."
+  },
+  {
+   "id": "particles_puffs",
+   "group": "Particles, smoke, water",
+   "label": "Particles with a picture",
+   "see": "Soft grey puffs rise from a chimney",
+   "auto": "0-600:-",
+   "phone": "Not on this phone: particles. You see the chimney without puffs."
+  },
+  {
+   "id": "particles_mesh",
+   "group": "Particles, smoke, water",
+   "label": "Particles: rocks",
+   "see": "Small rocks fall on a ramp and bounce",
+   "auto": "0-600:-",
+   "phone": "Not on this phone: particles. You see the ramp without rocks."
+  },
+  {
+   "id": "pops",
+   "group": "Particles, smoke, water",
+   "label": "POP network",
+   "see": "A fountain and snow in a glass box, made with Houdini's POP nodes",
+   "auto": "0-600:-",
+   "phone": "Not on this phone: particles. You see the place without them."
+  },
+  {
+   "id": "pops_row_1",
+   "group": "Particles, smoke, water",
+   "label": "POP nodes, row 1",
+   "see": "A ride past 20 small particle effects, each with another of Houdini's POP nodes",
+   "auto": "0-2:-;2-40:D;40-600:-",
+   "phone": "Not on this phone: particles. You see the signs without the effects."
+  },
+  {
+   "id": "pops_row_2",
+   "group": "Particles, smoke, water",
+   "label": "POP nodes, row 2",
+   "see": "A ride past 20 small particle effects, each with another of Houdini's POP nodes",
+   "auto": "0-2:-;2-40:A;40-600:-",
+   "phone": "Not on this phone: particles. You see the signs without the effects."
+  },
+  {
+   "id": "smoke",
+   "group": "Particles, smoke, water",
+   "label": "Smoke and fire",
+   "see": "A campfire: flames that glow, grey smoke rising",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "fluid",
+   "group": "Particles, smoke, water",
+   "label": "Fluid",
+   "see": "Water pours from a spout onto a block and fills a basin",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "water_pond",
+   "group": "Particles, smoke, water",
+   "label": "Water: a pond",
+   "see": "A pond with rain rings and balls splashing in",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "water_river",
+   "group": "Particles, smoke, water",
+   "label": "Water: a river",
+   "see": "A river flows between its banks, crates float on it",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "grass",
+   "group": "Nature, weather",
+   "label": "Grass in the wind",
+   "see": "A meadow moving in the wind; it bends away where you walk",
+   "auto": "0-1:-;1-2:W;2-600:-"
+  },
+  {
+   "id": "trees",
+   "group": "Nature, weather",
+   "label": "Trees and a meadow",
+   "see": "Trees with moving leaves behind a meadow, more on the hills far away",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "ground_snow",
+   "group": "Nature, weather",
+   "label": "Ground layers: snow",
+   "see": "A snow field; your feet and the balls leave prints",
+   "auto": "0-0.5:-;0.5-2.5:W;2.5-600:-",
+   "touch": "Walk in the snow",
+   "phone": "Not on this phone: snow layers. The ground stays flat, no prints."
+  },
+  {
+   "id": "ground_rain",
+   "group": "Nature, weather",
+   "label": "Ground layers: rain and puddles",
+   "see": "Rain falls, the ground gets wet, puddles gather",
+   "auto": "0-0.5:-;0.5-0.6:J;0.6-600:-",
+   "phone": "Not on this phone: rain, wet ground and puddles."
+  },
+  {
+   "id": "weather_day",
+   "group": "Nature, weather",
+   "label": "Sky and clouds, day",
+   "see": "A blue sky with moving white clouds, sunlight on four houses",
+   "auto": "0-0.5:-:pitch=24;0-600:-"
+  },
+  {
+   "id": "weather_sunset",
+   "group": "Nature, weather",
+   "label": "Sunset",
+   "see": "A low sun, a warm sky, long shadows",
+   "auto": "0-0.5:-:pitch=16;0-600:-"
+  },
+  {
+   "id": "weather_night",
+   "group": "Nature, weather",
+   "label": "Night: moon and stars",
+   "see": "A dark sky with very faint stars; the moon low on the left",
+   "auto": "0-0.5:-:pitch=50;0-600:-"
+  },
+  {
+   "id": "weather_overcast",
+   "group": "Nature, weather",
+   "label": "A dark, covered sky",
+   "see": "Heavy grey clouds, no sun (the rain itself: Ground layers, rain and puddles)",
+   "auto": "0-0.5:-:pitch=10;0-600:-"
+  },
+  {
+   "id": "weather_lightning",
+   "group": "Nature, weather",
+   "label": "Lightning (silent)",
+   "see": "A storm; a bolt strikes every few seconds and lights the clouds. No thunder",
+   "auto": "0-0.5:-:pitch=24;0-600:-"
+  },
+  {
+   "id": "light_sun",
+   "group": "Light and shadow",
+   "label": "The sun and its shadows",
+   "see": "Blue pillars and yellow balls with clear shadows on the floor",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "light_point",
+   "group": "Light and shadow",
+   "label": "A point lamp with shadows",
+   "see": "One lamp in the dark, shadows going away from it on all sides",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "light_spot",
+   "group": "Light and shadow",
+   "label": "A spot light",
+   "see": "A round pool of blue light on the floor with a shadow in it",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "light_area",
+   "group": "Light and shadow",
+   "label": "Area lights",
+   "see": "A soft light from a rectangle, a disk and a tube in the dark",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "light_picture",
+   "group": "Light and shadow",
+   "label": "A light with a picture",
+   "see": "A lamp throws a striped picture on the floor and the shapes",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "light_distant",
+   "group": "Light and shadow",
+   "label": "A distant light of your own",
+   "see": "Yellow light from the left with shadows, no other sun",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "light_moving",
+   "group": "Light and shadow",
+   "label": "A lamp switched by the game",
+   "see": "A lamp that goes on and off every second",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "cascades",
+   "group": "Light and shadow",
+   "label": "Cascaded and soft shadows",
+   "see": "Pillars from near to far, their shadows sharp near you and soft further away",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "glow_lights",
+   "group": "Light and shadow",
+   "label": "Glowing things give light",
+   "see": "A glowing yellow ball lights the floor and the pillars around it",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "sky_picture",
+   "group": "Light and shadow",
+   "label": "The sky picture (HDRI)",
+   "see": "A photographed sky all around, its light on three balls",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "metal",
+   "group": "Mirrors and glass",
+   "label": "Metal, the sky in it",
+   "see": "Five metal balls from mirror to dull; the clear sky shows in the smooth ones",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "ssr",
+   "group": "Mirrors and glass",
+   "label": "Mirror floor (Screen reflections)",
+   "see": "A shiny dark floor; the pillars and balls stand on their own mirror picture",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "ssr_wet",
+   "group": "Mirrors and glass",
+   "label": "Wet floor",
+   "see": "A rough stone floor with a wet shine; the shapes show in it softly",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "scene_capture",
+   "group": "Mirrors and glass",
+   "label": "Scene capture (surroundings in metal)",
+   "see": "A mirror ball shows the yellow and blue blocks around it, not only the sky",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "glass",
+   "group": "Mirrors and glass",
+   "label": "Glass",
+   "see": "A clear, a blue and a frosted glass ball; the things behind bend through them",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "glass_shadows",
+   "group": "Mirrors and glass",
+   "label": "Coloured glass shadows, caustics",
+   "see": "Two coloured glass panes throw coloured light on the floor",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "textures",
+   "group": "Materials",
+   "label": "Textures: colour, roughness, bumps",
+   "see": "A brick wall, a wooden box and a metal plate with real surfaces",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "textures_plain",
+   "group": "Materials",
+   "label": "Textures without streaming",
+   "see": "The same brick wall and boxes, every texture loaded whole",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "mat_paint",
+   "group": "Materials",
+   "label": "Car paint, velvet, oil, soap bubble",
+   "see": "Balls with a car paint, velvet, an oil film and a soap bubble",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "mat_stone",
+   "group": "Materials",
+   "label": "Wet stone, skin, brushed metal, gold film",
+   "see": "Balls of wet stone, skin, brushed metal and gold",
+   "auto": "0-600:-",
+   "web": "Different here: these objects are drawn without ray tracing.",
+   "phone": "Different here: these objects are drawn without ray tracing."
+  },
+  {
+   "id": "mat_mix",
+   "group": "Materials",
+   "label": "Mixed and layered materials",
+   "see": "Balls with two materials mixed by stripes, a coat with sheen, a layered surface",
+   "auto": "0-600:-",
+   "web": "Different here: these objects are drawn without ray tracing.",
+   "phone": "Different here: these objects are drawn without ray tracing."
+  },
+  {
+   "id": "mat_thin",
+   "group": "Materials",
+   "label": "Thin walls, coats, tangents",
+   "see": "A thin bubble, paper with light through it, coats over rock",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "emission",
+   "group": "Materials",
+   "label": "Glowing materials",
+   "see": "Three glowing balls, weak to strong, with a glow around the strong ones",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "subsurface",
+   "group": "Materials",
+   "label": "Light through skin and wax",
+   "see": "A white and a yellow ball, soft light shining through their edges",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "material_node",
+   "group": "Materials",
+   "label": "PLOP Game Material (changes while playing)",
+   "see": "A lamp and a ball whose look the node changes",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "composite",
+   "group": "Materials",
+   "label": "PLOP Game Composite",
+   "see": "Blocks with their own colour treatment",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "sprites",
+   "group": "Materials",
+   "label": "Sprites, cut-outs, sheets",
+   "see": "Cards with pictures: sharp pixels, cut-out shapes, a moving sprite sheet, see-through cards",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "fog_cards",
+   "group": "Materials",
+   "label": "Fog cards",
+   "see": "A bank of soft moving fog with a pillar and a crate in it",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "live_camera",
+   "group": "Materials",
+   "label": "A camera's picture on a screen",
+   "see": "A screen on the wall shows the room from a corner camera, live",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "bloom",
+   "group": "The picture (Look)",
+   "label": "Bloom and starburst",
+   "see": "A bright ball with a wide soft glow and a star around it",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "motion_blur",
+   "group": "The picture (Look)",
+   "label": "Motion blur",
+   "see": "The picture turns and smears sideways",
+   "auto": "0-600:-:turn=60"
+  },
+  {
+   "id": "dof",
+   "group": "The picture (Look)",
+   "label": "Depth of field",
+   "see": "The metal ball is sharp, what is behind it is out of focus",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "ao",
+   "group": "The picture (Look)",
+   "label": "Ambient occlusion, contact shadows",
+   "see": "Soft dark corners where the shapes stand on the floor",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "no_ao",
+   "group": "The picture (Look)",
+   "label": "Without ambient occlusion",
+   "see": "The same shapes without the dark corners (to compare)",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "aa_off",
+   "group": "The picture (Look)",
+   "label": "Anti-aliasing off",
+   "see": "Hard stair-stepped edges (to compare)",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "aa_fxaa",
+   "group": "The picture (Look)",
+   "label": "Anti-aliasing FXAA",
+   "see": "Smooth edges, a little soft",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "aa_ssaa",
+   "group": "The picture (Look)",
+   "label": "Anti-aliasing SSAA 2x",
+   "see": "Smooth, sharp edges",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "taa",
+   "group": "The picture (Look)",
+   "label": "Calm picture (TAA)",
+   "see": "Smooth edges that stay still",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "fog",
+   "group": "The picture (Look)",
+   "label": "Fog and height fog",
+   "see": "The far pillars fade into blue haze, thicker near the floor",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "shafts",
+   "group": "The picture (Look)",
+   "label": "Light shafts",
+   "see": "Sunlight seen as beams in the haze between the pillars",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "vignette",
+   "group": "The picture (Look)",
+   "label": "Vignette, grain",
+   "see": "Dark corners, fine film grain",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "auto_exposure",
+   "group": "The picture (Look)",
+   "label": "Eye adaptation, night vision",
+   "see": "A dark picture that gets lighter in the first seconds",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "edge_blur",
+   "group": "The picture (Look)",
+   "label": "Focus like an eye, blurred edges",
+   "see": "The middle is sharp, the edges of the picture are soft",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "dynamic",
+   "group": "The picture (Look)",
+   "label": "Tone maps",
+   "see": "Bright and dark parts both keep their detail (Tone map 3)",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "path_traced",
+   "group": "The picture (Look)",
+   "label": "Bounced light",
+   "see": "The shapes, lit also by light that comes back from the floor",
+   "auto": "0-600:-",
+   "web": "Not in a browser: bounced light. Dark corners look darker.",
+   "phone": "Not in a browser: bounced light. Dark corners look darker."
+  },
+  {
+   "id": "traced_shadows",
+   "group": "The picture (Look)",
+   "label": "Traced shadows",
+   "see": "Very exact soft shadows under the shapes",
+   "auto": "0-600:-",
+   "web": "Different here: no ray tracing, the shadow map's shadows instead.",
+   "phone": "Different here: no ray tracing, the shadow map's shadows instead."
+  },
+  {
+   "id": "lut",
+   "group": "The picture (Look)",
+   "label": "Colour table (LUT)",
+   "see": "The whole picture in cold blue-white tones",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "traced",
+   "group": "The picture (Look)",
+   "label": "Traced objects",
+   "see": "A glass and a metal ball drawn by ray tracing: each shows the other in it",
+   "auto": "0-600:-",
+   "web": "Not in a browser: ray tracing. The objects are drawn the normal way.",
+   "phone": "Not in a browser: ray tracing. The objects are drawn the normal way."
+  },
+  {
+   "id": "screen_effects",
+   "group": "Screen effects",
+   "label": "Copernicus effects on the picture",
+   "see": "Walk onto the pads: blur, glow, big pixels, black and white, ink lines",
+   "auto": "0-1:-;1-3:W;3-600:-",
+   "touch": "Walk onto the pads"
+  },
+  {
+   "id": "screen_effect_1",
+   "group": "Screen effects",
+   "label": "Screen effect 1",
+   "see": "The effect of pad 1 over the whole picture",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "screen_effect_2",
+   "group": "Screen effects",
+   "label": "Screen effect 2",
+   "see": "The effect of pad 2 over the whole picture",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "screen_effect_3",
+   "group": "Screen effects",
+   "label": "Screen effect 3",
+   "see": "The effect of pad 3 over the whole picture",
+   "auto": "0-600:-",
+   "phone": "Different here: the ink lines are thicker."
+  },
+  {
+   "id": "screen_passes",
+   "group": "Screen effects",
+   "label": "Camera Render: depth, ids, second cameras",
+   "see": "Small pictures in the corners from other cameras, far things without colour",
+   "auto": "0-600:-",
+   "web": "Not in a browser: the outputs for bounced light, reflections, caustics and ids are empty.",
+   "phone": "Not in a browser: the outputs for bounced light, reflections, caustics and ids are empty."
+  },
+  {
+   "id": "time_displacement",
+   "group": "Screen effects",
+   "label": "Time displacement",
+   "see": "The right side of the picture shows a moment ago: it bends when you turn",
+   "auto": "0-600:-:turn=40",
+   "touch": "Turn around"
+  },
+  {
+   "id": "third_person",
+   "group": "Cameras and controls",
+   "label": "Third person",
+   "see": "You see your robot from behind, over the shoulder",
+   "auto": "0-600:-",
+   "touch": "Walk and turn"
+  },
+  {
+   "id": "view_side",
+   "group": "Cameras and controls",
+   "label": "2D side view",
+   "see": "A flat side view: a figure, steps, crates; walk left and right",
+   "auto": "0-0.5:-;0.5-2.5:D;2.5-600:-",
+   "touch": "Walk left and right"
+  },
+  {
+   "id": "view_top",
+   "group": "Cameras and controls",
+   "label": "2D top view",
+   "see": "Seen from straight above: an arrow, crates to push",
+   "auto": "0-0.5:-;0.5-2:W;2-600:-",
+   "touch": "Walk around"
+  },
+  {
+   "id": "aim_side",
+   "group": "Cameras and controls",
+   "label": "Aiming with a crosshair (2D)",
+   "see": "A side view with a crosshair, a gun, targets",
+   "auto": "0-600:-",
+   "touch": "Touch where to aim"
+  },
+  {
+   "id": "cutscene",
+   "group": "Cameras and controls",
+   "label": "A cutscene camera",
+   "see": "Press the button: a camera flies around the room looking at you",
+   "auto": "0-0.5:-:pitch=-15;0.5-0.6:E;0.6-600:-",
+   "touch": "Use the button"
+  },
+  {
+   "id": "movements",
+   "group": "Cameras and controls",
+   "label": "Dash, extra jump, crouch",
+   "see": "The robot jumps, jumps again in the air, then dashes",
+   "auto": "0-0.5:-;0.5-0.6:Space;0.6-0.9:-;0.9-1.0:Space;1.0-2.2:-;2.2-3:W+Shift;3-600:-",
+   "touch": "Jump twice"
+  },
+  {
+   "id": "interface",
+   "group": "On the picture",
+   "label": "Your own buttons (Interface)",
+   "see": "Four round buttons on the picture; they light up when touched",
+   "auto": "0-0.7:-;0.7-1.2:-:tap=One;1.2-600:-",
+   "touch": "Touch the buttons"
+  },
+  {
+   "id": "hud_text",
+   "group": "On the picture",
+   "label": "Text styles",
+   "see": "Texts in bold, colours and sizes, typed in letter by letter, waving, shaking, scrolling",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "menu",
+   "group": "On the picture",
+   "label": "Menus",
+   "see": "A start menu with Play and Quit; Esc opens the pause menu",
+   "auto": "0-600:-",
+   "touch": "Touch Play"
+  },
+  {
+   "id": "loading_screen",
+   "group": "On the picture",
+   "label": "Loading screen of your own",
+   "see": "Before the game: its name, a bar that fills, a Play button",
+   "auto": "0-600:-",
+   "touch": "Look at it while it loads",
+   "loading": true
+  },
+  {
+   "id": "door",
+   "group": "Logic",
+   "label": "A lever and a door (Interact, Clip)",
+   "see": "Use the lever: the door slides up and a lamp lights",
+   "auto": "0-0.5:-:turn=-4:pitch=-15;0.5-0.6:E;0.6-0.7:-;0.7-1.2:-:turn=72:pitch=10;1.2-600:-",
+   "touch": "Use the lever",
+   "phone": "Different here: the lever's small shadow is faint."
+  },
+  {
+   "id": "pick_place",
+   "group": "Logic",
+   "label": "Pick up and place",
+   "see": "Take the crystal and carry it to the pedestal: it lights",
+   "auto": "0-0.5:-:turn=-42:pitch=-56;0.5-0.6:E;0.6-1:-;1-1.5:W;1.5-600:-",
+   "touch": "Pick up the crystal"
+  },
+  {
+   "id": "inspect",
+   "group": "Logic",
+   "label": "Look at a thing closely (Inspect)",
+   "see": "Pick up the box: the world darkens, turn it with a finger",
+   "auto": "0-0.5:-:pitch=-37;0.5-0.6:E;0.6-600:-",
+   "touch": "Use the box, then turn it"
+  },
+  {
+   "id": "state_machine",
+   "group": "Logic",
+   "label": "State Machine: lamp states",
+   "see": "A switch steps a lamp from off to dim to bright",
+   "auto": "0-0.5:-:turn=-27:pitch=-13;0.5-0.6:E;0.6-1.5:-;1.5-1.6:E;1.6-600:-",
+   "touch": "Use the switch",
+   "phone": "Different here: small shadows are pale."
+  },
+  {
+   "id": "counting",
+   "group": "Logic",
+   "label": "Counting (three spots)",
+   "see": "Step on three spots: the text counts them",
+   "auto": "0-0.5:-;0.5-3:W;3-600:-",
+   "touch": "Walk over the spots"
+  },
+  {
+   "id": "countdown",
+   "group": "Logic",
+   "label": "A clock counting down",
+   "see": "A text runs down from 1:00",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "transits",
+   "group": "Logic",
+   "label": "Moving parts (Clips)",
+   "see": "A gate slides open, its value counts up in the text",
+   "auto": "0-0.5:-;0.5-0.6:O;0.6-600:-"
+  },
+  {
+   "id": "every_when",
+   "group": "Logic",
+   "label": "Every kind of When",
+   "see": "A State Machine goes on when something happens; the text says what it waits for: first, step on the yellow square",
+   "auto": "0-1:-;1-1.8:W;1.8-600:-",
+   "touch": "Step on the yellow square"
+  },
+  {
+   "id": "measures",
+   "group": "Logic",
+   "label": "Sensors that measure",
+   "see": "Texts: seconds inside, metres walked, the time of day",
+   "auto": "0-0.5:-;0.5-2:W;2-600:-",
+   "touch": "Walk into the zone"
+  },
+  {
+   "id": "followers",
+   "group": "Logic",
+   "label": "Logic on copied points",
+   "see": "Four posts, each with its own sensor and lamp: walk to one and only its lamp lights",
+   "auto": "0-0.5:-;0.5-1.42:W;1.42-600:-",
+   "touch": "Walk to a post"
+  },
+  {
+   "id": "code_lock",
+   "group": "Logic",
+   "label": "Typing: a name and a code lock",
+   "see": "A box asks for your name, then a keypad opens a safe",
+   "auto": "0-600:-",
+   "touch": "Type a name (needs a keyboard)"
+  },
+  {
+   "id": "save_slots",
+   "group": "Logic",
+   "label": "Saving the game",
+   "see": "Three save slots in a menu; a saved game is there again after a reload",
+   "auto": "0-600:-",
+   "touch": "Save, then load the page again"
+  },
+  {
+   "id": "machine_floors",
+   "group": "Logic",
+   "label": "A machine inside a machine",
+   "see": "Texts name the states of a State Machine with a sub-machine",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "sensor_combine",
+   "group": "Logic",
+   "label": "Sensors combined",
+   "see": "Two circles; standing in both lights a lamp",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "vop",
+   "group": "Logic",
+   "label": "Game VOP",
+   "see": "A surface moves in waves, made with VOP nodes",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "wrangle",
+   "group": "Logic",
+   "label": "Game Wrangle (VEX)",
+   "see": "A row of yellow blocks moves up and down like a wave",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "time",
+   "group": "Logic",
+   "label": "Slow motion, freeze (Time)",
+   "see": "Things that move slower, stop or jerk where a Time node says so",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "loops",
+   "group": "Logic",
+   "label": "Seamless loops",
+   "see": "A walking animal, a wobbling surface and a flipbook that repeat without a jump",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "zones",
+   "group": "Logic",
+   "label": "Zones (parts loaded when near)",
+   "see": "Down the corridor and through the sliding door: room B is loaded as you come near",
+   "auto": "0-0.5:-;0.5-6:W;6-600:-",
+   "touch": "Walk forward"
+  },
+  {
+   "id": "sound",
+   "group": "Logic",
+   "label": "Sound (silent here)",
+   "see": "Two speakers; the check only reads that their files are loaded",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "lod",
+   "group": "Shapes",
+   "label": "Levels of detail (Prep)",
+   "see": "Three lumpy yellow balls near, blue ones further and further away: those have fewer triangles, no difference should show",
+   "auto": "0-600:-"
+  },
+  {
+   "id": "input_output",
+   "group": "Shows and devices",
+   "label": "Values from and to outside (Input, Output)",
+   "see": "Texts with values from OSC, MIDI and a controller; in a browser only a controller can send",
+   "auto": "0-600:-",
+   "web": "Not in a browser: OSC and MIDI. A game controller works.",
+   "phone": "Not in a browser: OSC and MIDI. A game controller works."
+  },
+  {
+   "id": "film",
+   "group": "Shows and devices",
+   "label": "Films (Video In), Speakers",
+   "see": "A card in the room; on a computer it shows a film",
+   "auto": "0-600:-",
+   "web": "Not in a browser: films do not play, the first picture stands still.",
+   "phone": "Not in a browser: films do not play, the first picture stands still."
+  },
+  {
+   "id": "dmx",
+   "group": "Shows and devices",
+   "label": "DMX, timecode",
+   "see": "Texts with the values sent to stage lights; a web page sends nothing",
+   "auto": "0-600:-",
+   "web": "Not in a browser: nothing is sent to lights.",
+   "phone": "Not in a browser: nothing is sent to lights."
+  },
+  {
+   "id": "timeline",
+   "group": "Shows and devices",
+   "label": "Show timeline",
+   "see": "A show of 12 seconds: a pointer runs along it, a yellow and a blue block light up in their turn",
+   "auto": "0-0.5:-;0.5-0.6:Space;0.6-600:-"
+  },
+  {
+   "id": "projector",
+   "group": "Shows and devices",
+   "label": "Projectors, warps, show windows",
+   "see": "The main picture only; the other windows cannot be opened",
+   "auto": "0-600:-",
+   "web": "Not in a browser: the other windows. Only the game's own picture.",
+   "phone": "Not in a browser: the other windows. Only the game's own picture."
+  },
+  {
+   "id": "video_out",
+   "group": "Shows and devices",
+   "label": "Video Out (NDI, Spout)",
+   "see": "The main picture only; nothing is sent",
+   "auto": "0-600:-",
+   "web": "Not in a browser: nothing is sent over NDI or Spout.",
+   "phone": "Not in a browser: nothing is sent over NDI or Spout."
+  }
+ ],
+ "bytes": 117945338,
+ "made": "2026-12-28 20:27:54"
+}

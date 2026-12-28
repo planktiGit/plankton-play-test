@@ -1,0 +1,14 @@
+data/game.json
+data/game.plopg
+data/look.cfg
+data/prepared/ceramic_vase_01_arm_1k_55ad2a9fb0fc.dds
+data/prepared/ceramic_vase_01_diff_1k_806dd48f616b.dds
+data/prepared/marble_bust_01_diff_1k_751a307831ee.dds
+data/prepared/marble_bust_01_rough_1k_7e881aaccc11.dds
+data/prepared/mask_stripes_f7021a66b1bd.dds
+data/prepared/moon_rock_02_arm_1k_c6291b32a49b.dds
+data/prepared/moon_rock_02_diff_1k_eaefb7b504ea.dds
+data/prepared/moon_rock_02_nor_gl_1k_1456b3663fde.dds
+data/prepared/textures.json
+data/textures/sky_partly_cloudy_2k.hdr
+# 9227296 bytes

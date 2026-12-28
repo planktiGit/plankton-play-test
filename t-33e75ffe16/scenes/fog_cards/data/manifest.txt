@@ -1,0 +1,7 @@
+data/game.json
+data/game.plopg
+data/look.cfg
+data/prepared/fog_noise_b45b47db5448.dds
+data/prepared/textures.json
+data/textures/sky_partly_cloudy_2k.hdr
+# 2224819 bytes

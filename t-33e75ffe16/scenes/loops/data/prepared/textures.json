@@ -1,0 +1,12 @@
+{
+ "textures/183211dc_own_figure_animal_colour.png": {
+  "file": "own_figure_animal_colour_92e9307b644e.dds",
+  "kind": "colour",
+  "size": 512
+ },
+ "textures/183211dc_own_figure_animal_roughness.png": {
+  "file": "own_figure_animal_roughness_8d6d38731a54.dds",
+  "kind": "data",
+  "size": 512
+ }
+}

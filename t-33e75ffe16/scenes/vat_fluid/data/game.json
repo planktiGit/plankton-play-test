@@ -1,0 +1,20 @@
+{
+ "name": "vat_fluid",
+ "version": "0.1",
+ "made": "2026-12-28 12:34",
+ "scans": 0,
+ "splats": 0,
+ "messages": 37,
+ "bytes": 2148249,
+ "textures": 5,
+ "sounds": 0,
+ "screen_files": 0,
+ "baked": [],
+ "vat_files": {
+  "as": "16-bit copies",
+  "baked_bytes": 2055712,
+  "exported_bytes": 1029419
+ },
+ "guard": 0,
+ "guard_hang": 10.0
+}

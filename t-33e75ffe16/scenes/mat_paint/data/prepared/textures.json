@@ -1,0 +1,42 @@
+{
+ "textures/ceramic_vase_01_arm_1k.jpg": {
+  "file": "ceramic_vase_01_arm_1k_55ad2a9fb0fc.dds",
+  "kind": "data",
+  "size": 1024
+ },
+ "textures/ceramic_vase_01_diff_1k.jpg": {
+  "file": "ceramic_vase_01_diff_1k_806dd48f616b.dds",
+  "kind": "colour",
+  "size": 1024
+ },
+ "textures/marble_bust_01_diff_1k.jpg": {
+  "file": "marble_bust_01_diff_1k_751a307831ee.dds",
+  "kind": "colour",
+  "size": 1024
+ },
+ "textures/marble_bust_01_rough_1k.jpg": {
+  "file": "marble_bust_01_rough_1k_7e881aaccc11.dds",
+  "kind": "data",
+  "size": 1024
+ },
+ "textures/mask_stripes.png": {
+  "file": "mask_stripes_f7021a66b1bd.dds",
+  "kind": "data",
+  "size": 512
+ },
+ "textures/moon_rock_02_arm_1k.jpg": {
+  "file": "moon_rock_02_arm_1k_c6291b32a49b.dds",
+  "kind": "data",
+  "size": 1024
+ },
+ "textures/moon_rock_02_diff_1k.jpg": {
+  "file": "moon_rock_02_diff_1k_eaefb7b504ea.dds",
+  "kind": "colour",
+  "size": 1024
+ },
+ "textures/moon_rock_02_nor_gl_1k.jpg": {
+  "file": "moon_rock_02_nor_gl_1k_1456b3663fde.dds",
+  "kind": "normal",
+  "size": 1024
+ }
+}

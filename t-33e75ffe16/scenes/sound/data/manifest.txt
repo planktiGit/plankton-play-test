@@ -1,0 +1,11 @@
+data/game.json
+data/game.plopg
+data/look.cfg
+data/sounds/beep_880hz_short.wav
+data/sounds/buzz_330hz_loop.wav
+data/sounds/chime_660_990hz.wav
+data/sounds/hum_110hz_loop.wav
+data/sounds/noise_soft_loop.wav
+data/sounds/tone_440hz_loop.wav
+data/textures/sky_partly_cloudy_2k.hdr
+# 2275040 bytes

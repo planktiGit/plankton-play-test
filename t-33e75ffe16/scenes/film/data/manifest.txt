@@ -1,0 +1,9 @@
+data/cop/show_test_film.png
+data/game.json
+data/game.plopg
+data/look.cfg
+data/prepared/show_test_film_3d6415da1adc.dds
+data/prepared/textures.json
+data/sounds/demo_hum.wav
+data/textures/sky_partly_cloudy_2k.hdr
+# 2286430 bytes

@@ -1,0 +1,17 @@
+{
+ "textures/concrete_floor_worn_001_diff_1k.jpg": {
+  "file": "concrete_floor_worn_001_diff_1k_5cbfadf04971.dds",
+  "kind": "colour",
+  "size": 1024
+ },
+ "textures/concrete_floor_worn_001_nor_gl_1k.jpg": {
+  "file": "concrete_floor_worn_001_nor_gl_1k_ce2c72dad9d6.dds",
+  "kind": "normal",
+  "size": 1024
+ },
+ "textures/concrete_floor_worn_001_rough_1k.jpg": {
+  "file": "concrete_floor_worn_001_rough_1k_20e0bfa01927.dds",
+  "kind": "data",
+  "size": 1024
+ }
+}
