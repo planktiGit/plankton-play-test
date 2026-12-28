@@ -13,7 +13,7 @@
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
 <meta name="plankton-full-screen" content="off">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="22782086">
+<meta name="plankton-engine-bytes" content="22768705">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -163,14 +163,14 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   const el = (tag, more = {}, ...kids) => { const e = Object.assign(document.createElement(tag), more); e.append(...kids); return e; };
   const panel = document.getElementById('panel'), say = el('div', { id: 'say' });
   // what is set now
-  const v = Object.assign({ dof: true, fstop: 0.25, focus: 2, eye: false, shape: '', mb: true, shutter: 1 / 50, turn: false, walk: false, edge: 0, size: 1 }, {"shape": "Circle"});
+  const v = Object.assign({ dof: true, fstop: 0.25, focus: 2, eye: false, shape: '', mb: true, shutter: 1 / 15, things: 'whole', turn: false, walk: false, edge: 0, size: 1 }, {"shape": "Circle"});
   const asked = new URLSearchParams(location.search).get('set');           // (?set={"fstop":2}: a start of its own, for the checks)
   if (asked) Object.assign(v, JSON.parse(asked));
   const redraw = [];
   let fps = 0, dir = 1;
   const stop_ = (f) => (f < 0.995 ? f.toFixed(2) : f < 10 ? f.toFixed(1) : f.toFixed(0)), secs = (s) => (s >= 0.3 ? s.toFixed(1) + ' s' : '1/' + Math.round(1 / s) + ' s'), m = (d) => (d < 1 ? d.toFixed(2) : d < 10 ? d.toFixed(1) : d.toFixed(0)) + ' m';
   const send = () => {
-    const s = ['dof = ' + (v.dof ? 'on' : 'off'), 'fstop = ' + v.fstop, 'focus = ' + v.focus, 'auto_focus = ' + (v.eye ? 1 : 0), 'motion_blur = ' + (v.mb ? v.shutter : 0), 'edge_blur = ' + v.edge,
+    const s = ['dof = ' + (v.dof ? 'on' : 'off'), 'fstop = ' + v.fstop, 'focus = ' + v.focus, 'auto_focus = ' + (v.eye ? 1 : 0), 'motion_blur = ' + (v.mb ? v.shutter : 0), 'motion_blur_things = ' + v.things, 'edge_blur = ' + v.edge,
       // (this page only: below f/1.4 the largest blur grows with the lens' opening; the engine's own largest is 24)
       'dof_max = ' + (24 * Math.max(1.4 / v.fstop, 1)).toFixed(1), 'bokeh_max = ' + Math.min(9 * Math.max(1.4 / v.fstop, 1), 40).toFixed(1), 'phone_held = 2', 'phone_tap = 1', 'stick = ' + (document.body.classList.contains('panel') ? 'off' : 'on')];
     if (v.turn) s.push('turn = ' + 35 * dir);
@@ -181,7 +181,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     window.plankton_set = s.join('\n');
     const has = (x) => SHAPES.length || PAGE === 'blur' ? x : '';
     say.textContent = `${fps} pictures a second. ` + (v.dof ? `Focus blur f/${stop_(v.fstop)}, ${v.eye ? 'focus on the middle' : 'focus ' + m(v.focus)}${v.shape ? ', ' + v.shape.toLowerCase() : ''}` : 'Focus blur off')
-      + (PAGE === 'blur' ? (v.mb ? `, motion blur ${secs(v.shutter)}` : ', motion blur off') + (v.edge ? `, edges ${v.edge} px` : '') : '');
+      + (PAGE === 'blur' ? (v.mb ? `, motion blur ${secs(v.shutter)}, ${v.things === 'whole' ? 'whole object' : 'trail'}` : ', motion blur off') + (v.edge ? `, edges ${v.edge} px` : '') : '');
     for (const f of redraw) f();
   };
   const button = (text, on, press) => { const b = el('button', { type: 'button', onclick: () => { press(); send(); } }); redraw.push(() => { const o = on(); b.className = o ? 'on' : ''; b.setAttribute('aria-pressed', o); b.textContent = typeof text === 'function' ? text(o) : text; }); return b; };
@@ -199,11 +199,13 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   };
   const row = (...k) => el('div', { className: 'row' }, ...k);
   panel.append(say);
+  if (PAGE === 'blur') panel.append(row(toggle('Motion blur', 'mb'), ...[['Whole object', 'whole'], ['Trail', 'trail']].map(([t, k]) => button(t, () => v.things === k, () => { v.things = k; }))),
+    slide('Shutter open for', 'shutter', 1 / 500, 1 / 4, secs, () => !v.mb));
   if (SHAPES.length) panel.append(el('div', { className: 'row shapes' }, ...SHAPES.map((x) => button(x.name, () => v.shape === x.name, () => { v.shape = x.name; }))));
   const lens = [slide('Focus distance', 'focus', 0.3, 40, m, () => !v.dof || v.eye), slide('F-stop (small = more blur)', 'fstop', 0.1, 22, (x) => 'f/' + stop_(x), () => !v.dof)];
   if (PAGE === 'blur') {
     panel.append(row(toggle('Focus blur', 'dof'), toggle('Focus like an eye', 'eye')), ...lens,
-      row(toggle('Motion blur', 'mb')), slide('Shutter open for', 'shutter', 1 / 500, 1 / 4, secs, () => !v.mb), row(toggle('View turns', 'turn'), toggle('View walks', 'walk')),
+      row(toggle('View turns', 'turn'), toggle('View walks', 'walk')),
       slide('Edge blur', 'edge', 0, 24, (x) => (x ? x.toFixed(0) + ' px' : 'off'), () => false, true));
   } else panel.append(...lens, row(toggle('Focus blur', 'dof'), toggle('Focus like an eye', 'eye'), toggle('View turns', 'turn')));
   const less = el('p', { style: 'font-size: 13px; opacity: 0.8; margin: 8px 0' });          // what this device leaves out (the engine's own words)
