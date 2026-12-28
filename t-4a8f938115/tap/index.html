@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
 <meta name="robots" content="noindex">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <!-- an iPhone has no full screen for a page: put on the Home Screen (Share > Add to Home Screen) the game opens without the
      browser's bars, under its own name and icon (manifest.webmanifest, icon-*.png: written by Export, build_web.sh) -->
@@ -13,7 +13,7 @@
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
 <meta name="plankton-full-screen" content="on">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="22651464">
+<meta name="plankton-engine-bytes" content="22702754">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -123,6 +123,12 @@ if (new URLSearchParams(location.search).get('PLOP_LOG') === '1') (() => {
 // instead of stopping the engine with "exitPointerLock is not a function".
 if (!Document.prototype.exitPointerLock) Document.prototype.exitPointerLock = function () {};
 if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock = function () {};
+// A finger's move is the event itself, not the finer ones a browser keeps inside it: their place is measured from the canvas
+// as its touch down is, whatever a browser measures the inner ones from, and only the finger's last place counts.
+{
+  const P = window.PointerEvent?.prototype, inner = P?.getCoalescedEvents;
+  if (inner) P.getCoalescedEvents = function () { return this.pointerType === 'touch' ? [this] : inner.call(this); };
+}
 </script>
 <script type="module">
   // The Plankton Engine (plankton_engine.wasm + its glue plankton_engine.js, made by web/build_web.sh). The engine
