@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Plankton Engine: speed test</title>
+<!-- The speed benchmark (PLOP_game PLAN 8z11): plays every scene of bench.json for a few seconds, one after the other, and ends
+     with one table. Made by build_bench.py; docs/NOTES.md "The benchmark". Behind the address: scenes=<id>,<id> only these;
+     seconds=<n> measured each; anything that starts with PLOP goes on to the scenes. -->
+<style>
+  :root { --l: env(safe-area-inset-left, 0px); --r: env(safe-area-inset-right, 0px); --t: env(safe-area-inset-top, 0px); --b: env(safe-area-inset-bottom, 0px); }
+  html, body { margin: 0; height: 100%; background: #101418; color: #fff; font: 13px/1.3 -apple-system, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+  [hidden] { display: none !important; }
+  button { font: 15px -apple-system, system-ui, sans-serif; min-height: 40px; padding: 0 16px; border-radius: 9px; border: 1px solid #fff; background: #101418; color: #fff; touch-action: manipulation; }
+  button.main { background: #ffd21f; border-color: #ffd21f; color: #000; }
+  #before { max-width: 34em; margin: 0 auto; padding: calc(var(--t) + 24px) calc(var(--r) + 20px) 24px calc(var(--l) + 20px); font-size: 16px; }
+  #before h1 { font-size: 22px; font-weight: 600; margin: 0 0 8px; }
+  #play { position: fixed; inset: 0; background: #000; }
+  #play iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+  #bar { position: absolute; z-index: 2; left: calc(var(--l) + 8px); right: calc(var(--r) + 8px); top: calc(var(--t) + 6px); display: flex; gap: 10px; align-items: center; pointer-events: none; }
+  #bar span { flex: 1; font-size: 13px; text-shadow: 0 0 3px #000, 0 0 3px #000; }
+  #bar button { pointer-events: auto; background: rgba(0, 0, 0, 0.6); min-height: 44px; }
+  #end { box-sizing: border-box; padding: calc(var(--t) + 4px) calc(var(--r) + 8px) calc(var(--b) + 4px) calc(var(--l) + 8px); }
+  #head { font-size: 11px; line-height: 1.25; margin-bottom: 3px; }
+  #head b { font-size: 13px; }
+  #tables { display: grid; align-items: start; grid-template-columns: 1fr; column-gap: 14px; }
+  table { border-collapse: collapse; width: 100%; font-size: 11.5px; line-height: 1.22; font-variant-numeric: tabular-nums; }
+  th { white-space: nowrap; font-weight: normal; color: #aab4be; text-align: right; font-size: 10px; padding: 0 0 1px 6px; }
+  td { padding: 1px 0 1px 6px; text-align: right; border-top: 1px solid #2b333b; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; padding-left: 0; }
+  td:first-child { overflow: hidden; text-overflow: ellipsis; max-width: 0; width: 99%; }
+  tr.slow td:nth-child(2) { color: #ffd21f; font-weight: 700; }
+  tr.fail td { color: #ffd21f; }
+  #code { font: 10px/1.25 ui-monospace, Menlo, Consolas, monospace; overflow-wrap: anywhere; word-break: break-all; margin: 4px 0; color: #cfe3ff; user-select: text; -webkit-user-select: text; }
+  #buttons { display: flex; gap: 8px; align-items: center; }
+  #buttons button { min-height: 34px; }
+  #said { font-size: 11px; }
+  @media (orientation: landscape) {
+    #tables { grid-template-columns: 1fr 1fr; }
+    table { font-size: 11px; line-height: 1.15; }
+    #end { display: block; }
+  }
+</style>
+</head>
+<body>
+<div id="before">
+  <h1>Speed test</h1>
+  <p id="what"></p>
+  <p>Hold the phone sideways, keep it like that, and leave it alone until the table shows. A screenshot of the table, or Copy, is the result.</p>
+  <p><button id="start" class="main" type="button">Start now</button> <span id="count"></span></p>
+</div>
+<div id="play" hidden><div id="bar"><span id="now"></span><button id="stop" type="button">Stop</button></div></div>
+<div id="end" hidden>
+  <div id="head"></div>
+  <div id="tables"></div>
+  <div id="code"></div>
+  <div id="buttons"><button id="copy" class="main" type="button">Copy</button><button id="again" type="button">Run again</button><span id="said"></span></div>
+</div>
+<script type="module">
+  import { code_line, table_text, middle } from './results.js';
+  const $ = (id) => document.getElementById(id), wait = (ms) => new Promise((r) => setTimeout(r, ms));
+  const asked = new URLSearchParams(location.search), KEY = 'plankton_bench';
+  const bench = await (await fetch('bench.json')).json();
+  const only = asked.get('scenes')?.split(',');
+  const scenes = bench.scenes.filter((s) => !only || only.includes(s.id));
+  const seconds = +asked.get('seconds') || bench.path_seconds;
+  const passed = [...asked].filter(([k]) => k.startsWith('PLOP'));
+  const host = window.plankton_bench = { module: null };        // what the scenes share (frame.js)
+
+  // ---- what is done so far is kept in the browser: a phone short of memory closes the page and loads it again; the test then
+  // goes on after the scene that did it
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
+  const keep = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* (private browsing: no going on then) */ } };
+  const forget = () => { try { localStorage.removeItem(KEY); } catch { /* the same */ } };
+  let run = load();
+  if (run && (run.set !== bench.set || run.made !== bench.made || run.search !== location.search || run.done || Date.now() - run.at > 600000)) run = null;
+
+  // the screen's own rate: no scene can be faster (60; 30 in a phone's Low Power Mode)
+  const screen_rate = async () => {
+    const t = [];
+    await new Promise((r) => { const f = (x) => { t.push(x); t.length > 60 ? r() : requestAnimationFrame(f); }; requestAnimationFrame(f); });
+    return Math.round(1000 / middle(t.slice(1).map((x, i) => x - t[i])));
+  };
+
+  let stopped = false, lock = null;
+  const awake = async () => { try { lock = await navigator.wakeLock?.request('screen'); } catch { /* not given: the page asks to keep it on */ } };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('play').hidden) awake(); });
+
+  async function play(s, k, n) {
+    const row = { id: s.id }, began = performance.now();
+    const words = (t) => { $('now').textContent = `${k + 1} of ${n}: ${s.label}${t ? ' (' + t + ')' : ''}`; };
+    words('loading');
+    const q = new URLSearchParams([['PLOP_AUTOPILOT', bench.path], ['PLOP_MONITOR', '2'], ['PLOP_NO_SOUND', '1'], ['PLOP_SHADERS', 'used'], ...passed]);
+    const f = document.createElement('iframe');
+    f.src = `scenes/${s.id}/index.html?${q}`;
+    $('play').prepend(f);
+    const w = f.contentWindow === null ? null : () => f.contentWindow;
+    const secs = () => (performance.now() - began) / 1000;
+    try {
+      const most = 180;
+      for (;;) {
+        await wait(100);
+        const p = w();
+        if (stopped) throw new Error('stopped');
+        if (p.plankton_state === 'stopped') throw new Error(p.document.getElementById('stop_said')?.textContent.replace(/^What was said: /, '') || 'the scene stopped');
+        if (p.plankton_state === 'running' && p.bench) break;
+        if (secs() > most) throw new Error(`not running after ${most} s (${p.plankton_step ?? 'no page'})`);
+      }
+      row.load = secs();
+      const p = w(), b = p.bench, from = p.performance.now();
+      // first use: until no shader is being made for 1.5 s (and 2.5 s at least: things fall, smoke rises)
+      words('making its shaders');
+      while (p.performance.now() - from < 2500 || b.made < b.asked || p.performance.now() - b.last_made < 1500) {
+        await wait(50);
+        if (stopped) throw new Error('stopped');
+        if (p.plankton_state === 'stopped') throw new Error(p.document.getElementById('stop_said')?.textContent || 'the scene stopped');
+        if (p.performance.now() - from > 90000) { row.shaders_left = b.asked - b.made; break; }
+      }
+      row.shaders = b.made;
+      row.warm = (p.performance.now() - from) / 1000;
+      row.first_use = longest(b.pictures.filter((t) => t >= from));
+      for (let again = 0; again < 3; again++) {
+        words('measuring');
+        const t0 = p.performance.now();
+        let hidden = false;
+        while (p.performance.now() - t0 < seconds * 1000) {
+          await wait(50);
+          hidden ||= document.hidden;
+          if (stopped) throw new Error('stopped');
+          if (p.plankton_state === 'stopped') throw new Error(p.document.getElementById('stop_said')?.textContent || 'the scene stopped');
+        }
+        if (hidden) { while (document.hidden && !stopped) await wait(200); continue; }
+        const t1 = p.performance.now(), v = b.pictures.filter((t) => t >= t0 && t <= t1), d = v.slice(1).map((t, i) => t - v[i]);
+        if (d.length < 2) throw new Error('no new picture for ' + seconds + ' s');
+        row.fps = (v.length - 1) / (v.at(-1) - v[0]) * 1000;
+        row.middle = middle(d);
+        row.worst = Math.max(...d, t1 - v.at(-1));
+        break;
+      }
+      if (row.fps === undefined) throw new Error('the page was not seen while it was measured');
+      const said = p.plankton_readout ?? '';
+      row.cpu = +(/engine \(CPU\) ([\d.]+) ms/.exec(said)?.[1] ?? NaN);
+      row.gpu_done = +(/GPU done ([\d.]+) ms/.exec(said)?.[1] ?? NaN);
+      row.drawn = (/drawn (\d+) x (\d+)/.exec(said) ?? []).slice(1).map(Number);
+      row.device = said.split('\n')[0];
+      row.notes = (p.plankton_notes ?? []).filter((x) => /^no /.test(x));
+      if (b.errors.length) row.errors = b.errors.slice(0, 3);
+    } catch (e) {
+      row.failed = String(e?.message ?? e).slice(0, 200);
+    }
+    // (gone before the next one comes: a phone has room for one)
+    try { w().document.querySelector('canvas')?.remove(); } catch { /* not there */ }
+    f.src = 'about:blank';
+    await wait(100);
+    f.remove();
+    await wait(400);
+    return row;
+  }
+  const longest = (v) => Math.max(0, ...v.slice(1).map((t, i) => t - v[i]));
+
+  async function go() {
+    $('before').hidden = $('end').hidden = true;
+    $('play').hidden = false;
+    awake();
+    if (!run) run = { set: bench.set, made: bench.made, search: location.search, at: Date.now(), start: new Date().toISOString(), hz: await screen_rate(), rows: [], page: [innerWidth, innerHeight, devicePixelRatio] };
+    else if (run.now) {
+      const s = scenes[run.rows.length];
+      run.rows.push({ id: s.id, failed: 'the browser closed the page and opened it again (too little memory?)' });
+    }
+    for (let k = run.rows.length; k < scenes.length && !stopped; k++) {
+      run.now = scenes[k].id;
+      run.at = Date.now();
+      keep(run);
+      const r = await play(scenes[k], k, scenes.length);
+      if (stopped) break;
+      run.rows.push(r);
+      run.now = '';
+      keep(run);
+    }
+    run.done = true;
+    run.stopped = stopped;
+    for (const s of scenes.slice(run.rows.length)) run.rows.push({ id: s.id, failed: 'not run (Stop)' });
+    keep(run);
+    lock?.release?.();
+    show();
+  }
+
+  function show() {
+    $('play').hidden = $('before').hidden = true;
+    $('end').hidden = false;
+    const at = (id) => run.rows.find((r) => r.id === id), first = run.rows.find((r) => r.device) ?? {};
+    run.agent = navigator.userAgent;
+    const os = /OS (\d+)[_.](\d+)/.exec(run.agent), app = /(Chrome|CriOS|Firefox|FxiOS|Version)\/([\d]+)/.exec(run.agent);
+    const system = os ? 'iOS ' + os[1] + '.' + os[2] : /Android [\d.]+|Windows|Mac OS X/.exec(run.agent)?.[0] ?? 'a device';
+    run.system = `${system}, ${(app?.[1] ?? 'browser').replace('Version', 'Safari').replace('CriOS', 'Chrome')} ${app?.[2] ?? ''}`.trim();
+    const head = $('head'), size = first.drawn ?? [];
+    head.innerHTML = '<b></b><br><span></span>';
+    head.querySelector('b').textContent = 'Plankton speed test: pictures a second';
+    head.querySelector('span').textContent = `${run.start.slice(0, 16).replace('T', ' ')} UTC. ${run.system}, page ${run.page[0]} x ${run.page[1]}, drawn ${size.join(' x ') || '?'}, screen ${run.hz} a second. ${first.device ?? ''}`
+      + (run.hz < 50 ? '. LOW POWER MODE? The screen itself is slow: charge the phone and run it again.' : '');
+    const one = (part) => {
+      const t = document.createElement('table');
+      t.innerHTML = '<tr><th></th><th>a second</th><th>ms</th><th>longest</th></tr>';
+      for (const s of part) {
+        const r = at(s.id) ?? { failed: 'not run' }, tr = t.insertRow();
+        const cells = r.failed ? [s.label, 'failed', '', ''] : [s.label + (r.notes?.length ? ' *' : ''), r.fps.toFixed(0), r.middle.toFixed(1), r.worst.toFixed(0)];
+        for (const c of cells) tr.insertCell().textContent = c;
+        tr.className = r.failed ? 'fail' : r.fps < run.hz * 0.9 ? 'slow' : '';
+        tr.title = r.failed ?? (r.notes ?? []).join('; ');
+      }
+      return t;
+    };
+    const half = Math.ceil(scenes.length / 2);
+    $('tables').replaceChildren(one(scenes.slice(0, half)), one(scenes.slice(half)));
+    const failed = run.rows.find((r) => r.failed), left = run.rows.filter((r) => r.notes?.length);
+    $('code').textContent = code_line(run, bench);
+    $('said').textContent = [left.length ? '* ' + [...new Set(left.flatMap((r) => r.notes))].join('; ') : '', failed ? 'failed: ' + failed.failed : ''].filter(Boolean).join('. ').slice(0, 170);
+    window.plankton_bench_result = run;
+  }
+
+  $('stop').onclick = () => { stopped = true; };
+  $('again').onclick = () => { forget(); location.reload(); };
+  $('copy').onclick = async () => {
+    const text = table_text(run, bench, scenes);
+    try { await navigator.clipboard.writeText(text); $('said').textContent = 'Copied: paste it into a message.'; }
+    catch {
+      const a = document.createElement('textarea');
+      a.value = text;
+      document.body.append(a);
+      a.select();
+      const ok = document.execCommand('copy');
+      a.remove();
+      $('said').textContent = ok ? 'Copied: paste it into a message.' : 'This browser did not let it be copied: take a screenshot.';
+    }
+  };
+
+  if (!navigator.gpu) {
+    $('what').textContent = 'This browser has no WebGPU: it cannot play these games (Safari 26, Chrome or Edge 113, or later).';
+    $('start').hidden = true;
+  } else if (run?.now) go();                                     // (the page was closed under it: on it goes)
+  else {
+    run = null;
+    $('what').textContent = `${scenes.length} small scenes, one after the other, by themselves, without sound: about ${Math.max(1, Math.round(scenes.length * (seconds + 8) / 60))} minutes, and ${(bench.bytes / 1e6).toFixed(0)} MB to download.`;
+    let left = asked.has('now') ? 0 : 8;
+    $('start').onclick = () => { left = -1; go(); };
+    while (left > 0) { $('count').textContent = `starts by itself in ${left--} s`; await wait(1000); }
+    if (left === 0) go();
+  }
+</script>
+</body>
+</html>

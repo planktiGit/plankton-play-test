@@ -1,0 +1,18 @@
+{
+ "name": "smoke_64",
+ "version": "0.1",
+ "made": "2026-12-28 09:46",
+ "messages": 37,
+ "bytes": 1511307,
+ "textures": 1,
+ "sounds": 0,
+ "screen_files": 0,
+ "baked": [],
+ "vat_files": {
+  "as": "16-bit copies",
+  "baked_bytes": 0,
+  "exported_bytes": 0
+ },
+ "guard": 0,
+ "guard_hang": 10.0
+}
