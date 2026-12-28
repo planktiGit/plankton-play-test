@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
 <meta name="robots" content="noindex">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <!-- an iPhone has no full screen for a page: put on the Home Screen (Share > Add to Home Screen) the game opens without the
      browser's bars, under its own name and icon (manifest.webmanifest, icon-*.png: written by Export, build_web.sh) -->
@@ -13,7 +13,7 @@
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
 <meta name="plankton-full-screen" content="off">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="22599839">
+<meta name="plankton-engine-bytes" content="22782086">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -35,6 +35,9 @@
   #home { top: calc(var(--top) + 14px); transition: opacity 1s; }
   /* (not under the readout of ?PLOP_MONITOR=1, which fills the top and the bottom) */
   :root:has(#plankton_readout) #home { display: none; }
+  /* a game played upright (the engine says so: 'held'): below the buttons at the top, there is no room beside them; the note about
+     what this browser leaves out would lie on the stick and the buttons: it is on the console only */
+  @media (orientation: portrait) { :root.upright #home { top: calc(var(--top) + 84px); } :root.upright #note { bottom: calc(var(--bottom) + 8px); } :root.upright #left { display: none; } }
   /* as the engine's own touch buttons (core/src/touch.rs): a thin white outline, half see-through, fainter after a while */
   #full { position: fixed; left: calc(var(--left) + 20px); top: calc(var(--top) + 14px); height: 34px; padding: 0 14px; font: 13px sans-serif;
           color: #fff; background: rgba(0, 0, 0, 0.12); border: 1.5px solid #fff; border-radius: 10px; opacity: 0.5; transition: opacity 1.2s; cursor: pointer; }
@@ -121,51 +124,55 @@ if (new URLSearchParams(location.search).get('PLOP_LOG') === '1') (() => {
 if (!Document.prototype.exitPointerLock) Document.prototype.exitPointerLock = function () {};
 if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock = function () {};
 </script>
-<!-- The blur page's own panel (web/try/make_page.py puts it into a game's index.html): the picture above it (upright) or
-     left of it (sideways), never under it. What it sets goes to the engine as window.plankton_set (core/src/tryout.rs). -->
+<!-- The blur page's own panel (web/try/make_page.py puts it into a game's index.html): upright the picture has the upper half
+     and more, the settings scroll in the lower part; sideways they are at the right. One button at the top right hides and
+     shows them. What it sets goes to the engine as window.plankton_set (core/src/tryout.rs). -->
 <style>
-  :root { --cut: calc(100dvh - var(--top) - max(56.25vw, 180px)); }
+  :root { --cut: 48dvh; }
   body.panel canvas { height: calc(100dvh - var(--cut)) !important; }
-  body.panel #note { display: none; }
+  #note { display: none; }
   #panel { position: fixed; z-index: 2; left: 0; right: 0; bottom: 0; height: var(--cut); box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain;
-           background: #15171b; color: #eee; font: 15px/1.3 system-ui, sans-serif; touch-action: pan-y;
-           padding: 6px calc(var(--right) + 12px) calc(var(--bottom) + 10px) calc(var(--left) + 12px); }
+           background: #15171b; color: #eee; font: 15px/1.25 system-ui, sans-serif; touch-action: pan-y;
+           padding: 0 calc(var(--right) + 12px) calc(var(--bottom) + 8px) calc(var(--left) + 12px); }
   @media (orientation: landscape) {
     :root { --wide: clamp(300px, 36vw, 420px); }
     body.panel canvas { height: 100dvh !important; width: calc(100vw - var(--wide)) !important; }
-    #panel { left: auto; top: 0; width: var(--wide); height: auto; padding-left: 12px; padding-top: calc(var(--top) + 6px); }
+    #panel { left: auto; top: 0; width: var(--wide); height: auto; padding-left: 12px; padding-top: calc(var(--top) + 60px); }
   }
   body:not(.panel) #panel { display: none; }
-  #say { position: sticky; top: -6px; background: #15171b; padding: 6px 0; min-height: 40px; font-size: 14px; z-index: 1; white-space: pre-line; border-bottom: 1px solid #444; }
-  #panel h2 { font-size: 15px; margin: 12px 0 4px; font-weight: 600; color: #fff; }
-  #panel .row { display: flex; gap: 8px; align-items: center; min-height: 48px; flex-wrap: wrap; }
-  #panel label.slide { display: block; min-height: 58px; }
+  #say { position: sticky; top: 0; background: #15171b; padding: 7px 0 5px; font-size: 13px; z-index: 1; border-bottom: 1px solid #444; margin-bottom: 4px; }
+  #panel .row { display: flex; gap: 8px; align-items: center; min-height: 50px; flex-wrap: wrap; }
+  #panel label.slide { display: block; height: 62px; }
   #panel label.slide b { float: right; font-weight: 600; }
   #panel input[type=range] { width: 100%; height: 44px; margin: 0; accent-color: #ffd21f; touch-action: none; display: block; }
   #panel label.off { opacity: 0.4; }
   #panel button, #open { min-height: 44px; min-width: 64px; padding: 4px 12px; font: 15px system-ui, sans-serif; border-radius: 10px; border: 1.5px solid #777; background: #23262c; color: #eee; cursor: pointer; touch-action: manipulation; }
+  #panel .shapes { gap: 6px; } #panel .shapes button { flex: 1 1 auto; padding: 4px 6px; min-width: 56px; }
   #panel button.on { background: #ffd21f; color: #000; border-color: #ffd21f; font-weight: 600; }
-  #open { position: fixed; z-index: 2; right: calc(var(--right) + 12px); top: calc(var(--top) + 12px); background: rgba(0, 0, 0, 0.6); border-color: #fff; }
-  body.panel #open { display: none; }
-  #note, #state { max-width: 60vw; }
+  #open { position: fixed; z-index: 3; right: calc(var(--right) + 10px); top: calc(var(--top) + 10px); min-width: 128px; background: rgba(0, 0, 0, 0.65); border-color: #fff; }
+  #full { display: none !important; }
 </style>
 <button id="open" type="button">Settings</button>
 <div id="panel"></div>
 <script>
+  // (the engine reads the page's address before its first picture: fills an upright screen, the clear stick, no Jump)
+  { const q = new URLSearchParams(location.search); for (const [k, x] of [['PLOP_PHONE_HELD', '2'], ['PLOP_PHONE_TAP', '1']]) if (!q.has(k)) q.set(k, x); history.replaceState(null, '', '?' + q); }
 (() => {
   const PAGE = "blur";
-  const SHAPES = [];
+  const SHAPES = [{"name": "As now", "set": ["bokeh_shape = off"]}, {"name": "Circle", "set": ["bokeh_shape = circle", "bokeh_anisotropy = 0"]}, {"name": "Oval", "set": ["bokeh_shape = circle", "bokeh_anisotropy = 0.5"]}, {"name": "Hexagon", "set": ["bokeh_shape = poly", "bokeh_sides = 6", "bokeh_anisotropy = 0"]}, {"name": "Heart", "set": ["bokeh_shape = curve", "bokeh_anisotropy = 0", "bokeh_curve = 0,0.312 0.00383,0.343 0.0295,0.427 0.0936,0.54 0.203,0.65 0.354,0.725 0.53,0.744 0.707,0.695 0.86,0.586 0.964,0.43 1,0.25 0.964,0.0628 0.86,-0.119 0.707,-0.289 0.53,-0.449 0.354,-0.6 0.203,-0.742 0.0936,-0.869 0.0295,-0.971 0.00383,-1.04 1.84e-48,-1.06 -0.00383,-1.04 -0.0295,-0.971 -0.0936,-0.869 -0.203,-0.742 -0.354,-0.6 -0.53,-0.449 -0.707,-0.289 -0.86,-0.119 -0.964,0.0628 -1,0.25 -0.964,0.43 -0.86,0.586 -0.707,0.695 -0.53,0.744 -0.354,0.725 -0.203,0.65 -0.0936,0.54 -0.0295,0.427 -0.00383,0.343"]}];
   const el = (tag, more = {}, ...kids) => { const e = Object.assign(document.createElement(tag), more); e.append(...kids); return e; };
   const panel = document.getElementById('panel'), say = el('div', { id: 'say' });
   // what is set now
-  const v = Object.assign({ dof: true, fstop: 1.4, focus: 4, eye: false, shape: '', mb: true, shutter: 1 / 50, turn: false, walk: false, edge: 0, size: 1 }, {});
+  const v = Object.assign({ dof: true, fstop: 0.25, focus: 2, eye: false, shape: '', mb: true, shutter: 1 / 50, turn: false, walk: false, edge: 0, size: 1 }, {"shape": "Circle"});
   const asked = new URLSearchParams(location.search).get('set');           // (?set={"fstop":2}: a start of its own, for the checks)
   if (asked) Object.assign(v, JSON.parse(asked));
   const redraw = [];
   let fps = 0, dir = 1;
-  const stop_ = (f) => (f < 10 ? f.toFixed(1) : f.toFixed(0)), secs = (s) => (s >= 0.3 ? s.toFixed(1) + ' s' : '1/' + Math.round(1 / s) + ' s'), m = (d) => (d < 10 ? d.toFixed(1) : d.toFixed(0)) + ' m';
+  const stop_ = (f) => (f < 0.995 ? f.toFixed(2) : f < 10 ? f.toFixed(1) : f.toFixed(0)), secs = (s) => (s >= 0.3 ? s.toFixed(1) + ' s' : '1/' + Math.round(1 / s) + ' s'), m = (d) => (d < 1 ? d.toFixed(2) : d < 10 ? d.toFixed(1) : d.toFixed(0)) + ' m';
   const send = () => {
-    const s = ['dof = ' + (v.dof ? 'on' : 'off'), 'fstop = ' + v.fstop, 'focus = ' + v.focus, 'auto_focus = ' + (v.eye ? 1 : 0), 'motion_blur = ' + (v.mb ? v.shutter : 0), 'edge_blur = ' + v.edge];
+    const s = ['dof = ' + (v.dof ? 'on' : 'off'), 'fstop = ' + v.fstop, 'focus = ' + v.focus, 'auto_focus = ' + (v.eye ? 1 : 0), 'motion_blur = ' + (v.mb ? v.shutter : 0), 'edge_blur = ' + v.edge,
+      // (this page only: below f/1.4 the largest blur grows with the lens' opening; the engine's own largest is 24)
+      'dof_max = ' + (24 * Math.max(1.4 / v.fstop, 1)).toFixed(1), 'bokeh_max = ' + Math.min(9 * Math.max(1.4 / v.fstop, 1), 40).toFixed(1), 'phone_held = 2', 'phone_tap = 1', 'stick = ' + (document.body.classList.contains('panel') ? 'off' : 'on')];
     if (v.turn) s.push('turn = ' + 35 * dir);
     if (v.walk) s.push('walk = ' + (dir > 0 ? 'D' : 'A'));
     const shape = SHAPES.find((x) => x.name === v.shape);
@@ -173,7 +180,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     if (SHAPES.length) s.push('dof_scale = ' + v.size);
     window.plankton_set = s.join('\n');
     const has = (x) => SHAPES.length || PAGE === 'blur' ? x : '';
-    say.textContent = `${fps} pictures a second\n` + (v.dof ? `Focus blur f/${stop_(v.fstop)}, ${v.eye ? 'focus on the middle' : 'focus ' + m(v.focus)}${v.shape ? ', ' + v.shape.toLowerCase() : ''}` : 'Focus blur off')
+    say.textContent = `${fps} pictures a second. ` + (v.dof ? `Focus blur f/${stop_(v.fstop)}, ${v.eye ? 'focus on the middle' : 'focus ' + m(v.focus)}${v.shape ? ', ' + v.shape.toLowerCase() : ''}` : 'Focus blur off')
       + (PAGE === 'blur' ? (v.mb ? `, motion blur ${secs(v.shutter)}` : ', motion blur off') + (v.edge ? `, edges ${v.edge} px` : '') : '');
     for (const f of redraw) f();
   };
@@ -190,31 +197,46 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     redraw.push(() => { said.textContent = show(v[key]); l.className = 'slide' + (off() ? ' off' : ''); if (document.activeElement !== r) r.value = 1000 * from(v[key]); });
     return l;
   };
-  const row = (...k) => el('div', { className: 'row' }, ...k), h = (t) => el('h2', { textContent: t });
+  const row = (...k) => el('div', { className: 'row' }, ...k);
   panel.append(say);
-  if (SHAPES.length) panel.append(h('Shape of the blur'), row(...SHAPES.map((x) => button(x.name, () => v.shape === x.name, () => { v.shape = x.name; }))));
-  const lens = [slide('Focus distance', 'focus', 0.7, 40, m, () => !v.dof || v.eye), slide('F-stop (small = more blur)', 'fstop', PAGE === 'blur' ? 1.4 : 0.7, 22, (x) => 'f/' + stop_(x), () => !v.dof)];
+  if (SHAPES.length) panel.append(el('div', { className: 'row shapes' }, ...SHAPES.map((x) => button(x.name, () => v.shape === x.name, () => { v.shape = x.name; }))));
+  const lens = [slide('Focus distance', 'focus', 0.3, 40, m, () => !v.dof || v.eye), slide('F-stop (small = more blur)', 'fstop', 0.1, 22, (x) => 'f/' + stop_(x), () => !v.dof)];
   if (PAGE === 'blur') {
-    panel.append(h('Focus blur (f-stop)'), row(toggle('Focus blur', 'dof'), toggle('Focus like an eye', 'eye')), ...lens,
-      h('Motion blur'), row(toggle('Motion blur', 'mb')), slide('Shutter open for', 'shutter', 1 / 500, 1 / 4, secs, () => !v.mb), row(toggle('View turns', 'turn'), toggle('View walks', 'walk')),
-      h('Edges of the picture'), slide('Edge blur', 'edge', 0, 24, (x) => (x ? x.toFixed(0) + ' px' : 'off'), () => false, true));
-  } else panel.append(h('Focus'), ...lens, row(toggle('Focus blur', 'dof'), toggle('Focus like an eye', 'eye'), toggle('View turns', 'turn')));
+    panel.append(row(toggle('Focus blur', 'dof'), toggle('Focus like an eye', 'eye')), ...lens,
+      row(toggle('Motion blur', 'mb')), slide('Shutter open for', 'shutter', 1 / 500, 1 / 4, secs, () => !v.mb), row(toggle('View turns', 'turn'), toggle('View walks', 'walk')),
+      slide('Edge blur', 'edge', 0, 24, (x) => (x ? x.toFixed(0) + ' px' : 'off'), () => false, true));
+  } else panel.append(...lens, row(toggle('Focus blur', 'dof'), toggle('Focus like an eye', 'eye'), toggle('View turns', 'turn')));
   const less = el('p', { style: 'font-size: 13px; opacity: 0.8; margin: 8px 0' });          // what this device leaves out (the engine's own words)
   panel.append(less);
   redraw.push(() => { const l = window.plankton_notes ?? []; less.textContent = l.length ? 'On this device: ' + l.map((x) => x.replace(/ \(the Main Screen's.*\)$/, '')).join('; ') + '.' : ''; });
-  const show = (on) => { document.body.classList.toggle('panel', on); };
-  panel.append(row(button('Hide settings', () => false, () => show(false))));
-  document.getElementById('open').onclick = () => show(true);
+  // one button, always there: the settings hidden and shown again where they were left
+  const open = document.getElementById('open');
+  let at_ = 0;
+  const show = (on) => {
+    if (!on) at_ = panel.scrollTop;
+    document.body.classList.toggle('panel', on);
+    if (on) panel.scrollTop = at_;
+    open.textContent = on ? 'Hide settings' : 'Settings';
+    open.setAttribute('aria-expanded', on);
+  };
+  open.onclick = () => { show(!document.body.classList.contains('panel')); send(); };      // (the walk stick is there while the settings are not)
   for (const e of [panel, document.getElementById('open')]) for (const k of ['pointerdown', 'touchstart', 'touchmove', 'mousedown', 'wheel', 'keydown']) e.addEventListener(k, (x) => x.stopPropagation(), { passive: true });
   show(true);
   // the view goes one way and back (half a way first, so it swings around where it was)
   let k = 0;
   setInterval(() => { if (!v.turn && !v.walk) { k = 0; dir = 1; return; } k++; if (k % 2) { dir = -dir; send(); } }, 500);
-  let n = 0, at = performance.now();
-  const tick = () => { n++; const now = performance.now(); if (now - at > 1000) { fps = Math.round(n * 1000 / (now - at)); n = 0; at = now; send(); } requestAnimationFrame(tick); };
-  requestAnimationFrame(tick);
+  // the engine's own pictures are counted (window.plankton_drew), not the page's turns. When none came for a quarter of a
+  // second while the page is seen, it is asked for one (window.plankton_wake): a change always shows at once
+  const drew = () => window.plankton_drew ?? 0;
+  let n = 0, at = performance.now(), last = 0, since = at, wakes = 0;
+  setInterval(() => {
+    const now = performance.now(), d = drew();
+    if (d !== last || document.hidden) { last = d; since = now; }
+    else if (d && now - since > 250) { wakes++; since = now; window.panel.wakes = wakes; window.plankton_wake?.(); }
+    if (now - at > 1000) { fps = Math.round((d - n) * 1000 / (now - at)); n = d; at = now; send(); }
+  }, 100);
   send();
-  window.panel = { v, send };                                      // (for the checks)
+  window.panel = { v, send, shapes: SHAPES.map((x) => x.name) };                                      // (for the checks)
 })();
 </script>
 <script type="module">
@@ -225,6 +247,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   Error.stackTraceLimit = 64;   // a panic's whole place on the console
   const state = document.getElementById('state'), left = document.getElementById('left');
   const notes = [];
+  let held = 'landscape';           // how a phone is held for this game: landscape, portrait, any (the Look's phone_held: core/src/held.rs)
   // What the engine says (core/src/page.rs): kind 'state' ("loading|what", "running|", "stopped|why"), kind 'note'
   // (something this browser's version of the game leaves out or shows smaller). While it loads the page says how far
   // it is; once the game's picture is there the words go after 15 seconds (they stay on the console, F12); a stop stays.
@@ -261,6 +284,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   window.plankton_notes = notes;
   window.plankton_page = (kind, text) => {
     if (kind === 'hint') return set_hint(text);
+    if (kind === 'held') { held = text; document.documentElement.classList.toggle('upright', text !== 'landscape'); return; }
     if (kind === 'note') {
       notes.push(text);
       left.textContent = 'In this browser: ' + notes.join('; ');
@@ -311,8 +335,8 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
       const show = () => { full.hidden = !!full_now(); full.className = ''; setTimeout(() => { full.className = 'faint'; }, 4000); };
       full.onclick = () => {
         const asked = root.requestFullscreen ? root.requestFullscreen({ navigationUI: 'hide' }) : root.webkitRequestFullscreen();
-        // (a phone: sideways, where the browser can turn it; else nothing happens)
-        Promise.resolve(asked).then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
+        // (a phone: held as the game wants it, where the browser can turn it; else nothing happens)
+        Promise.resolve(asked).then(() => held === 'any' ? null : screen.orientation?.lock?.(held)).catch(() => {});
         document.querySelector('canvas')?.focus();
       };
       document.addEventListener('fullscreenchange', show);
