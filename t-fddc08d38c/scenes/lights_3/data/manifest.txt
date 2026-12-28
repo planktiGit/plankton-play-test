@@ -2,4 +2,4 @@ data/game.json
 data/game.plopg
 data/look.cfg
 data/textures/sky_partly_cloudy_2k.hdr
-# 2062110 bytes
+# 2062106 bytes

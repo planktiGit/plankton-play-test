@@ -3,4 +3,4 @@ data/game.plopg
 data/look.cfg
 data/textures/sky_partly_cloudy_2k.hdr
 data/textures/scan.ply
-# 10442983 bytes
+# 10442984 bytes
