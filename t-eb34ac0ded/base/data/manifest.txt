@@ -1,0 +1,8 @@
+data/game.json
+data/game.plopg
+data/look.cfg
+data/sounds/chime_880hz.wav
+data/sounds/hum_110hz_loop.wav
+data/textures/sky_partly_cloudy_2k.hdr
+data/zones/garden.plopg
+# 2390732 bytes
