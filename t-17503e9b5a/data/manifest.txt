@@ -5,3 +5,5 @@ data/textures/flag_pos.exr
 data/textures/flag_rot.exr
 data/textures/sky_partly_cloudy_2k.hdr
 # 2535054 bytes
+data/textures/stamp.png
+data/textures/morph_8x4.png

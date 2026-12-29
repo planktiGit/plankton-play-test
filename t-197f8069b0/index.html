@@ -13,10 +13,10 @@
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
 <meta name="plankton-full-screen" content="on">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="23235074">
+<meta name="plankton-engine-bytes" content="23387260">
 <!-- the version of the game's files (data/), asked for with it: a new game online never meets old files a browser still keeps. The
      engine's own is in its two addresses below (web/stamp.py, Export) -->
-<meta name="plankton-game-version" content="b0f24633da">
+<meta name="plankton-game-version" content="c3eb5bd6ac">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -42,9 +42,8 @@
   #home { top: calc(var(--top) + 14px); transition: opacity 1s; }
   /* (not under the readout of ?PLOP_MONITOR=1, which fills the top and the bottom) */
   :root:has(#plankton_readout) #home { display: none; }
-  /* a game played upright (the engine says so: 'held'): below the buttons at the top, there is no room beside them; the note about
-     what this browser leaves out would lie on the stick and the buttons: it is on the console only */
-  @media (orientation: portrait) { :root.upright #home { top: calc(var(--top) + 84px); } :root.upright #note { bottom: calc(var(--bottom) + 8px); } :root.upright #left { display: none; } }
+  /* a game played upright (the engine says so: 'held'): below the buttons at the top, there is no room beside them */
+  @media (orientation: portrait) { :root.upright #home { top: calc(var(--top) + 84px); } :root.upright #note { bottom: calc(var(--bottom) + 8px); } }
   /* as the engine's own touch buttons (core/src/touch.rs): a thin white outline, half see-through, fainter after a while */
   #full { position: fixed; left: calc(var(--left) + 20px); top: calc(var(--top) + 14px); height: 34px; padding: 0 14px; font: 13px sans-serif;
           color: #fff; background: rgba(0, 0, 0, 0.12); border: 1.5px solid #fff; border-radius: 10px; opacity: 0.5; transition: opacity 1.2s; cursor: pointer; }
@@ -55,6 +54,9 @@
   #full.mouse:hover { background: #000; }
   #note { position: fixed; left: 8px; right: 8px; bottom: 8px; pointer-events: none; }
   #note div { display: table; background: rgba(0, 0, 0, 0.75); padding: 2px 8px; }
+  /* what this browser leaves out: a tap or a click closes it. On a touch screen it is put where no stick and no button is (below) */
+  #note #left { pointer-events: auto; cursor: pointer; }
+  #note #left.placed { position: fixed; display: block; box-sizing: border-box; font-size: 12px; line-height: 1.3; padding: 4px 9px; border-radius: 8px; overflow: hidden; }
   /* the game cannot go on: why, and a button that loads the page again, over the picture (it would stand still) */
   #stop { position: fixed; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
           padding: 24px; box-sizing: border-box; background: rgba(0, 0, 0, 0.88); color: #fff; text-align: center; touch-action: auto; }
@@ -321,7 +323,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   { const q = new URLSearchParams(location.search); for (const [k, x] of [['PLOP_PHONE_HELD', '2'], ['PLOP_PHONE_TAP', '1']]) if (!q.has(k)) q.set(k, x); history.replaceState(null, '', '?' + q); }
 (() => {
   const PAGE = "bokeh";
-  const SHAPES = [{"name": "As now", "set": ["bokeh_shape = off"]}, {"name": "Circle", "set": ["bokeh_shape = circle", "bokeh_anisotropy = 0"]}, {"name": "Oval", "set": ["bokeh_shape = circle", "bokeh_anisotropy = 0.5"]}, {"name": "Hexagon", "set": ["bokeh_shape = poly", "bokeh_sides = 6", "bokeh_anisotropy = 0"]}, {"name": "Heart", "set": ["bokeh_shape = curve", "bokeh_anisotropy = 0", "bokeh_curve = 0,0.312 0.00383,0.343 0.0295,0.427 0.0936,0.54 0.203,0.65 0.354,0.725 0.53,0.744 0.707,0.695 0.86,0.586 0.964,0.43 1,0.25 0.964,0.0628 0.86,-0.119 0.707,-0.289 0.53,-0.449 0.354,-0.6 0.203,-0.742 0.0936,-0.869 0.0295,-0.971 0.00383,-1.04 1.84e-48,-1.06 -0.00383,-1.04 -0.0295,-0.971 -0.0936,-0.869 -0.203,-0.742 -0.354,-0.6 -0.53,-0.449 -0.707,-0.289 -0.86,-0.119 -0.964,0.0628 -1,0.25 -0.964,0.43 -0.86,0.586 -0.707,0.695 -0.53,0.744 -0.354,0.725 -0.203,0.65 -0.0936,0.54 -0.0295,0.427 -0.00383,0.343"]}];
+  const SHAPES = [{"name": "As now", "set": ["bokeh_shape = off"]}, {"name": "Circle", "set": ["bokeh_shape = circle", "bokeh_anisotropy = 0"]}, {"name": "Oval", "set": ["bokeh_shape = circle", "bokeh_anisotropy = 0.5"]}, {"name": "Hexagon", "set": ["bokeh_shape = poly", "bokeh_sides = 6", "bokeh_anisotropy = 0"]}, {"name": "Heart", "set": ["bokeh_shape = curve", "bokeh_anisotropy = 0", "bokeh_curve = 0,0.312 0.00383,0.343 0.0295,0.427 0.0936,0.54 0.203,0.65 0.354,0.725 0.53,0.744 0.707,0.695 0.86,0.586 0.964,0.43 1,0.25 0.964,0.0628 0.86,-0.119 0.707,-0.289 0.53,-0.449 0.354,-0.6 0.203,-0.742 0.0936,-0.869 0.0295,-0.971 0.00383,-1.04 1.84e-48,-1.06 -0.00383,-1.04 -0.0295,-0.971 -0.0936,-0.869 -0.203,-0.742 -0.354,-0.6 -0.53,-0.449 -0.707,-0.289 -0.86,-0.119 -0.964,0.0628 -1,0.25 -0.964,0.43 -0.86,0.586 -0.707,0.695 -0.53,0.744 -0.354,0.725 -0.203,0.65 -0.0936,0.54 -0.0295,0.427 -0.00383,0.343"]}, {"name": "Stamp", "set": ["bokeh_shape = map", "bokeh_anisotropy = 0", "bokeh_map = textures/stamp.png", "bokeh_map_tiles = 1x1", "bokeh_map_fps = 4"]}, {"name": "Morph", "set": ["bokeh_shape = map", "bokeh_anisotropy = 0", "bokeh_map = textures/morph_8x4.png", "bokeh_map_tiles = 8x4", "bokeh_map_fps = 4"]}];
   const el = (tag, more = {}, ...kids) => { const e = Object.assign(document.createElement(tag), more); e.append(...kids); return e; };
   const panel = document.getElementById('panel'), say = el('div', { id: 'say' });
   // what is set now
@@ -498,16 +500,59 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     document.getElementById('stop_said').textContent = 'What was said: ' + why;
     document.getElementById('home').hidden = document.getElementById('full').hidden = true;
   };
+  // The note about this browser: gone after 15 s of play, or with a tap on it (what is said later opens it again, alone). On a touch screen it lies clear of the stick
+  // and of every button (`controls`: the engine says where they are, core/src/touch.rs `touch_rects`), of the Full screen
+  // button and the line about the Home Screen: as high and as near to the middle as there is room, narrower or smaller
+  // where there is little; no room at all: it is on the console only.
+  let controls = null, open_notes = [], left_ends = 0;
+  const close_left = () => { open_notes = []; left.hidden = true; window.plankton_note_open = false; };
+  const show_left = () => {
+    if (!open_notes.length) return;
+    const runs = window.plankton_state === 'running';
+    left.textContent = 'In this browser: ' + open_notes.join('; ') + ' \u00a0\u00d7';
+    left.hidden = fingers() && !runs;           // (fingers: when the game runs, where its controls leave room)
+    clearTimeout(left_ends);
+    if (runs) left_ends = setTimeout(close_left, 15000);
+    place_left();
+  };
+  left.addEventListener('click', close_left);
+  const place_left = () => {
+    const open = open_notes.length > 0 && window.plankton_state === 'running';
+    window.plankton_note_open = open && fingers();
+    left.classList.toggle('placed', fingers());
+    if (!fingers()) { left.style.cssText = ''; return; }
+    if (!open) return;
+    const px = (k) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--' + k)) || 0, gap = 10;
+    const [x0, y0, x1, y1] = [px('left') + 8, px('top') + 8, innerWidth - px('right') - 8, innerHeight - px('bottom') - 8];
+    const taken = [...controls ?? []];
+    for (const e of [full, home]) if (!e.hidden) { const b = e.getBoundingClientRect(); taken.push([b.x, b.y, b.width, b.height]); }
+    left.hidden = !controls;                    // (not before the engine said where they are)
+    if (!controls) return;
+    for (const size of [12, 10]) for (const wide of [460, 340, 260, 190]) {
+      const w = Math.min(wide, x1 - x0);
+      left.style.cssText = `width: ${w}px; font-size: ${size}px;`;
+      const h = left.offsetHeight;
+      const xs = []; for (let d = 0; d <= (x1 - x0 - w) / 2; d += 10) xs.push((x0 + x1 - w) / 2 - d, (x0 + x1 - w) / 2 + d);
+      for (let y = y0; y + h <= y0 + (y1 - y0) * 0.8; y += 6) for (const x of xs) {
+        if (taken.some(([a, b, c, d]) => x < a + c + gap && x + w > a - gap && y < b + d + gap && y + h > b - gap)) continue;
+        left.style.left = x + 'px'; left.style.top = y + 'px';
+        return;
+      }
+    }
+    left.hidden = true;
+  };
+  addEventListener('resize', () => place_left());
   document.getElementById('again').onclick = () => location.reload();
   window.plankton_notes = notes;
   window.plankton_page = (kind, text) => {
     if (kind === 'hint') return set_hint(text);
     if (kind === 'held') { held = text; document.documentElement.classList.toggle('upright', text !== 'landscape'); return; }
+    if (kind === 'controls') { controls = JSON.parse(text); return place_left(); }
     if (kind === 'cover') { document.getElementById('cover').hidden = false; return; }
     if (kind === 'note') {
       notes.push(text);
-      left.textContent = 'In this browser: ' + notes.join('; ');
-      left.hidden = false;
+      open_notes.push(text);
+      show_left();
       return;
     }
     if (window.plankton_state === 'stopped') return;
@@ -540,7 +585,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
       if (own) { own.classList.add('gone'); setTimeout(() => own.remove(), 700); }
       document.querySelector('canvas')?.focus();      // the keys go to the game without a click first
       offer_full_screen();
-      setTimeout(() => { left.hidden = true; }, 15000);
+      show_left();
     } else if (what === 'stopped') {
       state.hidden = left.hidden = true;
       show_stop(why);
@@ -667,13 +712,13 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     window.plankton_version = version ? '?v=' + version : '';                  // (every file is asked for with it)
     for (const f of ['data/manifest.txt', 'data/game.json', 'data/look.cfg', 'data/game.plopg']) start.file(f);
     // the engine's glue: one that does not come is asked for at another address (a browser asks for the same one only once)
-    const GLUE = './plankton_engine.js?v=c3ebb05c89';
+    const GLUE = './plankton_engine.js?v=b3fd2aa2a9';
     const glue = start.tries('plankton_engine.js', (tick, signal, n) => import(n ? GLUE + (GLUE.includes('?') ? '&' : '?') + 'again=' + n : GLUE))
       .catch((e) => { throw Object.assign(e, { final: true }); });
     glue.catch(() => {});
     // the engine, counted while it comes
     start.tries('plankton_engine.wasm', async (tick, signal, n) => {
-      const r = await start.answer('./plankton_engine.wasm?v=c3ebb05c89', signal, n);
+      const r = await start.answer('./plankton_engine.wasm?v=b3fd2aa2a9', signal, n);
       const all = +document.querySelector('meta[name=plankton-engine-bytes]')?.content || 0, mb = (b) => (b / 1e6).toFixed(1);
       // (counted on a copy: only the browser's own answer lets it keep the engine made ready, for the next visit)
       const copy = r.clone().body.getReader();
