@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="upright">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -8,11 +8,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Shapes of shadows</title>
+<title>Plankton shapes 2</title>
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
 <meta name="plankton-full-screen" content="on">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="23788573">
+<meta name="plankton-engine-bytes" content="23890528">
 <!-- the version of the game's files (data/), asked for with it: a new game online never meets old files a browser still keeps. The
      engine's own is in its two addresses below (web/stamp.py, Export) -->
 <meta name="plankton-game-version" content="bbc8e073b5">
@@ -95,7 +95,7 @@
 // what happened. Time counts only while the page is seen, and only from the last thing that moved: slow is not stuck.
 // A diary of the start is kept in the browser's own store (this page's, nothing is sent): ?PLOP_LOG=1 shows the last one.
 window.plankton_start = (() => {
-  const SAYS = 8, STUCK = 75, STUCK_MADE = 180, TRIES = [6, 10, 15, 20], key = 'plankton_start ' + location.pathname;
+  const SAYS = 8, STUCK = 75, STUCK_MADE = 180, TRIES = [6, 10, 15, 20], SLOW = [10, 200e3], key = 'plankton_start ' + location.pathname;
   const store = (f) => { try { return f(localStorage); } catch { return null; } };
   const secs = () => (performance.now() / 1000).toFixed(1);
   // (started again by itself: said by the page's own history entry and store, which a reload keeps; a visit after that is a new one)
@@ -168,50 +168,77 @@ window.plankton_start = (() => {
     return true;
   };
   const end = (how) => { now.through = !how.startsWith('stopped'); note(how); over = true; };
-  // `job`, given up when `tick` was not called for so many seconds
-  const alive = (job, most) => new Promise((ok, no) => {
-    let q = 0;
-    const w = (dt) => { q += dt; if (q >= most) { watched.delete(w); no(new Error(`nothing came for ${most} s`)); } };
+  // `job`, given up when `tick` was not called for so many seconds; `slow`: also when all files together came slower than SLOW for a while
+  // (a line that trickles: another one is often quick). tick(bytes) says what came, tick(-1) that it is all here
+  let flowed = 0;
+  const alive = (job, most, slow) => new Promise((ok, no) => {
+    let q = 0, t = 0, had = flowed;
+    const w = (dt) => {
+      q += dt;
+      t += dt;
+      const give = (e) => { watched.delete(w); no(e); };
+      if (q >= most) return give(new Error(`nothing came for ${most} s`));
+      if (!slow || t < SLOW[0]) return;
+      if (flowed - had < SLOW[1]) return give(Object.assign(new Error(`only ${Math.round((flowed - had) / 1000)} KB came in ${SLOW[0]} s`), { slow: true }));
+      [t, had] = [0, flowed];
+    };
     watched.add(w);
     const done = (f) => (v) => { watched.delete(w); f(v); };
-    job(() => { q = 0; }).then(done(ok), done(no));
+    job((bytes = 0) => { q = 0; if (bytes < 0) slow = false; else flowed += bytes; }).then(done(ok), done(no));
   });
-  // `one(tick, signal, n)` until it works, a few times
-  const tries = async (name, one) => {
-    for (let n = 0; ; n++) {
+  // `one(tick, signal, n)` until it works, a few times; `slow()`: how often it may be asked for again for being slow (not one of those times)
+  const tries = async (name, one, slow = () => 0) => {
+    for (let n = 0, k = 0; ;) {
       const c = new AbortController();
-      try { return await alive((tick) => one(tick, c.signal, n), TRIES[n]); } catch (e) {
+      try { return await alive((tick) => one(tick, c.signal, n + k), TRIES[n], k < slow()); } catch (e) {
         c.abort();
+        if (e.slow) {
+          k++;
+          note(`${name}: ${e.message}: asked for again`);
+          console.log(`plankton_engine (page): ${name}: ${e.message}: asked for again`);
+          continue;
+        }
         if (e.final || n + 1 >= TRIES.length) { note(`${name}: ${e.message}`); throw e.final ? e : new Error(`${name} could not be fetched: ${e.message}`); }
         note(`${name}: ${e.message}: asked for again`);
         console.log(`plankton_engine (page): ${name}: ${e.message}: asked for again (${n + 2} of ${TRIES.length})`);
         await new Promise((r) => setTimeout(r, 300 + 1000 * n));
+        n++;
       }
     }
   };
-  // the browser's answer for a file (asked for again: not from what it keeps)
-  const answer = async (url, signal, n) => {
-    const r = await fetch(url, n ? { signal, cache: 'reload' } : { signal });
-    if (!r.ok) throw Object.assign(new Error(`${url}: HTTP ${r.status}`), { final: r.status < 500 && r.status !== 408 && r.status !== 429 });
+  // the browser's answer for a file (asked for again: not from what it keeps; `from`: only what comes after so many bytes)
+  const answer = async (url, signal, n, from = 0) => {
+    const r = await fetch(url, n ? { signal, cache: 'reload', headers: from ? { Range: `bytes=${from}-` } : {} } : { signal });
+    if (!r.ok) throw Object.assign(new Error(`${url}: HTTP ${r.status}`), { final: r.status < 500 && ![408, 416, 429].includes(r.status) });
     return r;
   };
-  // a file of the game, in the pieces it came in; `came` hears of each (bytes; not again of those that come a second time)
+  // a file of the game, in the pieces it came in; `came` hears of each (bytes; not again of those that come a second time). Asked for
+  // again it goes on where it stopped, when the server gives parts of files and it is the same file still
   const files = {};
   const file = (url) => files[url] ??= (() => {
     const f = { have: 0, came: null };
+    let parts = [], have = 0, mark = '';
+    const marked = (r) => r.headers.get('etag') ?? r.headers.get('last-modified') ?? '';
     f.done = tries(url, async (tick, signal, n) => {
-      const r = await answer(url + (window.plankton_version ?? ''), signal, n), parts = [];
-      let have = 0;
+      const from = mark ? have : 0;
+      let r;
+      try { r = await answer(url + (window.plankton_version ?? ''), signal, n, from); } catch (e) { if ('final' in e) mark = ''; throw e; }
+      if (signal.aborted) throw new Error('given up');
+      if (!(from && r.status === 206 && marked(r) === mark && (r.headers.get('content-range') ?? '').startsWith(`bytes ${from}-`))) {
+        if (r.status === 206) { mark = ''; r.body?.cancel(); throw new Error('another part came than the one asked for'); }
+        // (what is packed on its way cannot be gone on with: the places are those of the packed file)
+        [parts, have, mark] = [[], 0, r.headers.get('accept-ranges') === 'bytes' && !r.headers.get('content-encoding') ? marked(r) : ''];
+      }
       for (const reader = r.body.getReader(); ;) {
-        tick();
         const { done, value } = await reader.read();
         if (signal.aborted) throw new Error('given up');
+        tick(value?.byteLength);
         if (done) return parts;
         parts.push(value);
         have += value.byteLength;
         if (have > f.have) { f.came?.(have - f.have); f.have = have; moved(); }
       }
-    });
+    }, () => mark ? 3 : 1);
     f.done.catch(() => {});
     return f;
   })();
@@ -226,6 +253,8 @@ window.plankton_start = (() => {
   // (the engine: core/src/texflow.rs) a picture decoded by the browser beside the page, size x size
   window.plankton_picture = (bytes, size) => createImageBitmap(new Blob([bytes]),
     { resizeWidth: size, resizeHeight: size, resizeQuality: 'medium', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  // (the engine: core/src/touch_window.rs) this touch is the only finger on the glass: a finger whose end the browser never said is up
+  addEventListener('pointerdown', (e) => { if (e.isPrimary && e.pointerType === 'touch') window.plankton_alone = e.pointerId; }, { capture: true });
   addEventListener('visibilitychange', () => note(document.hidden ? 'the page is not seen' : 'the page is seen again'));
   addEventListener('resize', () => note(`the page is ${innerWidth} x ${innerHeight}`));
   for (const n of ['focus', 'blur', 'pagehide', 'pageshow']) addEventListener(n, () => happen(n));
@@ -312,8 +341,8 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   if (inner) P.getCoalescedEvents = function () { return this.pointerType === 'touch' ? [this] : inner.call(this); };
 }
 </script>
-<!-- The test page of the shapes shadows are made of (web/try/make_fps_page.py puts it into a game's index.html). What it sets goes to the
-     engine as window.plankton_set (core/src/tryout.rs, shapes.rs). A shape's shaders are made when it is first chosen. -->
+<!-- The test page of the two ways to less work: ambient occlusion with contact shadows, a lamp's shadow (web/try/make_fps_page.py puts it into a game's index.html). What it sets goes to the
+     engine as window.plankton_set (core/src/tryout.rs). in_few, in_lamp_old: this branch's engine only. -->
 <meta name="robots" content="noindex, nofollow">
 <style>
   :root { --cut: min(390px, 54dvh); }
@@ -352,44 +381,34 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
 (() => {
   const el = (tag, more = {}, ...kids) => { const e = Object.assign(document.createElement(tag), more); e.append(...kids); return e; };
   const panel = document.getElementById('panel'), open = document.getElementById('open'), redraw = [];
-  // [number, name, what it is, the sliders that do something]
-  const all = 'size soft amount', KINDS = {
-    ao: ['Ambient', [[0, 'Today', 'As it is now.'], [7, 'Today, lighter', 'The same formula from fewer reads: it should look like today.'], [2, 'Soft ovals', 'Soft round discs lying on the surface.', all], [3, 'Toward the light', 'The ovals are drawn out toward the light.', all + ' turn'], [4, 'Scattered', 'Ovals strewn on the surface, melting together.', all + ' turn'], [6, 'Soft bodies', 'Each thing darkens by formula, as a soft ellipsoid. Large walls and corners get nothing.', 'amount'], [8, 'Lighter + bodies', 'Today from fewer reads, and the soft bodies where they are darker. Try it with Contact: Soft bodies.', 'amount'], [5, 'Dots', 'A style: soft dots that can be seen.', all + ' turn']]], contact: ['Contact', [[0, 'Today', 'As it is now.'], [7, 'Today, lighter', 'The same formula from fewer reads: it should look like today.'], [1, 'Soft round', 'A soft cone toward the light.', all], [3, 'Longer', 'The same, reaching further.', all], [4, 'Scattered', 'Ovals strewn on the surface, melting together.', all + ' turn'], [6, 'Soft bodies', 'Each thing darkens by formula, as a soft ellipsoid.', all], [5, 'Dots', 'A style: soft dots that can be seen.', all + ' turn']]], sun: ['Sun', [[0, 'Today', 'As it is now.'], [1, 'Soft round', 'Soft weights, wider further from what casts it.', all], [3, 'Along the light', 'Ovals drawn out along the light.', all + ' turn'], [5, 'Dots', 'A style: soft dots that can be seen.', all + ' turn']]], lamp: ['Lamp', [[0, 'Today', 'As it is now.'], [1, 'Soft round', 'Soft weights, wider further from what casts it.', all], [3, 'Along the light', 'Ovals drawn out along the light.', all + ' turn'], [5, 'Dots', 'A style: soft dots that can be seen.', all + ' turn']]] };
   const VIEWS = { Near: '0.1 1.15 -2.3 -0.15 0.35 -5.2', Feet: '1.25 0.5 -4.5 0.35 0.1 -5.7', Small: '0.25 0.6 -2.35 0.2 0.0 -3.6', Lamp: '4.6 1.7 -3.6 4.7 0.3 -7.2', Walk: '' };
-  const fresh = () => ({ shape: 0, size: 1, soft: 0.5, turn: 0.5, amount: 1 });
-  const v = { kind: 'ao', view: 'Near', shade: true, moving: false, of: { ao: fresh(), contact: fresh(), sun: fresh(), lamp: fresh() } };
-  let light = 0;
+  // each choice: its name on the button, what it is, its lines for the engine
+  const SETS = {
+    ao: ['Contact and AO', { now: ['Now', 'As it is today.', ['ao_way = soft', 'in_few = 0']], few: ['Fewer reads', 'It should look like Now, with less work for the graphics card.', ['ao_way = soft', 'in_few = 1']], light: ['Light', 'Things darken what is near them as soft balls and boxes. The least work; nothing in room corners.', ['ao_way = light', 'in_few = 0']] }],
+    lamp: ['Lamp', { now: ['Now', 'A few square steps, as soft everywhere. See it from Lamp.', ['in_lamp_old = 1']], soft: ['Soft round', 'Round, softer the further from what throws it. See it from Lamp.', ['in_lamp_old = 0']] }],
+  };
+  const v = { ao: 'now', lamp: 'now', view: 'Near', shade: true, moving: false };
+  let light = 0, touched = 'ao';
   const send = () => {
-    const s = ['motion_blur = 0', 'dof = off', 'phone_held = 2', 'phone_tap = 1', 'ao_way = soft', 'light = ' + light.toFixed(2), 'stick = ' + (v.view === 'Walk' ? 'on' : 'off')];
+    const s = ['motion_blur = 0', 'dof = off', 'phone_held = 2', 'phone_tap = 1', 'light = ' + light.toFixed(2), 'stick = ' + (v.view === 'Walk' ? 'on' : 'off')];
     if (VIEWS[v.view]) s.push('eye = ' + VIEWS[v.view]);
     if (v.shade) s.push('key = 0.35', 'ambient = 0.62', 'exposure = 0.62');
-    for (const [k, o] of Object.entries(v.of)) s.push(`try_${k} = ${o.shape}`, `try_${k}_set = ${o.size} ${o.soft} ${o.turn} ${o.amount} 1`);
+    for (const k in SETS) s.push(...SETS[k][1][v[k]][2]);
     window.plankton_set = s.join('\n');
     for (const f of redraw) f();
   };
   const button = (text, on, press) => { const b = el('button', { type: 'button', textContent: text, onclick: () => { press(); send(); } }); redraw.push(() => { b.className = on() ? 'on' : ''; b.setAttribute('aria-pressed', on()); }); return b; };
   const row = (name, ...k) => [el('h2', { textContent: name }), el('div', { className: 'row' }, ...k)];
-  const shapes = el('div', { className: 'row shapes' }), what = el('p', { id: 'what' });
-  const fill = () => { shapes.replaceChildren(...KINDS[v.kind][1].map(([n, name]) => { const b = el('button', { type: 'button', textContent: name, onclick: () => { v.of[v.kind].shape = n; send(); } }); b.dataset.n = n; return b; })); };
-  redraw.push(() => { const o = v.of[v.kind], own = KINDS[v.kind][1].find((x) => x[0] === o.shape);
-    for (const b of shapes.children) { b.className = +b.dataset.n === o.shape ? 'on' : ''; b.setAttribute('aria-pressed', +b.dataset.n === o.shape); }
-    what.textContent = own?.[2] ?? ''; });
-  const slider = (key, name, most) => {
-    const i = el('input', { type: 'range', min: 0, max: most, step: 0.05 }), out = el('output'), l = el('label', {}, name, i, out);
-    i.setAttribute('aria-label', name); i.oninput = () => { v.of[v.kind][key] = Math.max(+i.value, key === 'size' ? 0.2 : 0); send(); };
-    redraw.push(() => { const o = v.of[v.kind], own = KINDS[v.kind][1].find((x) => x[0] === o.shape); l.className = own?.[3]?.split(' ').includes(key) ? '' : 'no'; if (document.activeElement !== i) i.value = o[key]; out.textContent = o[key].toFixed(2); });
-    return l;
-  };
-  panel.append(...row('Which shadow', ...Object.entries(KINDS).map(([k, [name]]) => button(name, () => v.kind === k, () => { v.kind = k; fill(); }))),
-    el('h2', { textContent: 'Its shape' }), shapes, what, slider('size', 'Size', 3), slider('soft', 'Softness', 1), slider('turn', 'Turn', 1), slider('amount', 'Amount', 2),
+  const what = el('p', { id: 'what' });
+  redraw.push(() => { what.textContent = SETS[touched][1][v[touched]][1]; });
+  panel.append(...Object.entries(SETS).flatMap(([k, [name, all]]) => row(name, ...Object.entries(all).map(([x, [text]]) => button(text, () => v[k] === x, () => { v[k] = x; touched = k; if (k === 'lamp' && v.view === 'Near') v.view = 'Lamp'; })))), what,
     ...row('Seen from', ...Object.keys(VIEWS).map((k) => button(k, () => v.view === k, () => { v.view = k; }))),
     ...row('Light', button('Sun', () => !v.shade, () => { v.shade = false; }), button('Shade', () => v.shade, () => { v.shade = true; }), button('Light turns', () => v.moving, () => { v.moving = !v.moving; })));
-  fill();
   let last = 0; const turn = (t) => { if (v.moving) { light = 35 * Math.sin((turn.at = (turn.at ?? 0) + Math.min(t - last, 100) / 1000) * 0.5); send(); } last = t; requestAnimationFrame(turn); }; requestAnimationFrame(turn);
   const show = (on) => { document.body.classList.toggle('panel', on); open.textContent = on ? 'Hide settings' : 'Settings'; open.setAttribute('aria-expanded', on); };
   open.onclick = () => { show(!document.body.classList.contains('panel')); send(); };
   for (const e of [panel, open]) for (const k of ['pointerdown', 'touchstart', 'touchmove', 'mousedown', 'wheel', 'keydown']) e.addEventListener(k, (x) => x.stopPropagation(), { passive: true });
-  window.shapes = { v, send, fill };
+  window.shapes = { v, send };
   show(true);
   send();
 })();
@@ -401,7 +420,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   Error.stackTraceLimit = 64;   // a panic's whole place on the console
   const state = document.getElementById('state'), left = document.getElementById('left');
   const notes = [];
-  let held = 'landscape';           // how a phone is held for this game: landscape, portrait, any (the Look's phone_held: core/src/held.rs)
+  let held = 'any';                 // how a phone is held for this game: any, portrait, landscape (the Look's phone_held: core/src/held.rs)
   // What the engine says (core/src/page.rs): kind 'state' ("loading|what", "running|", "stopped|why"), kind 'note'
   // (something this browser's version of the game leaves out or shows smaller). While it loads the page says how far
   // it is; once the game's picture is there the words go after 15 seconds (they stay on the console, F12); a stop stays.
@@ -423,7 +442,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   };
   // it cannot go on: in plain words, then what the browser itself says
   const PLAIN = [
-    [/took the graphics card away|device.*lost/i, 'The browser took the graphics card away from the game. This can happen when the device is short of memory or was asleep.'],
+    [/^(?!.*RangeError).*(took the graphics card away|device.*lost)/i, 'The browser took the graphics card away from the game. This can happen when the device is short of memory or was asleep.'],
     [/out of (graphics )?memory|create_?buffer|createTexture|RangeError|memory access|allocation|larger than/i, 'This device has too little free memory for the game. Closing other tabs and apps can help.'],
     [/no answer from the graphics card/, 'The graphics card of this device does not answer. Closing the browser and opening it again can help.'],
     [/no WebGPU|gives no graphics card/i, 'This browser cannot show the game: it needs WebGPU (Chrome or Edge 113, Firefox 141, Safari 26, or later).'],
@@ -449,6 +468,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     document.getElementById('stop_why').textContent = PLAIN.find(([r]) => r.test(why))?.[1] ?? 'The game stopped because of an error.';
     const c = window.plankton_card;
     document.getElementById('stop_said').textContent = [why, `Engine: ${build}`, `${navigator.userAgent} | ${innerWidth} x ${innerHeight} x ${devicePixelRatio}`,
+      ...(c?.memory?.most ? [`Graphics memory: ${(c.memory.now / 1e6).toFixed(0)} MB, at most ${(c.memory.most / 1e6).toFixed(0)} MB (${(c.memory.at / 1000).toFixed(1)} s: ${c.memory.what})`] : []),
       ...(c?.missed ? [`pictures the browser did not give: ${c.missed}`] : []), 'What happened last:', ...start.happened, `${start.secs()} s  stopped`].join('\n');
     document.getElementById('home').hidden = document.getElementById('full').hidden = true;
   };
@@ -669,13 +689,13 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     window.plankton_version = version ? '?v=' + version : '';                  // (every file is asked for with it)
     for (const f of ['data/manifest.txt', 'data/game.json', 'data/look.cfg', 'data/game.plopg']) start.file(f);
     // the engine's glue: one that does not come is asked for at another address (a browser asks for the same one only once)
-    const GLUE = './plankton_engine.js?v=817f528625';
+    const GLUE = './plankton_engine.js?v=5d91645b44';
     const glue = start.tries('plankton_engine.js', (tick, signal, n) => import(n ? GLUE + (GLUE.includes('?') ? '&' : '?') + 'again=' + n : GLUE))
       .catch((e) => { throw Object.assign(e, { final: true }); });
     glue.catch(() => {});
     // the engine, counted while it comes
     start.tries('plankton_engine.wasm', async (tick, signal, n) => {
-      const r = await start.answer('./plankton_engine.wasm?v=817f528625', signal, n);
+      const r = await start.answer('./plankton_engine.wasm?v=5d91645b44', signal, n);
       const all = +document.querySelector('meta[name=plankton-engine-bytes]')?.content || 0, mb = (b) => (b / 1e6).toFixed(1);
       // (counted on a copy: only the browser's own answer lets it keep the engine made ready, for the next visit)
       const copy = r.clone().body.getReader();
@@ -684,7 +704,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
         for (let have = 0;;) {
           const { done, value } = await copy.read();
           if (here || signal.aborted) return;
-          tick();
+          tick(done ? -1 : value.byteLength);
           if (done) { came = true; return window.plankton_page('state', 'loading|the engine is made ready for this device'); }
           have += value.byteLength;
           window.plankton_page('state', `loading|the engine (${mb(have)}${all ? ' of ' + mb(all) : ''} MB)`);
@@ -703,7 +723,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
       } catch (e) {
         throw came ? Object.assign(e instanceof Error ? e : new Error(String(e)), { final: true }) : e;
       } finally { clearInterval(beat); }
-    }).catch((e) => stop('the engine did not start: ' + e));
+    }, () => 1).catch((e) => stop('the engine did not start: ' + e));
   }
 </script>
 </body>
