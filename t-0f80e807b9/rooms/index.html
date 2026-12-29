@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="robots" content="noindex">
 <meta charset="utf-8">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <!-- an iPhone has no full screen for a page: put on the Home Screen (Share > Add to Home Screen) the game opens without the
      browser's bars, under its own name and icon (manifest.webmanifest, icon-*.png: written by Export, build_web.sh) -->
@@ -13,10 +13,10 @@
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
 <meta name="plankton-full-screen" content="on">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="23644772">
+<meta name="plankton-engine-bytes" content="23719406">
 <!-- the version of the game's files (data/), asked for with it: a new game online never meets old files a browser still keeps. The
      engine's own is in its two addresses below (web/stamp.py, Export) -->
-<meta name="plankton-game-version" content="7cb97fa0ad">
+<meta name="plankton-game-version" content="ade4ae1846">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -227,6 +227,8 @@ window.plankton_start = (() => {
   // (the engine: core/src/texflow.rs) a picture decoded by the browser beside the page, size x size
   window.plankton_picture = (bytes, size) => createImageBitmap(new Blob([bytes]),
     { resizeWidth: size, resizeHeight: size, resizeQuality: 'medium', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  // (the engine: core/src/touch_window.rs) this touch is the only finger on the glass: a finger whose end the browser never said is up
+  addEventListener('pointerdown', (e) => { if (e.isPrimary && e.pointerType === 'touch') window.plankton_alone = e.pointerId; }, { capture: true });
   addEventListener('visibilitychange', () => note(document.hidden ? 'the page is not seen' : 'the page is seen again'));
   addEventListener('resize', () => note(`the page is ${innerWidth} x ${innerHeight}`));
   for (const n of ['focus', 'blur', 'pagehide', 'pageshow']) addEventListener(n, () => happen(n));
@@ -588,13 +590,13 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     window.plankton_version = version ? '?v=' + version : '';                  // (every file is asked for with it)
     for (const f of ['data/manifest.txt', 'data/game.json', 'data/look.cfg', 'data/game.plopg']) start.file(f);
     // the engine's glue: one that does not come is asked for at another address (a browser asks for the same one only once)
-    const GLUE = './plankton_engine.js?v=d1ae3330fc';
+    const GLUE = './plankton_engine.js?v=72f82c8fb4';
     const glue = start.tries('plankton_engine.js', (tick, signal, n) => import(n ? GLUE + (GLUE.includes('?') ? '&' : '?') + 'again=' + n : GLUE))
       .catch((e) => { throw Object.assign(e, { final: true }); });
     glue.catch(() => {});
     // the engine, counted while it comes
     start.tries('plankton_engine.wasm', async (tick, signal, n) => {
-      const r = await start.answer('./plankton_engine.wasm?v=d1ae3330fc', signal, n);
+      const r = await start.answer('./plankton_engine.wasm?v=72f82c8fb4', signal, n);
       const all = +document.querySelector('meta[name=plankton-engine-bytes]')?.content || 0, mb = (b) => (b / 1e6).toFixed(1);
       // (counted on a copy: only the browser's own answer lets it keep the engine made ready, for the next visit)
       const copy = r.clone().body.getReader();

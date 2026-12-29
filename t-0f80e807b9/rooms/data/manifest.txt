@@ -1,14 +1,14 @@
 data/game.json
 data/game.plopg
 data/look.cfg
-data/prepared/panel_0_bec1623f12c6.dds
-data/prepared/panel_1_9aa2ebebc3ae.dds
-data/prepared/panel_2_60fefed6a926.dds
-data/prepared/panel_3_1ef7e5fbb71a.dds
-data/prepared/panel_4_12e4c6dd8ef4.dds
-data/prepared/panel_5_032a4bd4bf49.dds
-data/prepared/panel_6_935a3c435056.dds
-data/prepared/panel_7_816d6882f81f.dds
+data/prepared/panel_0_c88be0f6895f.dds
+data/prepared/panel_1_7da6138cde85.dds
+data/prepared/panel_2_cbbd32412bff.dds
+data/prepared/panel_3_5f953f66ab82.dds
+data/prepared/panel_4_1668921c477b.dds
+data/prepared/panel_5_f0dadfa511a7.dds
+data/prepared/panel_6_0fcf9294d501.dds
+data/prepared/panel_7_9a5757887de4.dds
 data/prepared/textures.json
 data/textures/sky_partly_cloudy_2k.hdr
 data/zones/room1.plopg
@@ -16,12 +16,12 @@ data/zones/room2.plopg
 data/zones/room3.plopg
 data/zones/room4.plopg
 data/zones/room5.plopg
-# zone room3	data/prepared/panel_0_bec1623f12c6.dds
-# zone room3	data/prepared/panel_1_9aa2ebebc3ae.dds
-# zone room3	data/prepared/panel_2_60fefed6a926.dds
-# zone room3	data/prepared/panel_3_1ef7e5fbb71a.dds
-# zone room3	data/prepared/panel_4_12e4c6dd8ef4.dds
-# zone room3	data/prepared/panel_5_032a4bd4bf49.dds
-# zone room3	data/prepared/panel_6_935a3c435056.dds
-# zone room3	data/prepared/panel_7_816d6882f81f.dds
-# 5181516 bytes
+# zone room3	data/prepared/panel_0_c88be0f6895f.dds
+# zone room3	data/prepared/panel_1_7da6138cde85.dds
+# zone room3	data/prepared/panel_2_cbbd32412bff.dds
+# zone room3	data/prepared/panel_3_5f953f66ab82.dds
+# zone room3	data/prepared/panel_4_1668921c477b.dds
+# zone room3	data/prepared/panel_5_f0dadfa511a7.dds
+# zone room3	data/prepared/panel_6_0fcf9294d501.dds
+# zone room3	data/prepared/panel_7_9a5757887de4.dds
+# 5183521 bytes
