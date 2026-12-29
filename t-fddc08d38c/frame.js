@@ -4,7 +4,8 @@
 (() => {
   // a file several scenes have is on the server once (build_bench.py: shared/)
   const from_server = window.fetch, shared = window.bench_shared ?? {};
-  window.fetch = (u, o) => from_server.call(window, typeof u === 'string' && shared[u.replace(/^\.\//, '')] || u, o);
+  // (asked for with the game's version behind it, ?v=: a shared file's name has its content's own)
+  window.fetch = (u, o) => from_server.call(window, typeof u === 'string' && shared[u.replace(/^\.\//, '').replace(/\?v=\w*$/, '')] || u, o);
   let host = null;
   try { host = window.parent !== window ? window.parent.plankton_bench : null; } catch { /* another site's page around it */ }
   if (!host) return;

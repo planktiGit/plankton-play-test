@@ -186,18 +186,20 @@
     show();
   }
 
-  function show() {
+  async function show() {
     $('play').hidden = $('before').hidden = true;
     $('end').hidden = false;
     const at = (id) => run.rows.find((r) => r.id === id), first = run.rows.find((r) => r.device) ?? {};
     run.agent = navigator.userAgent;
     const os = /OS (\d+)[_.](\d+)/.exec(run.agent), app = /(Chrome|CriOS|Firefox|FxiOS|Version)\/([\d]+)/.exec(run.agent);
     const system = os ? 'iOS ' + os[1] + '.' + os[2] : /Android [\d.]+|Windows|Mac OS X/.exec(run.agent)?.[0] ?? 'a device';
+    // (which engine: engine.txt beside the page, renew_pages.py)
+    run.engine ??= /commit (\w+)/.exec(await fetch('engine.txt', { cache: 'no-store' }).then((r) => (r.ok ? r.text() : '')).catch(() => ''))?.[1] ?? '';
     run.system = `${system}, ${(app?.[1] ?? 'browser').replace('Version', 'Safari').replace('CriOS', 'Chrome')} ${app?.[2] ?? ''}`.trim();
     const head = $('head'), size = first.drawn ?? [];
     head.innerHTML = '<b></b><br><span></span>';
     head.querySelector('b').textContent = 'Plankton speed test: pictures a second';
-    head.querySelector('span').textContent = `${run.start.slice(0, 16).replace('T', ' ')} UTC. ${run.system}, page ${run.page[0]} x ${run.page[1]}, drawn ${size.join(' x ') || '?'}, screen ${run.hz} a second. ${first.device ?? ''}`
+    head.querySelector('span').textContent = `${run.start.slice(0, 16).replace('T', ' ')} UTC. ${run.system}${run.engine ? ', engine ' + run.engine : ''}, page ${run.page[0]} x ${run.page[1]}, drawn ${size.join(' x ') || '?'}, screen ${run.hz} a second. ${first.device ?? ''}`
       + (run.hz < 50 ? '. LOW POWER MODE? The screen itself is slow: charge the phone and run it again.' : '');
     const one = (part) => {
       const t = document.createElement('table');
