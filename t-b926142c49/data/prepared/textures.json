@@ -1,0 +1,12 @@
+{
+ "textures/own_figure_white_colour.png": {
+  "file": "own_figure_white_colour_28e5c2da0aac.dds",
+  "kind": "colour",
+  "size": 512
+ },
+ "textures/own_figure_white_roughness.png": {
+  "file": "own_figure_white_roughness_74fcc4ce3dfb.dds",
+  "kind": "data",
+  "size": 512
+ }
+}
