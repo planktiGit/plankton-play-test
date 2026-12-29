@@ -11,9 +11,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Blur test</title>
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
-<meta name="plankton-full-screen" content="off">
+<meta name="plankton-full-screen" content="on">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="22768705">
+<meta name="plankton-engine-bytes" content="22859753">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -137,7 +137,9 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   @media (orientation: landscape) {
     :root { --wide: clamp(300px, 36vw, 420px); }
     body.panel canvas { height: 100dvh !important; width: calc(100vw - var(--wide)) !important; }
-    #panel { left: auto; top: 0; width: var(--wide); height: auto; padding-left: 12px; padding-top: calc(var(--top) + 60px); }
+    #panel { left: auto; top: calc(var(--top) + 60px); width: var(--wide); height: auto; padding-left: 12px; }
+    /* (behind Hide settings: nothing scrolls under it) */
+    body.panel::after { content: ''; position: fixed; z-index: 2; top: 0; right: 0; width: var(--wide); height: calc(var(--top) + 60px); background: #15171b; }
   }
   body:not(.panel) #panel { display: none; }
   #say { position: sticky; top: 0; background: #15171b; padding: 7px 0 5px; font-size: 13px; z-index: 1; border-bottom: 1px solid #444; margin-bottom: 4px; }
@@ -150,7 +152,10 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   #panel .shapes { gap: 6px; } #panel .shapes button { flex: 1 1 auto; padding: 4px 6px; min-width: 56px; }
   #panel button.on { background: #ffd21f; color: #000; border-color: #ffd21f; font-weight: 600; }
   #open { position: fixed; z-index: 3; right: calc(var(--right) + 10px); top: calc(var(--top) + 10px); min-width: 128px; background: rgba(0, 0, 0, 0.65); border-color: #fff; }
-  #full { display: none !important; }
+  /* the page's own Full screen button, across from it; an iPhone's line about the Home Screen would lie under them */
+  #full { z-index: 3; left: calc(var(--left) + 10px); top: calc(var(--top) + 10px); height: 44px; font: 15px system-ui, sans-serif; background: rgba(0, 0, 0, 0.65); opacity: 1; }
+  #full.faint { opacity: 0.6; }
+  #home { display: none; }
 </style>
 <button id="open" type="button">Settings</button>
 <div id="panel"></div>
@@ -202,6 +207,58 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   if (PAGE === 'blur') panel.append(row(toggle('Motion blur', 'mb'), ...[['Whole object', 'whole'], ['Trail', 'trail']].map(([t, k]) => button(t, () => v.things === k, () => { v.things = k; }))),
     slide('Shutter open for', 'shutter', 1 / 500, 1 / 4, secs, () => !v.mb));
   if (SHAPES.length) panel.append(el('div', { className: 'row shapes' }, ...SHAPES.map((x) => button(x.name, () => v.shape === x.name, () => { v.shape = x.name; }))));
+  // a shape of one's own: a picture chosen on this device (it stays here), its outline as the opening. What is not see-through
+  // is open; a picture without see-through places: its bright part, or on a bright ground its dark part. Holes stay holes
+  const outline = (img) => {
+    const n = 64, c = el('canvas', { width: n + 4, height: n + 4 }), g = c.getContext('2d', { willReadFrequently: true }), w = img.width, h = img.height, k = n / Math.max(w, h), N = n + 4;
+    g.drawImage(img, 2 + (n - w * k) / 2, 2 + (n - h * k) / 2, w * k, h * k);
+    const d = g.getImageData(0, 0, N, N).data, a = [], l = [];
+    for (let i = 0; i < N * N; i++) { a.push(d[4 * i + 3] / 255); l.push((0.2126 * d[4 * i] + 0.7152 * d[4 * i + 1] + 0.0722 * d[4 * i + 2]) / 255); }
+    const x0 = Math.ceil(2 + (n - w * k) / 2) + 1, y0 = Math.ceil(2 + (n - h * k) / 2) + 1, x1 = N - 1 - x0, y1 = N - 1 - y0;
+    let clear = 0, rim = 0, rims = 0;
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { clear += a[y * N + x] < 0.5; if (x === x0 || x === x1 || y === y0 || y === y1) { rim += l[y * N + x]; rims++; } }
+    const cut = clear > 0.02 * n * n, dark = !cut && rim / rims > 0.5, o = a.map((v, i) => (cut ? v : v > 0.5 ? (dark ? 1 - l[i] : l[i]) : 0));
+    const most = Math.max(...o), at = (x, y) => (x <= 0 || y <= 0 || x >= N - 1 || y >= N - 1 ? 0 : o[y * N + x] / most) - 0.5;
+    if (most < 0.1) return '';
+    // the line at half: along each cell's sides (open on its left), then put together end to end
+    const to = new Map();
+    for (let y = 0; y < N - 1; y++) for (let x = 0; x < N - 1; x++) {
+      const v = [at(x, y), at(x + 1, y), at(x + 1, y + 1), at(x, y + 1)], p = [[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1]], ins = [], outs = [];
+      for (let e = 0; e < 4; e++) {
+        const f = (e + 1) % 4;
+        if ((v[e] > 0) === (v[f] > 0)) continue;
+        const t = v[e] / (v[e] - v[f]), q = [p[e][0] + (p[f][0] - p[e][0]) * t, p[e][1] + (p[f][1] - p[e][1]) * t], key = [Math.min(p[e][0], p[f][0]), Math.min(p[e][1], p[f][1]), e % 2].join();
+        (v[e] > 0 ? outs : ins).push([key, q]);
+      }
+      outs.forEach((s, i) => to.set(s[0], [ins[i][0], s[1]]));
+    }
+    const loops = [];
+    while (to.size) {
+      const l = [];
+      let key = to.keys().next().value;
+      while (to.has(key)) { const [next, q] = to.get(key); to.delete(key); l.push(q); key = next; }
+      if (l.length > 5) loops.push(l);
+    }
+    const skip = Math.max(1, Math.ceil(loops.reduce((s, l) => s + l.length, 0) / 380));
+    return loops.map((l) => (l.length > 4 * skip ? l.filter((_, i) => i % skip === 0) : l).map(([x, y]) => `${(x - N / 2).toFixed(1)},${(N / 2 - y).toFixed(1)}`).join(' ')).join(' | ');
+  };
+  const own = (img) => {
+    const line = outline(img);
+    if (!line) { hint.textContent = 'Nothing of this picture is open: it needs a bright shape on black, a dark one on white, or one cut out.'; return; }
+    if (!SHAPES.some((x) => x.name === 'Own picture')) SHAPES.push({ name: 'Own picture' });
+    SHAPES.find((x) => x.name === 'Own picture').set = ['bokeh_shape = curve', 'bokeh_anisotropy = 0', 'bokeh_curve = ' + line];
+    v.shape = 'Own picture';
+    hint.textContent = '';
+    send();
+  };
+  const hint = el('p', { style: 'font-size: 13px; opacity: 0.8; margin: 0 0 8px' });
+  if (SHAPES.length) {
+    const file = el('input', { type: 'file', accept: 'image/*', hidden: true });
+    file.onchange = async () => { const f = file.files[0]; file.value = ''; if (!f) return; try { own(await createImageBitmap(f)); } catch { hint.textContent = 'This file could not be read as a picture.'; } };
+    panel.querySelector('.shapes').append(button('Own picture', () => v.shape === 'Own picture', () => file.click()));
+    document.body.append(file);
+    panel.append(hint);
+  }
   const lens = [slide('Focus distance', 'focus', 0.3, 40, m, () => !v.dof || v.eye), slide('F-stop (small = more blur)', 'fstop', 0.1, 22, (x) => 'f/' + stop_(x), () => !v.dof)];
   if (PAGE === 'blur') {
     panel.append(row(toggle('Focus blur', 'dof'), toggle('Focus like an eye', 'eye')), ...lens,
@@ -238,7 +295,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     if (now - at > 1000) { fps = Math.round((d - n) * 1000 / (now - at)); n = d; at = now; send(); }
   }, 100);
   send();
-  window.panel = { v, send, shapes: SHAPES.map((x) => x.name) };                                      // (for the checks)
+  window.panel = { v, send, own, shapes: SHAPES.map((x) => x.name) };                                      // (for the checks)
 })();
 </script>
 <script type="module">
