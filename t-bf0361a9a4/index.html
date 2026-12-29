@@ -2,21 +2,21 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <!-- an iPhone has no full screen for a page: put on the Home Screen (Share > Add to Home Screen) the game opens without the
      browser's bars, under its own name and icon (manifest.webmanifest, icon-*.png: written by Export, build_web.sh) -->
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Shadows: now, new light, new full</title>
+<meta name="robots" content="noindex">
+<title>Shadows, contact, edges</title>
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
 <meta name="plankton-full-screen" content="on">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="22989665">
+<meta name="plankton-engine-bytes" content="23148704">
 <!-- the version of the game's files (data/), asked for with it: a new game online never meets old files a browser still keeps. The
      engine's own is in its two addresses below (web/stamp.py, Export) -->
-<meta name="plankton-game-version" content="d0aad8ef68">
+<meta name="plankton-game-version" content="ee2f616686">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -281,64 +281,92 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   if (inner) P.getCoalescedEvents = function () { return this.pointerType === 'touch' ? [this] : inner.call(this); };
 }
 </script>
-<!-- shadow bar: web/test/edges_page.py -->
+<!-- The page that shows the picture's polish together: Look Before / After, and each part by itself (web/try/make_fps_page.py puts it into the index.html
+     of web/test/make_polish_game.py's game). What it sets goes to the engine as window.plankton_set (core/src/tryout.rs). -->
 <style>
-  #home { display: none !important; }   /* (its place is the settings') */
-  #shadowbar { position: fixed; z-index: 1000; left: 0; right: 0; top: 0; padding: calc(env(safe-area-inset-top) + 9px) 10px 0; display: flex; flex-direction: column;
-    gap: 6px; align-items: flex-end; pointer-events: none; font: 16px system-ui, sans-serif; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
-  #shadowbar div { display: flex; gap: 6px; align-items: center; width: 100%; max-width: 440px; }
-  #shadowbar button { font: inherit; pointer-events: auto; flex: 1; min-height: 44px; padding: 0 4px; border-radius: 10px; border: 1.5px solid rgba(255,255,255,.55); background: rgba(0,0,0,.6); color: #fff; }
-  #shadowbar button.now { background: #ffd23c; color: #000; border-color: #000; font-weight: 700; }
-  #shadowbar span { flex: 0 0 74px; color: #fff; text-shadow: 0 0 4px #000, 0 0 2px #000; font-size: 14px; }
-  #shadowbar #shadowhide { flex: none; width: 150px; }
-  #shadowbar #pictures { flex: none; padding: 6px 10px; border-radius: 10px; background: rgba(0,0,0,.6); font-size: 16px; }
-  #left { display: none !important; }        /* (what a phone shows less of: said on the console too) */
-</style>
-<div id="shadowbar"></div>
-<script type="module">
-  const q = new URLSearchParams(location.search), bar = document.getElementById('shadowbar');
-  const rows = [['LOOK', 'Shadows', 'light', [['now', 'Now'], ['light', 'New light'], ['full', 'New full'], ['oval', 'Oval, full']]]];
-  const LOOKS = { now: ['squares', '1'], light: ['round', '1'], full: ['round', '0'], oval: ['oval', '0'] };
-  if (!LOOKS[q.get('LOOK')]) q.set('LOOK', 'light');
-  [q.set('PLOP_SHADOW_SHAPE', LOOKS[q.get('LOOK')][0]), q.set('PLOP_SHADOW_LIGHT', LOOKS[q.get('LOOK')][1]), q.has('PLOP_SMALL_DEVICE') || q.set('PLOP_SMALL_DEVICE', '1')];  //                  // (Best's shaders come with the start: read from the address)
-  // the pictures the game hands to the page, counted once a second
-  let pictures = 0, size = '';
-  const was = GPUCanvasContext.prototype.getCurrentTexture;
-  GPUCanvasContext.prototype.getCurrentTexture = function () { pictures++; const t = was.call(this); size = t.width + ' x ' + t.height; return t; };
-  const said = document.createElement('span');
-  said.id = 'pictures';
-  let from = performance.now();
-  setInterval(() => { const n = performance.now(); said.textContent = Math.round(pictures * 1000 / (n - from)) + ' pictures a second, ' + size; pictures = 0; from = n; }, 1000);
-  if (q.has('bar')) bar.remove();
-  else {
-    let open = true;
-    for (const [k, , first] of rows) if (!q.has(k)) q.set(k, first);
-    if (!q.has('PLOP_PHONE_HELD')) q.set('PLOP_PHONE_HELD', '2');               // (upright and sideways, where the engine can)
-    if (!q.has('PLOP_PHONE_TAP')) q.set('PLOP_PHONE_TAP', '1');                 // (the clear stick, no Jump and no crosshair)
-    const use = () => {
-      history.replaceState(null, '', '?' + q);
-      try { } catch { /* the engine is still loading: it reads the address */ }
-    };
-    const show = () => {
-      bar.textContent = '';
-      const b = bar.appendChild(document.createElement('button'));               // (first, at the top right: always in the same place)
-      b.id = 'shadowhide'; b.textContent = open ? 'Hide settings' : 'Settings';
-      b.onclick = () => { open = !open; show(); };
-      bar.appendChild(said);
-      for (const [key, name, , all] of open ? rows : []) {
-        const d = bar.appendChild(document.createElement('div'));
-        d.appendChild(document.createElement('span')).textContent = name;
-        for (const [v, t] of all) {
-          const b = d.appendChild(document.createElement('button'));
-          b.textContent = t; b.className = v === q.get(key) ? 'now' : '';
-          b.onclick = () => { q.set(key, v); location.search = '?' + q; };
-        }
-      }
-    };
-    for (const e of ['pointerdown', 'pointerup', 'touchstart', 'touchend', 'mousedown', 'mouseup', 'click']) bar.addEventListener(e, (x) => x.stopPropagation());
-    use();
-    show();
+  body { --cut: min(262px, 44dvh); }
+  body.more { --cut: max(240px, min(480px, 100dvh - 112vw)); }        /* (the picture stays taller than wide: then it fills its place) */
+  body.panel canvas { height: calc(100dvh - var(--cut)) !important; }
+  #note { display: none; }
+  #panel { position: fixed; z-index: 2; left: 0; right: 0; bottom: 0; height: var(--cut); box-sizing: border-box; overflow-y: auto; overscroll-behavior: contain;
+           background: #15171b; color: #eee; font: 16px/1.3 system-ui, sans-serif; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+           padding: 2px calc(var(--right, 0px) + 12px) calc(var(--bottom, 0px) + 10px) calc(var(--left, 0px) + 12px); }
+  @media (orientation: landscape) {
+    :root { --wide: clamp(330px, 34vw, 440px); }
+    body.panel canvas { height: 100dvh !important; width: calc(100vw - var(--wide)) !important; }
+    #panel { left: auto; top: 0; width: var(--wide); height: auto; padding-left: 12px; padding-top: calc(var(--top, 0px) + 64px); }
   }
+  body:not(.panel) #panel { display: none; }
+  #panel h2 { font-size: 15px; font-weight: 600; margin: 10px 0 6px; }
+  #panel .row { display: flex; gap: 8px; }
+  #panel button, #open { min-height: 50px; padding: 4px 6px; font: 17px system-ui, sans-serif; border-radius: 10px; border: 1.5px solid #777; background: #23262c; color: #eee; cursor: pointer; touch-action: manipulation; }
+  #panel button { flex: 1 1 0; min-width: 0; }
+  #panel input { accent-color: #ffd21f; }
+  #panel button.on { background: #ffd21f; color: #000; border-color: #ffd21f; font-weight: 600; }
+  #say { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; margin: 0; font-variant-numeric: tabular-nums; }
+  #say dd { margin: 0; text-align: right; font-weight: 600; }
+  #how { font-size: 13px; opacity: 0.85; margin: 4px 0 0; min-height: 17px; }
+  #panel #parts { flex: none; width: 100%; margin-top: 10px; min-height: 44px; font-size: 16px; }
+  #panel [hidden] { display: none; }
+  #open { position: fixed; z-index: 3; right: calc(var(--right, 0px) + 10px); top: calc(var(--top, 0px) + 10px); min-width: 140px; background: rgba(0, 0, 0, 0.65); border-color: #fff; min-height: 44px; }
+  #full { z-index: 3; left: calc(var(--left, 0px) + 10px); top: calc(var(--top, 0px) + 10px); height: 44px; font: 15px system-ui, sans-serif; background: rgba(0, 0, 0, 0.65); opacity: 1; }
+  body.panel #full { opacity: 1; }                 /* (it fades by itself only while one plays) */
+  #home { display: none; }
+  @media (orientation: landscape) { body.panel #hint { right: var(--wide); } }
+  @media (orientation: portrait) { body.panel #hint { bottom: calc(var(--cut) + 8px); } }
+</style>
+<button id="open" type="button">Settings</button>
+<div id="panel"></div>
+<script>
+  // (the engine reads the page's address before its first picture: the light version on every device, upright and sideways, no Jump)
+  { const q = new URLSearchParams(location.search); for (const [k, x] of [['PLOP_SMALL_DEVICE', '1'], ['PLOP_PHONE_HELD', '2'], ['PLOP_PHONE_TAP', '1']]) if (!q.has(k)) q.set(k, x); history.replaceState(null, '', '?' + q); }
+(() => {
+  const el = (tag, more = {}, ...kids) => { const e = Object.assign(document.createElement(tag), more); e.append(...kids); return e; };
+  const panel = document.getElementById('panel'), open = document.getElementById('open'), redraw = [];
+  // each part: the old and the new way, as lines for the engine
+  const PARTS = {
+    shadows: ['Shadows', ['shadow_shape = squares'], ['shadow_shape = round']],
+    contact: ['Contact', ['ao_way = classic', 'contact = 0.5'], ['ao_way = soft', 'contact = 0.8']],
+    edges: ['Edges', ['aa = 1', 'web_small_aa = 1'], ['aa = 4', 'web_small_aa = 3']],
+  };
+  const names = Object.keys(PARTS), v = {}, met = new Set();
+  const q = new URLSearchParams(location.search), from = q.get('PLOP_PAGE_LOOK') ?? '111';                                  // (?PLOP_PAGE_LOOK=101: shadows new, contact old, edges new)
+  names.forEach((k, i) => { v[k] = from[i] !== '0'; });
+  const send = () => {
+    window.plankton_set = ['motion_blur = 0', 'dof = off', 'ao = 1', ...names.flatMap((k) => PARTS[k][v[k] ? 2 : 1]), 'phone_held = 2', 'phone_tap = 1',
+      'stick = ' + (document.body.classList.contains('panel') ? 'off' : 'on')].join('\n');
+    q.set('PLOP_PAGE_LOOK', names.map((k) => +v[k]).join('')); history.replaceState(null, '', '?' + q);                       // (a reload keeps the choice)
+    met.add(v.shadows);
+    for (const f of redraw) f();
+  };
+  const button = (text, on, press) => { const b = el('button', { type: 'button', textContent: text, onclick: () => { press(); send(); } }); redraw.push(() => { b.className = on() ? 'on' : ''; b.setAttribute('aria-pressed', on()); }); return b; };
+  const row = (name, ...k) => [el('h2', { textContent: name }), el('div', { className: 'row' }, ...k)];
+  const told = {}, say = el('dl', { id: 'say' }), how = el('p', { id: 'how' });
+  for (const [k, name] of [['reached', 'Pictures a second, really'], ['on_time', 'Came on time'], ['longest', 'Longest wait'], ['screen', 'This screen, turns a second']]) say.append(el('dt', { textContent: name }), told[k] = el('dd', { textContent: '...' }));
+  const all = (x) => names.every((k) => v[k] === x), put = (x) => { for (const k of names) v[k] = x; };
+  // a running game that has met both kinds of shadows carries the code of both: slower than either alone
+  const anew = el('button', { type: 'button', textContent: 'Load again for the true speed', style: 'margin-top: 8px; width: 100%', onclick: () => location.reload() });
+  redraw.push(() => { anew.hidden = met.size < 2; });
+  const each = el('div', { hidden: true }, ...names.flatMap((k) => row(PARTS[k][0], button('Before', () => !v[k], () => { v[k] = false; }), button('After', () => v[k], () => { v[k] = true; }))));
+  const parts = el('button', { type: 'button', id: 'parts', onclick: () => { each.hidden = !each.hidden; tell(); } });
+  const tell = () => { document.body.classList.toggle('more', !each.hidden); parts.textContent = each.hidden ? 'Each part by itself' : 'Hide the parts'; parts.setAttribute('aria-expanded', !each.hidden); };
+  tell();
+  panel.append(...row('Look', button('Before', () => all(false), () => put(false)), button('After', () => all(true), () => put(true))), el('div', { style: 'height: 8px' }), say, how, anew, parts, each,
+    el('p', { style: 'font-size: 13px; opacity: 0.8; margin: 8px 0 0', textContent: 'Look: drag the picture. Walk: Hide settings, then the stick; or W A S D (click the picture first).' }));
+  setInterval(() => {
+    let p; try { p = JSON.parse(window.plankton_pace); } catch { return; }
+    told.reached.textContent = p.reached.toFixed(1) + (Math.abs(p.held - p.chosen) > 0.5 && p.held ? ` (held at ${Math.round(p.held)})` : '');
+    told.on_time.textContent = Math.round(p.on_time * 100) + ' %';
+    told.longest.textContent = Math.round(p.longest) + ' ms';
+    told.screen.textContent = Math.round(p.screen);
+    how.textContent = p.pattern[0].toUpperCase() + p.pattern.slice(1) + '.';
+  }, 250);
+  const show = (on) => { document.body.classList.toggle('panel', on); open.textContent = on ? 'Hide settings' : 'Settings'; open.setAttribute('aria-expanded', on); };
+  open.onclick = () => { show(!document.body.classList.contains('panel')); send(); };        // (the walk stick is there while the settings are not)
+  for (const e of [panel, open]) for (const k of ['pointerdown', 'touchstart', 'touchmove', 'mousedown', 'wheel', 'keydown']) e.addEventListener(k, (x) => x.stopPropagation(), { passive: true });
+  show(true);
+  send();
+})();
 </script>
 <script type="module">
   // The Plankton Engine (plankton_engine.wasm + its glue plankton_engine.js, made by web/build_web.sh). The engine
@@ -552,13 +580,13 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     window.plankton_version = version ? '?v=' + version : '';                  // (every file is asked for with it)
     for (const f of ['data/manifest.txt', 'data/game.json', 'data/look.cfg', 'data/game.plopg']) start.file(f);
     // the engine's glue: one that does not come is asked for at another address (a browser asks for the same one only once)
-    const GLUE = './plankton_engine.js?v=65748d70a3';
+    const GLUE = './plankton_engine.js?v=29ef2d2d0c';
     const glue = start.tries('plankton_engine.js', (tick, signal, n) => import(n ? GLUE + (GLUE.includes('?') ? '&' : '?') + 'again=' + n : GLUE))
       .catch((e) => { throw Object.assign(e, { final: true }); });
     glue.catch(() => {});
     // the engine, counted while it comes
     start.tries('plankton_engine.wasm', async (tick, signal, n) => {
-      const r = await start.answer('./plankton_engine.wasm?v=65748d70a3', signal, n);
+      const r = await start.answer('./plankton_engine.wasm?v=29ef2d2d0c', signal, n);
       const all = +document.querySelector('meta[name=plankton-engine-bytes]')?.content || 0, mb = (b) => (b / 1e6).toFixed(1);
       // (counted on a copy: only the browser's own answer lets it keep the engine made ready, for the next visit)
       const copy = r.clone().body.getReader();

@@ -1,7 +1,7 @@
 data/game.json
 data/game.plopg
 data/look.cfg
-data/textures/flag_pos.exr
-data/textures/flag_rot.exr
+data/prepared/textures.json
+data/prepared/woman_ee6f46026bcd.dds
 data/textures/sky_partly_cloudy_2k.hdr
-# 2535054 bytes
+# 6107455 bytes

@@ -1,6 +1,6 @@
 {
- "name": "Shadows",
- "short_name": "Shadows",
+ "name": "Shadows, contact, edges",
+ "short_name": "Shadows, contact, edges",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",
