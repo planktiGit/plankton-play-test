@@ -15,7 +15,7 @@
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
 <meta name="plankton-full-screen" content="off">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="23546380">
+<meta name="plankton-engine-bytes" content="23680184">
 <!-- the version of the game's files (data/), asked for with it: a new game online never meets old files a browser still keeps. The
      engine's own is in its two addresses below (web/stamp.py, Export) -->
 <meta name="plankton-game-version" content="bc2513f9d0">
@@ -370,7 +370,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
       ...(c?.missed ? [`pictures the browser did not give: ${c.missed}`] : []), 'What happened last:', ...start.happened, `${start.secs()} s  stopped`].join('\n');
     document.getElementById('home').hidden = document.getElementById('full').hidden = true;
   };
-  // The note about this browser: gone after 15 s of play, or with a tap on it (what is said later opens it again, alone). On a touch screen it lies clear of the stick
+  // The note about this browser: gone after 8 s of play, or with a tap on it (what is said later opens it again, alone). On a touch screen it lies clear of the stick
   // and of every button (`controls`: the engine says where they are, core/src/touch.rs `touch_rects`), of the Full screen
   // button and the line about the Home Screen: as high and as near to the middle as there is room, narrower or smaller
   // where there is little; no room at all: it is on the console only.
@@ -379,10 +379,11 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   const show_left = () => {
     if (!open_notes.length) return;
     const runs = window.plankton_state === 'running';
-    left.textContent = 'In this browser: ' + open_notes.join('; ') + ' \u00a0\u00d7';
+    left.textContent = 'Drawn simpler in this browser \u00a0\u00d7';           // (one short line; what exactly: in the console, `plankton_notes`, and with the mouse over it)
+    left.title = open_notes.join('\n');
     left.hidden = fingers() && !runs;           // (fingers: when the game runs, where its controls leave room)
     clearTimeout(left_ends);
-    if (runs) left_ends = setTimeout(close_left, 15000);
+    if (runs) left_ends = setTimeout(close_left, 8000);
     place_left();
   };
   left.addEventListener('click', close_left);
@@ -398,10 +399,9 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     for (const e of [full, home]) if (!e.hidden) { const b = e.getBoundingClientRect(); taken.push([b.x, b.y, b.width, b.height]); }
     left.hidden = !controls;                    // (not before the engine said where they are)
     if (!controls) return;
-    for (const size of [12, 10]) for (const wide of [460, 340, 260, 190]) {
-      const w = Math.min(wide, x1 - x0);
-      left.style.cssText = `width: ${w}px; font-size: ${size}px;`;
-      const h = left.offsetHeight;
+    for (const size of [12, 10]) for (const wide of [340, 190]) {
+      left.style.cssText = `width: max-content; max-width: ${Math.min(wide, x1 - x0)}px; font-size: ${size}px;`;
+      const w = left.offsetWidth, h = left.offsetHeight;
       const xs = []; for (let d = 0; d <= (x1 - x0 - w) / 2; d += 10) xs.push((x0 + x1 - w) / 2 - d, (x0 + x1 - w) / 2 + d);
       for (let y = y0; y + h <= y0 + (y1 - y0) * 0.8; y += 6) for (const x of xs) {
         if (taken.some(([a, b, c, d]) => x < a + c + gap && x + w > a - gap && y < b + d + gap && y + h > b - gap)) continue;
@@ -587,13 +587,13 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     window.plankton_version = version ? '?v=' + version : '';                  // (every file is asked for with it)
     for (const f of ['data/manifest.txt', 'data/game.json', 'data/look.cfg', 'data/game.plopg']) start.file(f);
     // the engine's glue: one that does not come is asked for at another address (a browser asks for the same one only once)
-    const GLUE = '../../engine/plankton_engine.js?v=e7e5358c80';
+    const GLUE = '../../engine/plankton_engine.js?v=11d2635f1c';
     const glue = start.tries('plankton_engine.js', (tick, signal, n) => import(n ? GLUE + (GLUE.includes('?') ? '&' : '?') + 'again=' + n : GLUE))
       .catch((e) => { throw Object.assign(e, { final: true }); });
     glue.catch(() => {});
     // the engine, counted while it comes
     start.tries('plankton_engine.wasm', async (tick, signal, n) => {
-      const r = await start.answer('../../engine/plankton_engine.wasm?v=e7e5358c80', signal, n);
+      const r = await start.answer('../../engine/plankton_engine.wasm?v=11d2635f1c', signal, n);
       const all = +document.querySelector('meta[name=plankton-engine-bytes]')?.content || 0, mb = (b) => (b / 1e6).toFixed(1);
       // (counted on a copy: only the browser's own answer lets it keep the engine made ready, for the next visit)
       const copy = r.clone().body.getReader();
