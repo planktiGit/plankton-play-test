@@ -15,7 +15,10 @@
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
 <meta name="plankton-full-screen" content="off">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="22448467">
+<meta name="plankton-engine-bytes" content="23546380">
+<!-- the version of the game's files (data/), asked for with it: a new game online never meets old files a browser still keeps. The
+     engine's own is in its two addresses below (web/stamp.py, Export) -->
+<meta name="plankton-game-version" content="068b404b62">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: #ddd; font: 14px/1.4 sans-serif; }
   /* the game's picture fills the page (the engine follows its size) */
@@ -29,57 +32,240 @@
   :root { --left: env(safe-area-inset-left, 0px); --top: env(safe-area-inset-top, 0px); --right: env(safe-area-inset-right, 0px); --bottom: env(safe-area-inset-bottom, 0px); }
   /* (the canvas comes into the page after these, and is placed too: without a z-index it would cover them) */
   .line, #full, #note { z-index: 1; }
+  /* the game is drawn already, but does not run at its full speed yet: not shown (the engine says so: 'cover'), the line about
+     the loading stays; then it fades */
+  #cover { position: fixed; inset: 0; z-index: 1; background: #000; transition: opacity 0.5s; }
+  #cover.gone { opacity: 0; pointer-events: none; }
   .line { position: fixed; left: 0; right: 0; text-align: center; pointer-events: none; color: #fff; font-size: 16px; text-shadow: 0 0 4px #000; }
   #hint { bottom: 8%; }
   #home { top: calc(var(--top) + 14px); transition: opacity 1s; }
   /* (not under the readout of ?PLOP_MONITOR=1, which fills the top and the bottom) */
   :root:has(#plankton_readout) #home { display: none; }
+  /* a game played upright (the engine says so: 'held'): below the buttons at the top, there is no room beside them */
+  @media (orientation: portrait) { :root.upright #home { top: calc(var(--top) + 84px); } :root.upright #note { bottom: calc(var(--bottom) + 8px); } }
   /* as the engine's own touch buttons (core/src/touch.rs): a thin white outline, half see-through, fainter after a while */
   #full { position: fixed; left: calc(var(--left) + 20px); top: calc(var(--top) + 14px); height: 34px; padding: 0 14px; font: 13px sans-serif;
           color: #fff; background: rgba(0, 0, 0, 0.12); border: 1.5px solid #fff; border-radius: 10px; opacity: 0.5; transition: opacity 1.2s; cursor: pointer; }
   #full.faint { opacity: 0.18; }
   #full:hover { opacity: 0.8; transition: none; }
+  /* a computer: clear to see while the mouse is free, gone while the game has it */
+  #full.mouse { opacity: 1; background: rgba(0, 0, 0, 0.6); font-size: 15px; height: 38px; transition: none; }
+  #full.mouse:hover { background: #000; }
   #note { position: fixed; left: 8px; right: 8px; bottom: 8px; pointer-events: none; }
   #note div { display: table; background: rgba(0, 0, 0, 0.75); padding: 2px 8px; }
+  /* what this browser leaves out: a tap or a click closes it. On a touch screen it is put where no stick and no button is (below) */
+  #note #left { pointer-events: auto; cursor: pointer; }
+  #note #left.placed { position: fixed; display: block; box-sizing: border-box; font-size: 12px; line-height: 1.3; padding: 4px 9px; border-radius: 8px; overflow: hidden; }
   /* the game cannot go on: why, and a button that loads the page again, over the picture (it would stand still) */
   #stop { position: fixed; inset: 0; z-index: 3; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
           padding: 24px; box-sizing: border-box; background: rgba(0, 0, 0, 0.88); color: #fff; text-align: center; touch-action: auto; }
   #stop b { font-size: 20px; font-weight: normal; max-width: 34em; }
-  #stop small { font-size: 13px; color: #aaa; max-width: 48em; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+  #stop details { font-size: 13px; color: #aaa; max-width: 48em; overflow-wrap: anywhere; user-select: text; -webkit-user-select: text; }
+  #stop summary { cursor: pointer; padding: 8px; }
+  #stop pre { font: 12px/1.4 sans-serif; text-align: left; white-space: pre-wrap; margin: 0; max-height: 40vh; overflow: auto; touch-action: pan-y; }
   #again { font: 17px sans-serif; color: #000; background: #ffd21f; border: 0; border-radius: 10px; padding: 12px 26px; cursor: pointer; }
-  /* ?PLOP_LOG=1: the console's lines on the page */
-  #log { position: fixed; left: 0; right: 0; top: 0; max-height: 45%; overflow: hidden; z-index: 4; pointer-events: none; font: 10px/1.25 monospace;
-         color: #ddd; background: rgba(0, 0, 0, 0.65); padding: 4px calc(var(--right) + 6px) 4px calc(var(--left) + 6px); overflow-wrap: anywhere; }
-  #log b { color: #fff; }
-  /* its Hide / Show button: bottom middle, clear of the stick (bottom left) and the buttons (right) */
-  #log_hide { position: fixed; left: 50%; bottom: calc(var(--bottom, 0px) + 10px); transform: translateX(-50%); z-index: 5; min-width: 110px; min-height: 44px;
-              font: 15px sans-serif; color: #fff; background: rgba(0, 0, 0, 0.6); border: 1px solid #fff; border-radius: 10px; padding: 8px 16px; touch-action: manipulation; }
+  /* ?PLOP_LOG=1: the console's lines on the page, under the page's own buttons at the top; over them the last start, until it is closed */
+  #logs { position: fixed; left: 0; right: 0; top: calc(var(--top) + 62px); z-index: 5; pointer-events: none; font: 10px/1.25 monospace; color: #ddd; }
+  #logs button { pointer-events: auto; min-width: 84px; min-height: 40px; margin: 0 0 4px 6px; font: 14px sans-serif; color: #fff; background: rgba(0, 0, 0, 0.6);
+                 border: 1px solid #fff; border-radius: 10px; padding: 4px 12px; touch-action: manipulation; cursor: pointer; }
+  #log, #last { background: rgba(0, 0, 0, 0.65); padding: 4px calc(var(--right) + 6px) 4px calc(var(--left) + 6px); overflow-wrap: anywhere; }
+  #log { max-height: 32vh; overflow: hidden; }
+  #last { background: rgba(40, 32, 0, 0.92); border: solid #ffd21f; border-width: 2px 0; margin-bottom: 4px; pointer-events: auto; }
+  #last pre { font: inherit; margin: 0 0 4px; max-height: 26vh; overflow-y: auto; white-space: pre-wrap; touch-action: pan-y; user-select: text; -webkit-user-select: text; }
+  #log b, #last b { color: #fff; }
 </style>
 </head>
 <body>
+<div id="cover" hidden></div>
 <!-- the game's own loading screen goes here (Export: PLOP Game Loading Screen) -->
 <div id="hint" class="line" hidden></div>
 <div id="home" class="line" hidden>For full screen: Share &gt; Add to Home Screen</div>
 <button id="full" type="button" hidden>Full screen</button>
 <div id="note"><div id="state">Plankton Engine: loading</div><div id="left" hidden></div></div>
-<div id="stop" hidden><b id="stop_why"></b><button id="again" type="button">Try again</button><small id="stop_said"></small></div>
-<div id="log" hidden></div>
-<button id="log_hide" type="button" hidden>Hide log</button>
+<div id="stop" hidden><b id="stop_why"></b><button id="again" type="button">Try again</button><details id="stop_more"><summary>Details</summary><pre id="stop_said"></pre></details></div>
+<div id="logs" hidden>
+  <div id="last" hidden><b></b><pre></pre><button id="last_copy" type="button">Copy</button><button id="last_close" type="button">Close</button></div>
+  <button id="log_hide" type="button">Hide log</button>
+  <div id="log"></div>
+</div>
 <script>
+// ---- the start never stands still (docs/NOTES.md "The start never stands still") ----
+// Everything the start waits for has an end: a file that stops coming is asked for again, the graphics card too (the engine:
+// core/src/spawn.rs `shaders_watched`), and when nothing at all moves the page starts again by itself, once, the light way; after that it says
+// what happened. Time counts only while the page is seen, and only from the last thing that moved: slow is not stuck.
+// A diary of the start is kept in the browser's own store (this page's, nothing is sent): ?PLOP_LOG=1 shows the last one.
+window.plankton_start = (() => {
+  const SAYS = 8, STUCK = 75, STUCK_MADE = 180, TRIES = [6, 10, 15, 20], key = 'plankton_start ' + location.pathname;
+  const store = (f) => { try { return f(localStorage); } catch { return null; } };
+  const secs = () => (performance.now() / 1000).toFixed(1);
+  // (started again by itself: said by the page's own history entry and store, which a reload keeps; a visit after that is a new one)
+  const mark = (v) => { try { if (v) sessionStorage.setItem(key, v); else sessionStorage.removeItem(key); return true; } catch { return false; } };
+  const again = history.state?.plankton_again ?? (() => { try { return sessionStorage.getItem(key); } catch { return null; } })() ?? '';
+  if (again) history.replaceState(null, '');
+  mark('');
+  const last = store((s) => JSON.parse(s.getItem(key))), lines = [];
+  // (one that did not get through is kept beside it until it was seen: a good start does not write over it)
+  if (last && !last.through && !/^(running|ready)/.test(last.lines.at(-1)?.[2])) store((s) => s.setItem(key + ' stuck', JSON.stringify(last)));
+  const stuck = store((s) => JSON.parse(s.getItem(key + ' stuck')));
+  const now = { when: new Date().toLocaleString(), device: `${navigator.userAgent} | ${innerWidth} x ${innerHeight} x ${devicePixelRatio} | ${navigator.hardwareConcurrency ?? '?'} processors`, again, lines };
+  let over = false, quiet = 0, step = '', seen = '';
+  // the graphics card went away (core/src/card.js) and the page started again for it: the game as it was, to go on from (once)
+  const lost_key = 'plankton_lost ' + location.pathname, ses = (f) => { try { return f(sessionStorage); } catch { return null; } };
+  const lost = ses((s) => JSON.parse(s.getItem(lost_key))) ?? { times: [] };
+  const back = !!lost.now;
+  if (lost.now) { window.plankton_kept = lost.kept ?? undefined; lost.now = false; lost.kept = null; ses((s) => s.setItem(lost_key, JSON.stringify(lost))); }
+  // what happened last, also after the start: for "Details"
+  const happened = [], happen = (t) => { happened.push(`${secs()} s  ${t}`); if (happened.length > 14) happened.shift(); };
+  const keep = () => store((s) => s.setItem(key, JSON.stringify(now)));
+  // a line of the diary; one that only counts on stands once, with the time it was said first and last
+  const note = (text) => {
+    if (over) return happen(text);
+    const k = text.replace(/[\d.]+/g, '#'), l = lines.at(-1);
+    if (l && l[3] === k) { l[1] = secs(); l[2] = text; } else lines.push([secs(), secs(), text, k]);
+    if (lines.length > 80) lines.splice(20, 1);
+    keep();
+  };
+  const moved = () => { quiet = 0; };
+  // what is being watched for: each of them hears a second pass
+  const watched = new Set();
+  let then = performance.now();
+  setInterval(() => {
+    const t = performance.now(), dt = Math.min((t - then) / 1000, 1);        // (a page that slept: one second)
+    then = t;
+    if (document.hidden) return;
+    for (const w of [...watched]) w(dt);
+    if (over) return;
+    quiet += dt;
+    if (quiet >= SAYS) { window.plankton_page?.('waits', String(Math.floor(quiet))); note(`nothing moved for ${Math.floor(quiet)} s: ${step}`); }
+    if (quiet >= (/made ready/.test(step) ? STUCK_MADE : STUCK)) restart(`nothing moved for ${Math.floor(quiet)} s: ${step}`);
+  }, 500);
+  // the page again, once; false: it was tried already
+  const restart = (why) => {
+    if (over || again) return false;
+    try { history.replaceState({ plankton_again: why }, ''); } catch { if (!mark(why)) return false; }
+    mark(why);
+    note('started again by itself: ' + why);
+    over = true;
+    console.log('plankton_engine (page): started again by itself, the light way: ' + why);
+    location.reload();
+    return true;
+  };
+  // the page again because the graphics card is gone: with the game as it is, as soon as the page is seen; at most twice in a minute (the
+  // second time the light way). false: too often, or this browser keeps nothing to count it by
+  const lose = (why, kept) => {
+    lost.times = lost.times.filter((t) => Date.now() - t < 60000);
+    if (lost.times.length >= 2) return false;
+    lost.times.push(Date.now());
+    Object.assign(lost, { now: true, kept });
+    const keeps = () => ses((s) => { s.setItem(lost_key, JSON.stringify(lost)); return true; });
+    if (!keeps()) { lost.kept = null; if (!keeps()) return false; }              // (a game too big for the browser's store: from its start)
+    if (lost.times.length > 1) mark(why);
+    note('started again by itself, the graphics card was gone: ' + why);
+    over = true;
+    const go = () => { if (!document.hidden) location.reload(); };
+    document.addEventListener('visibilitychange', go);
+    setTimeout(go, 300);
+    return true;
+  };
+  const end = (how) => { now.through = !how.startsWith('stopped'); note(how); over = true; };
+  // `job`, given up when `tick` was not called for so many seconds
+  const alive = (job, most) => new Promise((ok, no) => {
+    let q = 0;
+    const w = (dt) => { q += dt; if (q >= most) { watched.delete(w); no(new Error(`nothing came for ${most} s`)); } };
+    watched.add(w);
+    const done = (f) => (v) => { watched.delete(w); f(v); };
+    job(() => { q = 0; }).then(done(ok), done(no));
+  });
+  // `one(tick, signal, n)` until it works, a few times
+  const tries = async (name, one) => {
+    for (let n = 0; ; n++) {
+      const c = new AbortController();
+      try { return await alive((tick) => one(tick, c.signal, n), TRIES[n]); } catch (e) {
+        c.abort();
+        if (e.final || n + 1 >= TRIES.length) { note(`${name}: ${e.message}`); throw e.final ? e : new Error(`${name} could not be fetched: ${e.message}`); }
+        note(`${name}: ${e.message}: asked for again`);
+        console.log(`plankton_engine (page): ${name}: ${e.message}: asked for again (${n + 2} of ${TRIES.length})`);
+        await new Promise((r) => setTimeout(r, 300 + 1000 * n));
+      }
+    }
+  };
+  // the browser's answer for a file (asked for again: not from what it keeps)
+  const answer = async (url, signal, n) => {
+    const r = await fetch(url, n ? { signal, cache: 'reload' } : { signal });
+    if (!r.ok) throw Object.assign(new Error(`${url}: HTTP ${r.status}`), { final: r.status < 500 && r.status !== 408 && r.status !== 429 });
+    return r;
+  };
+  // a file of the game, in the pieces it came in; `came` hears of each (bytes; not again of those that come a second time)
+  const files = {};
+  const file = (url) => files[url] ??= (() => {
+    const f = { have: 0, came: null };
+    f.done = tries(url, async (tick, signal, n) => {
+      const r = await answer(url + (window.plankton_version ?? ''), signal, n), parts = [];
+      let have = 0;
+      for (const reader = r.body.getReader(); ;) {
+        tick();
+        const { done, value } = await reader.read();
+        if (signal.aborted) throw new Error('given up');
+        if (done) return parts;
+        parts.push(value);
+        have += value.byteLength;
+        if (have > f.have) { f.came?.(have - f.have); f.have = have; moved(); }
+      }
+    });
+    f.done.catch(() => {});
+    return f;
+  })();
+  // (the engine: core/src/files.rs)
+  window.plankton_fetch = (url, came) => {
+    const f = file(url);
+    delete files[url];
+    f.came = came;
+    if (f.have) came(f.have);
+    return f.done.finally(() => { f.came = null; });
+  };
+  // (the engine: core/src/texflow.rs) a picture decoded by the browser beside the page, size x size
+  window.plankton_picture = (bytes, size) => createImageBitmap(new Blob([bytes]),
+    { resizeWidth: size, resizeHeight: size, resizeQuality: 'medium', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  addEventListener('visibilitychange', () => note(document.hidden ? 'the page is not seen' : 'the page is seen again'));
+  addEventListener('resize', () => note(`the page is ${innerWidth} x ${innerHeight}`));
+  for (const n of ['focus', 'blur', 'pagehide', 'pageshow']) addEventListener(n, () => happen(n));
+  note(again ? 'started again by itself, the light way: ' + again : 'opened');
+  return { again, back, lose, happen, happened, last, stuck, seen: () => store((s) => s.removeItem(key + ' stuck')), note, moved, restart, end, tries, answer, file, secs, state: (t) => { if (t.replace(/[\d.]+ s\b/g, '') !== seen) moved(); seen = t.replace(/[\d.]+ s\b/g, ''); step = t; note(t); } };
+})();
 // ---- ?PLOP_LOG=1 behind the address: what the console says, on the page (a phone has no console to open): the newest
 // lines, errors bold, and a first line that counts: seconds, pictures a second, the shaders (pipelines) made of those
 // asked for, the graphics card's answers waited for (error scopes) and the longest of them so far. Off: nothing is touched.
 if (new URLSearchParams(location.search).get('PLOP_LOG') === '1') (() => {
   const box = document.getElementById('log'), lines = [], n = { asked: 0, done: 0, open: new Map(), scopes: 0, slow: 0, frames: 0, fps: 0 };
-  box.hidden = false;
+  document.getElementById('logs').hidden = false;
   const hide = document.getElementById('log_hide');
-  hide.hidden = false;
   hide.addEventListener('click', (e) => { e.stopPropagation(); box.hidden = !box.hidden; hide.textContent = box.hidden ? 'Show log' : 'Hide log'; });
-  for (const k of ['pointerdown', 'touchstart', 'mousedown']) hide.addEventListener(k, (e) => e.stopPropagation());
+  for (const e of document.querySelectorAll('#logs button, #last')) for (const k of ['pointerdown', 'touchstart', 'mousedown']) e.addEventListener(k, (e) => e.stopPropagation());
   const secs = () => (performance.now() / 1000).toFixed(1);
-  const add = (text, bold) => { for (const t of String(text).split('\n').slice(0, 4)) lines.push([secs() + ' ' + t.slice(0, 300), bold]); lines.splice(0, lines.length - 40); };
+  const add = (text, bold) => { for (const t of String(text).split('\n').slice(0, 4)) lines.push([secs() + ' ' + t.slice(0, 300), bold]); lines.splice(0, lines.length - 60); };
   for (const k of ['log', 'info', 'warn', 'error']) { const f = console[k]; console[k] = (...a) => { f.apply(console, a); add(a.map(String).join(' '), k === 'error'); }; }
   addEventListener('error', (e) => add('error: ' + e.message, true));
+  // the last start as this page's diary has it, one that did not get through before a good one: it stays until it is closed
+  const start = window.plankton_start, was = start.stuck ?? start.last;
+  if (was) {
+    const last = document.getElementById('last'), copy = document.getElementById('last_copy');
+    const head = `${start.stuck ? 'A start that did not get through' : 'The last start, a good one'}: ${was.when}`;
+    const text = [was.device, ...(was.again ? ['started again by itself: ' + was.again] : []), ...was.lines.map(([a, b, t]) => `${a}${b !== a ? ' .. ' + b : ''} s  ${t}`)].join('\n');
+    last.hidden = false;
+    last.querySelector('b').textContent = head;
+    last.querySelector('pre').textContent = text;
+    last.querySelector('pre').scrollTop = 1e6;                                 // (its end is what counts)
+    copy.onclick = async () => {
+      let ok = true;
+      try { await navigator.clipboard.writeText(head + '\n' + text); } catch {
+        // (a browser that gives a page no clipboard: the text is marked, and copied the old way)
+        getSelection().selectAllChildren(last.querySelector('pre'));
+        ok = document.execCommand('copy');
+      }
+      copy.textContent = ok ? 'Copied' : 'Marked: copy it';
+    };
+    document.getElementById('last_close').onclick = () => { last.hidden = true; start.seen(); };
+  }
   addEventListener('unhandledrejection', (e) => add('error: ' + (e.reason?.message ?? e.reason), true));
   const G = window.GPUDevice?.prototype;
   if (G) {
@@ -119,15 +305,21 @@ if (new URLSearchParams(location.search).get('PLOP_LOG') === '1') (() => {
 // instead of stopping the engine with "exitPointerLock is not a function".
 if (!Document.prototype.exitPointerLock) Document.prototype.exitPointerLock = function () {};
 if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock = function () {};
+// A finger's move is the event itself, not the finer ones a browser keeps inside it: their place is measured from the canvas
+// as its touch down is, whatever a browser measures the inner ones from, and only the finger's last place counts.
+{
+  const P = window.PointerEvent?.prototype, inner = P?.getCoalescedEvents;
+  if (inner) P.getCoalescedEvents = function () { return this.pointerType === 'touch' ? [this] : inner.call(this); };
+}
 </script>
 <script type="module">
   // The Plankton Engine (plankton_engine.wasm + its glue plankton_engine.js, made by web/build_web.sh). The engine
   // fetches data/manifest.txt and the game files it lists, then puts its canvas into this page. Open the page through
   // a web server (web/serve.py), never straight from disk: a page from disk cannot fetch its data.
-  import init, { longest_job } from '../../engine/plankton_engine.js';
   Error.stackTraceLimit = 64;   // a panic's whole place on the console
   const state = document.getElementById('state'), left = document.getElementById('left');
   const notes = [];
+  let held = 'landscape';           // how a phone is held for this game: landscape, portrait, any (the Look's phone_held: core/src/held.rs)
   // What the engine says (core/src/page.rs): kind 'state' ("loading|what", "running|", "stopped|why"), kind 'note'
   // (something this browser's version of the game leaves out or shows smaller). While it loads the page says how far
   // it is; once the game's picture is there the words go after 15 seconds (they stay on the console, F12); a stop stays.
@@ -137,42 +329,117 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   // the game's own loading screen (Export puts it in: #own, window.plankton_loading): a bar that follows, a Play button when
   // everything is there (the game waits for it), gone when the game runs
   const own = document.getElementById('own'), bars = own ? [...own.querySelectorAll('.bar i')] : [];
+  const start = window.plankton_start;
+  let waits = '';                   // nothing moved for so many seconds
   const show_state = () => {
     if (window.plankton_state !== 'loading') return;
     for (const b of bars) b.style.width = window.plankton_progress * 100 + '%';
-    if (own?.dataset.say === '0') { state.hidden = true; return; }
+    if (own?.dataset.say === '0' && !waits) { state.hidden = true; return; }
     state.hidden = false;
     state.className = 'loading';
-    state.textContent = `${own ? 'Loading' : 'Plankton Engine is loading'}: ${Math.round(window.plankton_progress * 100)} %, ${window.plankton_step}`;
+    state.textContent = `${start.back ? 'One moment, the game goes on where it was' : own ? 'Loading' : 'Plankton Engine is loading'}: ${Math.round(window.plankton_progress * 100)} %, ${waits ? `still waiting for this (${waits} s): ` : ''}${window.plankton_step}`;
   };
   // it cannot go on: in plain words, then what the browser itself says
   const PLAIN = [
     [/took the graphics card away|device.*lost/i, 'The browser took the graphics card away from the game. This can happen when the device is short of memory or was asleep.'],
     [/out of (graphics )?memory|create_?buffer|createTexture|RangeError|memory access|allocation|larger than/i, 'This device has too little free memory for the game. Closing other tabs and apps can help.'],
+    [/no answer from the graphics card/, 'The graphics card of this device does not answer. Closing the browser and opening it again can help.'],
     [/no WebGPU|gives no graphics card/i, 'This browser cannot show the game: it needs WebGPU (Chrome or Edge 113, Firefox 141, Safari 26, or later).'],
     [/secure address/i, 'The game needs a secure address (https).'],
     [/could not be fetched|did not start|is damaged|is not among the files|Failed to fetch|NetworkError|Load failed/i, 'A part of the game could not be downloaded.'],
     [/refused/i, 'The graphics card of this device refused a part of the game.'],
   ];
+  let build = '', kept = null;
+  // the graphics card is gone: the page again, by itself, over the last picture
+  const lose = (why) => {
+    if (['stopped', 'again'].includes(window.plankton_state)) return;
+    // (inside the benchmark: that scene stopped, the next one goes on)
+    const bench = (() => { try { return parent !== window && !!parent.plankton_bench; } catch { return false; } })();
+    if (bench || !start.lose(why, kept)) return window.plankton_page('state', 'stopped|the browser took the graphics card away: ' + why);
+    window.plankton_state = 'again';
+    hint.hidden = left.hidden = true;
+    state.hidden = false;
+    state.className = 'loading';
+    state.textContent = 'One moment, the game goes on where it was';
+  };
   const show_stop = (why) => {
     document.getElementById('stop').hidden = false;
     document.getElementById('stop_why').textContent = PLAIN.find(([r]) => r.test(why))?.[1] ?? 'The game stopped because of an error.';
-    document.getElementById('stop_said').textContent = 'What was said: ' + why;
+    const c = window.plankton_card;
+    document.getElementById('stop_said').textContent = [why, `Engine: ${build}`, `${navigator.userAgent} | ${innerWidth} x ${innerHeight} x ${devicePixelRatio}`,
+      ...(c?.missed ? [`pictures the browser did not give: ${c.missed}`] : []), 'What happened last:', ...start.happened, `${start.secs()} s  stopped`].join('\n');
     document.getElementById('home').hidden = document.getElementById('full').hidden = true;
   };
+  // The note about this browser: gone after 15 s of play, or with a tap on it (what is said later opens it again, alone). On a touch screen it lies clear of the stick
+  // and of every button (`controls`: the engine says where they are, core/src/touch.rs `touch_rects`), of the Full screen
+  // button and the line about the Home Screen: as high and as near to the middle as there is room, narrower or smaller
+  // where there is little; no room at all: it is on the console only.
+  let controls = null, open_notes = [], left_ends = 0;
+  const close_left = () => { open_notes = []; left.hidden = true; window.plankton_note_open = false; };
+  const show_left = () => {
+    if (!open_notes.length) return;
+    const runs = window.plankton_state === 'running';
+    left.textContent = 'In this browser: ' + open_notes.join('; ') + ' \u00a0\u00d7';
+    left.hidden = fingers() && !runs;           // (fingers: when the game runs, where its controls leave room)
+    clearTimeout(left_ends);
+    if (runs) left_ends = setTimeout(close_left, 15000);
+    place_left();
+  };
+  left.addEventListener('click', close_left);
+  const place_left = () => {
+    const open = open_notes.length > 0 && window.plankton_state === 'running';
+    window.plankton_note_open = open && fingers();
+    left.classList.toggle('placed', fingers());
+    if (!fingers()) { left.style.cssText = ''; return; }
+    if (!open) return;
+    const px = (k) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--' + k)) || 0, gap = 10;
+    const [x0, y0, x1, y1] = [px('left') + 8, px('top') + 8, innerWidth - px('right') - 8, innerHeight - px('bottom') - 8];
+    const taken = [...controls ?? []];
+    for (const e of [full, home]) if (!e.hidden) { const b = e.getBoundingClientRect(); taken.push([b.x, b.y, b.width, b.height]); }
+    left.hidden = !controls;                    // (not before the engine said where they are)
+    if (!controls) return;
+    for (const size of [12, 10]) for (const wide of [460, 340, 260, 190]) {
+      const w = Math.min(wide, x1 - x0);
+      left.style.cssText = `width: ${w}px; font-size: ${size}px;`;
+      const h = left.offsetHeight;
+      const xs = []; for (let d = 0; d <= (x1 - x0 - w) / 2; d += 10) xs.push((x0 + x1 - w) / 2 - d, (x0 + x1 - w) / 2 + d);
+      for (let y = y0; y + h <= y0 + (y1 - y0) * 0.8; y += 6) for (const x of xs) {
+        if (taken.some(([a, b, c, d]) => x < a + c + gap && x + w > a - gap && y < b + d + gap && y + h > b - gap)) continue;
+        left.style.left = x + 'px'; left.style.top = y + 'px';
+        return;
+      }
+    }
+    left.hidden = true;
+  };
+  addEventListener('resize', () => place_left());
   document.getElementById('again').onclick = () => location.reload();
   window.plankton_notes = notes;
   window.plankton_page = (kind, text) => {
     if (kind === 'hint') return set_hint(text);
+    if (kind === 'build') { build = text; return; }
+    if (kind === 'keep') { kept = text; return; }
+    if (kind === 'rate') { window.plankton_rate = text; start.happen(text); return; }
+    if (kind === 'lost') return lose(text);
+    if (kind === 'held') { held = text; document.documentElement.classList.toggle('upright', text !== 'landscape'); return; }
+    if (kind === 'controls') { controls = JSON.parse(text); return place_left(); }
+    if (kind === 'cover') { document.getElementById('cover').hidden = false; return; }
     if (kind === 'note') {
       notes.push(text);
-      left.textContent = 'In this browser: ' + notes.join('; ');
-      left.hidden = false;
+      open_notes.push(text);
+      show_left();
       return;
     }
     if (window.plankton_state === 'stopped') return;
-    if (kind === 'progress') { window.plankton_progress = +text; return show_state(); }
+    if (kind === 'progress') { if (+text > window.plankton_progress) { start.moved(); waits = ''; } window.plankton_progress = +text; return show_state(); }
+    if (kind === 'waits') { waits = text; return show_state(); }
+    // (said beside the files that still come: the page shows those)
+    if (kind === 'beside') return start.state(text);
+    if (kind === 'diary') return start.note(text);
     const [what, why] = [text.slice(0, text.indexOf('|')), text.slice(text.indexOf('|') + 1)];
+    // (it cannot start: once more by itself, the light way, before the player is told; not where that cannot help)
+    if (what === 'stopped' && window.plankton_state === 'loading' && !/no WebGPU|secure address|gives no graphics card/.test(why) && start.restart(why)) { window.plankton_state = 'again'; return; }
+    if (window.plankton_state === 'again') return;
+    if (what === 'loading') { const q = window.plankton_step; start.state(why); if (q !== why) waits = ''; } else start.end(what + (why ? ': ' + why : ''));
     window.plankton_state = what;
     if (what !== 'running') hint.hidden = true;
     if (what === 'ready') {
@@ -183,13 +450,17 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
         // (the click is also what lets sound out and gives the mouse to the game)
         play.onclick = () => { window.plankton_play = true; };
         play.focus({ preventScroll: true });
+        if (start.back) window.plankton_play = true;          // (it was pressed before the graphics card went away)
       }
     } else if (what === 'running') {
       state.hidden = true;
+      const cover = document.getElementById('cover');
+      cover.classList.add('gone');
+      setTimeout(() => cover.remove(), 700);
       if (own) { own.classList.add('gone'); setTimeout(() => own.remove(), 700); }
       document.querySelector('canvas')?.focus();      // the keys go to the game without a click first
       offer_full_screen();
-      setTimeout(() => { left.hidden = true; }, 15000);
+      show_left();
     } else if (what === 'stopped') {
       state.hidden = left.hidden = true;
       show_stop(why);
@@ -207,17 +478,56 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   // none for a page: one line about the Home Screen there, once, that fades (never when opened from there) ----
   const full = document.getElementById('full'), home = document.getElementById('home');
   const root = document.documentElement, full_now = () => document.fullscreenElement ?? document.webkitFullscreenElement ?? null;
-  const from_home = () => navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+  // (a computer's browser in its own full screen says display-mode fullscreen too, and may keep its bars: the button stays)
+  const fingers = () => matchMedia('(pointer: coarse)').matches;
+  const from_home = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || fingers() && matchMedia('(display-mode: fullscreen)').matches;
+  const may_full = () => (document.fullscreenEnabled || document.webkitFullscreenEnabled) && (root.requestFullscreen || root.webkitRequestFullscreen);
+  // The one way in and out, for the button, its keys and the engine (page.rs `full_screen`): always the page, never the canvas.
+  // The orientation is asked for on phones and tablets only. What the browser refuses is on the console (and in ?PLOP_LOG=1).
+  const full_screen = async () => {
+    const step = full_now() ? 'leaving' : 'asking for';
+    try {
+      if (full_now()) return void await (document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen());
+      if (!may_full()) return console.warn('full screen: this browser has none for a page');
+      await (root.requestFullscreen ? root.requestFullscreen({ navigationUI: 'hide' }) : root.webkitRequestFullscreen());
+    } catch (e) { return console.warn(`full screen: ${step} it was refused: ${e?.name ?? ''} ${e?.message ?? e}`); }
+    if (held === 'any' || !fingers()) return;
+    try { await screen.orientation?.lock?.(held); } catch (e) { console.log(`full screen: ${held} is not held by this browser: ${e?.name ?? e}`); }
+  };
+  window.plankton_full_screen = full_screen;
+  // F11, and Alt+Enter (Option+Return: a Mac keeps F11 for itself)
+  const mac = /Mac/.test(navigator.platform) && !fingers();
+  addEventListener('keydown', (e) => {
+    const both = e.code === 'Enter' && e.altKey && !e.ctrlKey && !e.metaKey;
+    if (e.code !== 'F11' && !both) return;
+    e.preventDefault();
+    if (both) e.stopImmediatePropagation();         // (not a press of Enter for the game)
+    if (!e.repeat) full_screen();
+  }, true);
+  if (new URLSearchParams(location.search).get('PLOP_LOG') === '1') {
+    const said = (n) => { const c = document.querySelector('canvas');
+      console.log(`SCREEN ${n}: page ${innerWidth}x${innerHeight} of ${screen.width}x${screen.height}, picture ${c?.width}x${c?.height}, full ${full_now()?.tagName ?? (matchMedia('(display-mode: fullscreen)').matches ? 'browser' : 'no')}, mouse ${document.pointerLockElement ? 'caught' : 'free'}, focus ${document.hasFocus()}`); };
+    for (const n of ['fullscreenchange', 'fullscreenerror', 'webkitfullscreenchange', 'pointerlockchange', 'pointerlockerror', 'visibilitychange']) document.addEventListener(n, () => said(n));
+    for (const n of ['resize', 'focus', 'blur']) addEventListener(n, () => said(n));
+  }
   const offer_full_screen = () => {
     if (document.querySelector('meta[name=plankton-full-screen]')?.content !== 'on' || from_home()) return;
-    if ((document.fullscreenEnabled || document.webkitFullscreenEnabled) && (root.requestFullscreen || root.webkitRequestFullscreen)) {
-      const show = () => { full.hidden = !!full_now(); full.className = ''; setTimeout(() => { full.className = 'faint'; }, 4000); };
-      full.onclick = () => {
-        const asked = root.requestFullscreen ? root.requestFullscreen({ navigationUI: 'hide' }) : root.webkitRequestFullscreen();
-        // (a phone: sideways, where the browser can turn it; else nothing happens)
-        Promise.resolve(asked).then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
-        document.querySelector('canvas')?.focus();
+    if (may_full()) {
+      let fades = 0;
+      const show = () => {
+        // (the game has the mouse: caught, or its own crosshair in the pointer's place)
+        const taken = !!document.pointerLockElement || document.querySelector('canvas')?.style.cursor === 'none';
+        full.hidden = !!full_now() || !fingers() && taken;
+        full.textContent = fingers() ? 'Full screen' : `Full screen (${mac ? 'Option+Return' : 'F11'})`;
+        full.className = fingers() ? '' : 'mouse';
+        clearTimeout(fades);
+        if (fingers()) fades = setTimeout(() => { full.className = 'faint'; }, 4000);
       };
+      full.onclick = () => { full_screen(); document.querySelector('canvas')?.focus(); };
+      document.addEventListener('pointerlockchange', show);
+      const c = document.querySelector('canvas');
+      if (c) new MutationObserver(() => { if (!fingers()) show(); }).observe(c, { attributes: true, attributeFilter: ['style'] });
+      matchMedia('(pointer: coarse)').addEventListener('change', show);
       document.addEventListener('fullscreenchange', show);
       document.addEventListener('webkitfullscreenchange', show);
       show();
@@ -241,7 +551,6 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   addEventListener('keydown', (e) => {
     if (e.key === 'F5' || e.key === 'F12' || ((e.ctrlKey || e.metaKey) && ['r', 'R', 'i', 'I', 'l', 't', '+', '-', '0'].includes(e.key))) e.stopImmediatePropagation();
   }, true);
-  window.plankton_longest_job = longest_job;    // for the checks (web/test/)
 
   // Preview in browser (PLOP Game Loading Screen): no engine, a load that is only played, this many seconds long
   const preview = async (seconds) => {
@@ -273,22 +582,46 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
                                 : 'WebGPU needs a secure address (https, or this computer\'s own 127.0.0.1)');
   } else {
     window.plankton_page('state', 'loading|the engine');
+    // the game itself is asked for beside the engine, which takes these over (core/src/files.rs fetch_into)
+    const version = document.querySelector('meta[name=plankton-game-version]')?.content;
+    window.plankton_version = version ? '?v=' + version : '';                  // (every file is asked for with it)
+    for (const f of ['data/manifest.txt', 'data/game.json', 'data/look.cfg', 'data/game.plopg']) start.file(f);
+    // the engine's glue: one that does not come is asked for at another address (a browser asks for the same one only once)
+    const GLUE = '../../engine/plankton_engine.js?v=e7e5358c80';
+    const glue = start.tries('plankton_engine.js', (tick, signal, n) => import(n ? GLUE + (GLUE.includes('?') ? '&' : '?') + 'again=' + n : GLUE))
+      .catch((e) => { throw Object.assign(e, { final: true }); });
+    glue.catch(() => {});
     // the engine, counted while it comes
-    (async () => {
-      const r = await fetch('../../engine/plankton_engine.wasm');
-      if (!r.ok) throw new Error('plankton_engine.wasm: HTTP ' + r.status);
+    start.tries('plankton_engine.wasm', async (tick, signal, n) => {
+      const r = await start.answer('../../engine/plankton_engine.wasm?v=e7e5358c80', signal, n);
       const all = +document.querySelector('meta[name=plankton-engine-bytes]')?.content || 0, mb = (b) => (b / 1e6).toFixed(1);
-      if (!r.body || typeof TransformStream === 'undefined') return init({ module_or_path: r });
-      let have = 0;
-      const count = new TransformStream({ transform(part, c) {
-        have += part.byteLength;
-        c.enqueue(part);
-        window.plankton_page('state', `loading|the engine (${mb(have)}${all ? ' of ' + mb(all) : ''} MB)`);
-        if (all) window.plankton_page('progress', 0.25 * Math.min(have / all, 1));
-      } });
-      const engine = await init({ module_or_path: new Response(r.body.pipeThrough(count), { headers: { 'Content-Type': 'application/wasm' } }) });
-      mem = engine.memory;
-    })().catch((e) => stop('the engine did not start: ' + e));
+      // (counted on a copy: only the browser's own answer lets it keep the engine made ready, for the next visit)
+      const copy = r.clone().body.getReader();
+      let here = false, came = false;
+      const counted = (async () => {
+        for (let have = 0;;) {
+          const { done, value } = await copy.read();
+          if (here || signal.aborted) return;
+          tick();
+          if (done) { came = true; return window.plankton_page('state', 'loading|the engine is made ready for this device'); }
+          have += value.byteLength;
+          window.plankton_page('state', `loading|the engine (${mb(have)}${all ? ' of ' + mb(all) : ''} MB)`);
+          if (all) window.plankton_page('progress', 0.25 * Math.min(have / all, 1));
+        }
+      })();
+      counted.catch(() => {});
+      // (all of it is here: how long a device makes it ready is not a file that does not come)
+      const beat = setInterval(() => { if (came) tick(); }, 500);
+      try {
+        const { default: init, longest_job } = await glue;
+        window.plankton_longest_job = longest_job;    // for the checks (web/test/)
+        const engine = await init({ module_or_path: r });
+        here = true;
+        mem = engine.memory;
+      } catch (e) {
+        throw came ? Object.assign(e instanceof Error ? e : new Error(String(e)), { final: true }) : e;
+      } finally { clearInterval(beat); }
+    }).catch((e) => stop('the engine did not start: ' + e));
   }
 </script>
 </body>
