@@ -1,7 +1,8 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<script>window.bench_shared = {"data/textures/sky_partly_cloudy_2k.hdr": "../../shared/ded98d10_sky_partly_cloudy_2k.hdr"};</script>
+<meta name="robots" content="noindex">
+<script>window.bench_shared = {"data/textures/sky_partly_cloudy_2k.hdr": "../../shared/ded98d10_sky_partly_cloudy_2k.hdr", "data/prepared/woman_ee6f46026bcd.dds": "../../shared/d9085bc4_woman_ee6f46026bcd.dds"};</script>
 <script src="../../frame.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
@@ -14,7 +15,7 @@
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
 <meta name="plankton-full-screen" content="off">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="22608838">
+<meta name="plankton-engine-bytes" content="22774755">
 <style>
   html, body { margin: 0; height: 100%; overflow: hidden; background: #000; color: #ddd; font: 14px/1.4 sans-serif; }
   /* the game's picture fills the page (the engine follows its size) */
@@ -33,6 +34,9 @@
   #home { top: calc(var(--top) + 14px); transition: opacity 1s; }
   /* (not under the readout of ?PLOP_MONITOR=1, which fills the top and the bottom) */
   :root:has(#plankton_readout) #home { display: none; }
+  /* a game played upright (the engine says so: 'held'): below the buttons at the top, there is no room beside them; the note about
+     what this browser leaves out would lie on the stick and the buttons: it is on the console only */
+  @media (orientation: portrait) { :root.upright #home { top: calc(var(--top) + 84px); } :root.upright #note { bottom: calc(var(--bottom) + 8px); } :root.upright #left { display: none; } }
   /* as the engine's own touch buttons (core/src/touch.rs): a thin white outline, half see-through, fainter after a while */
   #full { position: fixed; left: calc(var(--left) + 20px); top: calc(var(--top) + 14px); height: 34px; padding: 0 14px; font: 13px sans-serif;
           color: #fff; background: rgba(0, 0, 0, 0.12); border: 1.5px solid #fff; border-radius: 10px; opacity: 0.5; transition: opacity 1.2s; cursor: pointer; }
@@ -127,6 +131,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   Error.stackTraceLimit = 64;   // a panic's whole place on the console
   const state = document.getElementById('state'), left = document.getElementById('left');
   const notes = [];
+  let held = 'landscape';           // how a phone is held for this game: landscape, portrait, any (the Look's phone_held: core/src/held.rs)
   // What the engine says (core/src/page.rs): kind 'state' ("loading|what", "running|", "stopped|why"), kind 'note'
   // (something this browser's version of the game leaves out or shows smaller). While it loads the page says how far
   // it is; once the game's picture is there the words go after 15 seconds (they stay on the console, F12); a stop stays.
@@ -163,6 +168,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   window.plankton_notes = notes;
   window.plankton_page = (kind, text) => {
     if (kind === 'hint') return set_hint(text);
+    if (kind === 'held') { held = text; document.documentElement.classList.toggle('upright', text !== 'landscape'); return; }
     if (kind === 'note') {
       notes.push(text);
       left.textContent = 'In this browser: ' + notes.join('; ');
@@ -213,8 +219,8 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
       const show = () => { full.hidden = !!full_now(); full.className = ''; setTimeout(() => { full.className = 'faint'; }, 4000); };
       full.onclick = () => {
         const asked = root.requestFullscreen ? root.requestFullscreen({ navigationUI: 'hide' }) : root.webkitRequestFullscreen();
-        // (a phone: sideways, where the browser can turn it; else nothing happens)
-        Promise.resolve(asked).then(() => screen.orientation?.lock?.('landscape')).catch(() => {});
+        // (a phone: held as the game wants it, where the browser can turn it; else nothing happens)
+        Promise.resolve(asked).then(() => held === 'any' ? null : screen.orientation?.lock?.(held)).catch(() => {});
         document.querySelector('canvas')?.focus();
       };
       document.addEventListener('fullscreenchange', show);
@@ -272,20 +278,29 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
                                 : 'WebGPU needs a secure address (https, or this computer\'s own 127.0.0.1)');
   } else {
     window.plankton_page('state', 'loading|the engine');
+    // the game itself is asked for beside the engine, which takes these over (core/src/files.rs fetch_into)
+    window.plankton_early = {};
+    for (const f of ['data/manifest.txt', 'data/game.json', 'data/look.cfg', 'data/game.plopg']) (window.plankton_early[f] = fetch(f)).catch(() => {});
     // the engine, counted while it comes
     (async () => {
       const r = await fetch('../../engine/plankton_engine.wasm');
       if (!r.ok) throw new Error('plankton_engine.wasm: HTTP ' + r.status);
       const all = +document.querySelector('meta[name=plankton-engine-bytes]')?.content || 0, mb = (b) => (b / 1e6).toFixed(1);
-      if (!r.body || typeof TransformStream === 'undefined') return init({ module_or_path: r });
-      let have = 0;
-      const count = new TransformStream({ transform(part, c) {
-        have += part.byteLength;
-        c.enqueue(part);
-        window.plankton_page('state', `loading|the engine (${mb(have)}${all ? ' of ' + mb(all) : ''} MB)`);
-        if (all) window.plankton_page('progress', 0.25 * Math.min(have / all, 1));
-      } });
-      const engine = await init({ module_or_path: new Response(r.body.pipeThrough(count), { headers: { 'Content-Type': 'application/wasm' } }) });
+      // (counted on a copy: only the browser's own answer lets it keep the engine made ready, for the next visit)
+      const copy = r.body && r.clone().body.getReader();
+      let here = false;
+      if (copy) (async () => {
+        for (let have = 0;;) {
+          const { done, value } = await copy.read();
+          if (here) return;
+          if (done) return window.plankton_page('state', 'loading|the engine is made ready for this device');
+          have += value.byteLength;
+          window.plankton_page('state', `loading|the engine (${mb(have)}${all ? ' of ' + mb(all) : ''} MB)`);
+          if (all) window.plankton_page('progress', 0.25 * Math.min(have / all, 1));
+        }
+      })().catch(() => {});
+      const engine = await init({ module_or_path: r });
+      here = true;
       mem = engine.memory;
     })().catch((e) => stop('the engine did not start: ' + e));
   }

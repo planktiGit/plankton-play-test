@@ -1,9 +1,8 @@
 data/game.json
 data/game.plopg
 data/look.cfg
-data/textures/own_figure_blue_colour.png
-data/textures/own_figure_blue_roughness.png
-data/textures/own_figure_yellow_colour.png
-data/textures/own_figure_yellow_roughness.png
+data/prepared/man_12f353fdd3dc.dds
+data/prepared/textures.json
+data/prepared/woman_ee6f46026bcd.dds
 data/textures/sky_partly_cloudy_2k.hdr
-# 3218808 bytes
+# 9650562 bytes

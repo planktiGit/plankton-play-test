@@ -191,7 +191,7 @@
    "id": "character",
    "group": "Characters",
    "label": "Characters, bones and clips",
-   "see": "A figure walks across the floor (skin on bones, idle and walk blended)",
+   "see": "A woman dances, a man runs on the spot (skin on bones, looping clips)",
    "auto": "0-600:-",
    "web": "Different here: the picture has no ray tracing, so shaded sides are a little darker or lighter.",
    "phone": "Different here: the picture has no ray tracing, so shaded sides are a little darker or lighter."
@@ -231,7 +231,7 @@
    "id": "ragdoll",
    "group": "Characters",
    "label": "Ragdolls",
-   "see": "Five figures; three of them collapse after a second (T on a keyboard)",
+   "see": "Five figures; after a second some of them collapse (T on a keyboard)",
    "auto": "0-1:-;1-1.1:T;1.1-600:-"
   },
   {
@@ -270,7 +270,7 @@
    "label": "Cloth: a flag",
    "see": "A blue cloth flag on a pole in the wind",
    "auto": "0-600:-",
-   "phone": "Not on this phone: cloth. The flag stands stiff."
+   "now": true
   },
   {
    "id": "cloth_drape",
@@ -278,7 +278,7 @@
    "label": "Cloth falling on a ball",
    "see": "A white cloth falls onto a ball and hangs over it",
    "auto": "0-600:-",
-   "phone": "Not on this phone: cloth. The white cloth does not fall onto the ball."
+   "now": true
   },
   {
    "id": "cloth_curtain",
@@ -286,7 +286,7 @@
    "label": "Cloth: a curtain",
    "see": "A yellow curtain in a doorway; walk through it and it moves",
    "auto": "0-0.5:-;0.5-1.2:W;1.2-600:-",
-   "phone": "Not on this phone: cloth. The curtain hangs stiff."
+   "now": true
   },
   {
    "id": "cloth_cape",
@@ -294,7 +294,7 @@
    "label": "Cloth worn by a character",
    "see": "A figure turns its shoulders to and fro, its blue cape swings along",
    "auto": "0-600:-",
-   "phone": "Not on this phone: cloth. The cape stands stiff."
+   "now": true
   },
   {
    "id": "fur",
@@ -302,15 +302,17 @@
    "label": "Fur and hair (Groom)",
    "see": "A blue ball with yellow fur moving in the wind",
    "auto": "0-600:-",
-   "phone": "Not on this phone: fur and hair. You see the bare ball."
+   "phone": "Different here: fewer, thicker hairs.",
+   "now": true
   },
   {
    "id": "hair",
    "group": "Physics, cloth, hair",
    "label": "Hair on a character",
-   "see": "A walking figure with long brown hair that swings",
+   "see": "A dancing woman with long dark hair that swings (Houdini's hair, Groom)",
    "auto": "0-600:-",
-   "phone": "Not on this phone: hair. You see the head without it."
+   "phone": "Different here: fewer, thicker hairs.",
+   "now": true
   },
   {
    "id": "particles_sparks",
@@ -318,7 +320,8 @@
    "label": "Particles: sparks",
    "see": "A fountain of glowing sparks, bouncing off a board and the floor",
    "auto": "0-600:-",
-   "phone": "Not on this phone: particles. You see the place without the sparks."
+   "phone": "Different here: fewer, larger particles.",
+   "now": true
   },
   {
    "id": "particles_puffs",
@@ -326,7 +329,7 @@
    "label": "Particles with a picture",
    "see": "Soft grey puffs rise from a chimney",
    "auto": "0-600:-",
-   "phone": "Not on this phone: particles. You see the chimney without puffs."
+   "now": true
   },
   {
    "id": "particles_mesh",
@@ -334,7 +337,7 @@
    "label": "Particles: rocks",
    "see": "Small rocks fall on a ramp and bounce",
    "auto": "0-600:-",
-   "phone": "Not on this phone: particles. You see the ramp without rocks."
+   "now": true
   },
   {
    "id": "pops",
@@ -342,7 +345,8 @@
    "label": "POP network",
    "see": "A fountain and snow in a glass box, made with Houdini's POP nodes",
    "auto": "0-600:-",
-   "phone": "Not on this phone: particles. You see the place without them."
+   "phone": "Different here: fewer, larger particles.",
+   "now": true
   },
   {
    "id": "pops_row_1",
@@ -350,7 +354,7 @@
    "label": "POP nodes, row 1",
    "see": "A ride past 20 small particle effects, each with another of Houdini's POP nodes",
    "auto": "0-2:-;2-40:D;40-600:-",
-   "phone": "Not on this phone: particles. You see the signs without the effects."
+   "now": true
   },
   {
    "id": "pops_row_2",
@@ -358,7 +362,7 @@
    "label": "POP nodes, row 2",
    "see": "A ride past 20 small particle effects, each with another of Houdini's POP nodes",
    "auto": "0-2:-;2-40:A;40-600:-",
-   "phone": "Not on this phone: particles. You see the signs without the effects."
+   "now": true
   },
   {
    "id": "smoke",
@@ -409,7 +413,7 @@
    "see": "A snow field; your feet and the balls leave prints",
    "auto": "0-0.5:-;0.5-2.5:W;2.5-600:-",
    "touch": "Walk in the snow",
-   "phone": "Not on this phone: snow layers. The ground stays flat, no prints."
+   "now": true
   },
   {
    "id": "ground_rain",
@@ -417,7 +421,7 @@
    "label": "Ground layers: rain and puddles",
    "see": "Rain falls, the ground gets wet, puddles gather",
    "auto": "0-0.5:-;0.5-0.6:J;0.6-600:-",
-   "phone": "Not on this phone: rain, wet ground and puddles."
+   "now": true
   },
   {
    "id": "weather_day",
@@ -1088,15 +1092,6 @@
    "auto": "0-600:-"
   },
   {
-   "id": "input_output",
-   "group": "Shows and devices",
-   "label": "Values from and to outside (Input, Output)",
-   "see": "Texts with values from OSC, MIDI and a controller; in a browser only a controller can send",
-   "auto": "0-600:-",
-   "web": "Not in a browser: OSC and MIDI. A game controller works.",
-   "phone": "Not in a browser: OSC and MIDI. A game controller works."
-  },
-  {
    "id": "film",
    "group": "Shows and devices",
    "label": "Films (Video In), Speakers",
@@ -1106,15 +1101,6 @@
    "phone": "Not in a browser: films do not play, the first picture stands still."
   },
   {
-   "id": "dmx",
-   "group": "Shows and devices",
-   "label": "DMX, timecode",
-   "see": "Texts with the values sent to stage lights; a web page sends nothing",
-   "auto": "0-600:-",
-   "web": "Not in a browser: nothing is sent to lights.",
-   "phone": "Not in a browser: nothing is sent to lights."
-  },
-  {
    "id": "timeline",
    "group": "Shows and devices",
    "label": "Show timeline",
@@ -1122,8 +1108,26 @@
    "auto": "0-0.5:-;0.5-0.6:Space;0.6-600:-"
   },
   {
+   "id": "input_output",
+   "group": "Windows only",
+   "label": "Values from and to outside (Input, Output)",
+   "see": "Texts with values from OSC, MIDI and a controller; in a browser only a controller can send",
+   "auto": "0-600:-",
+   "web": "Not in a browser: OSC and MIDI. A game controller works.",
+   "phone": "Not in a browser: OSC and MIDI. A game controller works."
+  },
+  {
+   "id": "dmx",
+   "group": "Windows only",
+   "label": "DMX, timecode",
+   "see": "Texts with the values sent to stage lights; a web page sends nothing",
+   "auto": "0-600:-",
+   "web": "Not in a browser: nothing is sent to lights.",
+   "phone": "Not in a browser: nothing is sent to lights."
+  },
+  {
    "id": "projector",
-   "group": "Shows and devices",
+   "group": "Windows only",
    "label": "Projectors, warps, show windows",
    "see": "The main picture only; the other windows cannot be opened",
    "auto": "0-600:-",
@@ -1132,7 +1136,7 @@
   },
   {
    "id": "video_out",
-   "group": "Shows and devices",
+   "group": "Windows only",
    "label": "Video Out (NDI, Spout)",
    "see": "The main picture only; nothing is sent",
    "auto": "0-600:-",
@@ -1140,6 +1144,6 @@
    "phone": "Not in a browser: nothing is sent over NDI or Spout."
   }
  ],
- "bytes": 117945338,
- "made": "2026-12-28 20:27:54"
+ "bytes": 121340968,
+ "made": "2026-12-29 04:13:59"
 }

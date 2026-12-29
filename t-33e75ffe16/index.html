@@ -20,6 +20,7 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px; }
   .grid button { min-height: 52px; padding: 7px 10px; text-align: left; line-height: 1.2; }
   .grid button.seen { border-color: #ffd21f; }
+  .grid small.now { color: #ffd21f; }
   .grid small { display: block; color: #9fc6ff; font-size: 12px; margin-top: 2px; }
   #one { position: fixed; inset: 0; background: #000; display: flex; flex-direction: column; }
   #bar { flex: none; display: flex; gap: 10px; align-items: center; background: #101418; padding: calc(var(--t) + 3px) calc(var(--r) + 8px) 3px calc(var(--l) + 8px); }
@@ -49,11 +50,14 @@
   window.plankton_bench = { module: null };                      // the engine, fetched and compiled once for all scenes (frame.js)
   // (the engine's own question of a device made for fingers: small.rs)
   const phone = asked.get('PLOP_PHONE') === '1' || (navigator.maxTouchPoints > 0 && matchMedia('(pointer: coarse)').matches);
+  // (a phone here: both ways of holding it, and a tap instead of the buttons; an address may say otherwise)
+  if (phone) for (const [k, v] of [['PLOP_PHONE_HELD', '2'], ['PLOP_PHONE_TAP', '1']]) if (!asked.has(k)) passed.push([k, v]);
   const other = (s) => (phone ? s.phone : s.web) ?? '';
   const seen = new Set();
+  const ONLY = 'Windows only';                                    // (build_gallery.py puts them last)
 
   $('what').textContent = navigator.gpu
-    ? `${scenes.length} small scenes, without sound. Tap one; Next goes on to the following. The engine is loaded once (${Math.round(bytes / 1e6)} MB if you see them all). Hold a phone sideways.`
+    ? `${scenes.length} small scenes, without sound. Tap one; Next goes on to the following. The engine is loaded once (${Math.round(bytes / 1e6)} MB if you see them all). Hold a phone upright or sideways.${phone && scenes.some((s) => s.now) ? ' "Works now": it did not on a phone before.' : ''}`
     : 'This browser has no WebGPU: it cannot show them (Safari 26, Chrome or Edge 113, or later).';
   for (const g of new Set(scenes.map((s) => s.group))) {
     const h = document.createElement('h2'), d = document.createElement('div');
@@ -64,7 +68,8 @@
       b.type = 'button';
       b.id = 'to_' + s.id;
       b.textContent = s.label;
-      if (other(s)) { const m = document.createElement('small'); m.textContent = /^Not /.test(other(s)) ? 'not in a browser' + (s.web ? '' : ' of a phone') : 'a bit different here'; b.append(m); }
+      if (phone && s.now) { const m = document.createElement('small'); m.className = 'now'; m.textContent = 'works now'; b.append(m); }
+      if (other(s) && g !== ONLY) { const m = document.createElement('small'); m.textContent = /^Not /.test(other(s)) ? 'not in a browser' + (s.web ? '' : ' of a phone') : 'a bit different here'; b.append(m); }
       b.onclick = () => { location.hash = s.id; };
       d.append(b);
     }
