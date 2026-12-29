@@ -13,7 +13,7 @@
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
 <meta name="plankton-full-screen" content="on">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="23148704">
+<meta name="plankton-engine-bytes" content="23238306">
 <!-- the version of the game's files (data/), asked for with it: a new game online never meets old files a browser still keeps. The
      engine's own is in its two addresses below (web/stamp.py, Export) -->
 <meta name="plankton-game-version" content="ee2f616686">
@@ -580,13 +580,13 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     window.plankton_version = version ? '?v=' + version : '';                  // (every file is asked for with it)
     for (const f of ['data/manifest.txt', 'data/game.json', 'data/look.cfg', 'data/game.plopg']) start.file(f);
     // the engine's glue: one that does not come is asked for at another address (a browser asks for the same one only once)
-    const GLUE = './plankton_engine.js?v=29ef2d2d0c';
+    const GLUE = './plankton_engine.js?v=f08aa06d82';
     const glue = start.tries('plankton_engine.js', (tick, signal, n) => import(n ? GLUE + (GLUE.includes('?') ? '&' : '?') + 'again=' + n : GLUE))
       .catch((e) => { throw Object.assign(e, { final: true }); });
     glue.catch(() => {});
     // the engine, counted while it comes
     start.tries('plankton_engine.wasm', async (tick, signal, n) => {
-      const r = await start.answer('./plankton_engine.wasm?v=29ef2d2d0c', signal, n);
+      const r = await start.answer('./plankton_engine.wasm?v=f08aa06d82', signal, n);
       const all = +document.querySelector('meta[name=plankton-engine-bytes]')?.content || 0, mb = (b) => (b / 1e6).toFixed(1);
       // (counted on a copy: only the browser's own answer lets it keep the engine made ready, for the next visit)
       const copy = r.clone().body.getReader();
