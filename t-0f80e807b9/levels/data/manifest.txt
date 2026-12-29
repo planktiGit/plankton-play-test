@@ -1,0 +1,8 @@
+data/game.json
+data/game.plopg
+data/look.cfg
+data/textures/sky_partly_cloudy_2k.hdr
+data/zones/level1.plopg
+data/zones/level2.plopg
+data/zones/level3.plopg
+# 2067059 bytes

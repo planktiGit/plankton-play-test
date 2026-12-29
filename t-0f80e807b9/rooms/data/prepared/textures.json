@@ -1,0 +1,42 @@
+{
+ "textures/panel_0.png": {
+  "file": "panel_0_bec1623f12c6.dds",
+  "kind": "colour",
+  "size": 2048
+ },
+ "textures/panel_1.png": {
+  "file": "panel_1_9aa2ebebc3ae.dds",
+  "kind": "colour",
+  "size": 2048
+ },
+ "textures/panel_2.png": {
+  "file": "panel_2_60fefed6a926.dds",
+  "kind": "colour",
+  "size": 2048
+ },
+ "textures/panel_3.png": {
+  "file": "panel_3_1ef7e5fbb71a.dds",
+  "kind": "colour",
+  "size": 2048
+ },
+ "textures/panel_4.png": {
+  "file": "panel_4_12e4c6dd8ef4.dds",
+  "kind": "colour",
+  "size": 2048
+ },
+ "textures/panel_5.png": {
+  "file": "panel_5_032a4bd4bf49.dds",
+  "kind": "colour",
+  "size": 2048
+ },
+ "textures/panel_6.png": {
+  "file": "panel_6_935a3c435056.dds",
+  "kind": "colour",
+  "size": 2048
+ },
+ "textures/panel_7.png": {
+  "file": "panel_7_816d6882f81f.dds",
+  "kind": "colour",
+  "size": 2048
+ }
+}
