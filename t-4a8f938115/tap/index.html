@@ -13,7 +13,7 @@
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
 <meta name="plankton-full-screen" content="on">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="22702754">
+<meta name="plankton-engine-bytes" content="22738035">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -43,6 +43,9 @@
           color: #fff; background: rgba(0, 0, 0, 0.12); border: 1.5px solid #fff; border-radius: 10px; opacity: 0.5; transition: opacity 1.2s; cursor: pointer; }
   #full.faint { opacity: 0.18; }
   #full:hover { opacity: 0.8; transition: none; }
+  /* a computer: clear to see while the mouse is free, gone while the game has it */
+  #full.mouse { opacity: 1; background: rgba(0, 0, 0, 0.6); font-size: 15px; height: 38px; transition: none; }
+  #full.mouse:hover { background: #000; }
   #note { position: fixed; left: 8px; right: 8px; bottom: 8px; pointer-events: none; }
   #note div { display: table; background: rgba(0, 0, 0, 0.75); padding: 2px 8px; }
   /* the game cannot go on: why, and a button that loads the page again, over the picture (it would stand still) */
@@ -219,17 +222,56 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   // none for a page: one line about the Home Screen there, once, that fades (never when opened from there) ----
   const full = document.getElementById('full'), home = document.getElementById('home');
   const root = document.documentElement, full_now = () => document.fullscreenElement ?? document.webkitFullscreenElement ?? null;
-  const from_home = () => navigator.standalone === true || matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches;
+  // (a computer's browser in its own full screen says display-mode fullscreen too, and may keep its bars: the button stays)
+  const fingers = () => matchMedia('(pointer: coarse)').matches;
+  const from_home = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches || fingers() && matchMedia('(display-mode: fullscreen)').matches;
+  const may_full = () => (document.fullscreenEnabled || document.webkitFullscreenEnabled) && (root.requestFullscreen || root.webkitRequestFullscreen);
+  // The one way in and out, for the button, its keys and the engine (page.rs `full_screen`): always the page, never the canvas.
+  // The orientation is asked for on phones and tablets only. What the browser refuses is on the console (and in ?PLOP_LOG=1).
+  const full_screen = async () => {
+    const step = full_now() ? 'leaving' : 'asking for';
+    try {
+      if (full_now()) return void await (document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen());
+      if (!may_full()) return console.warn('full screen: this browser has none for a page');
+      await (root.requestFullscreen ? root.requestFullscreen({ navigationUI: 'hide' }) : root.webkitRequestFullscreen());
+    } catch (e) { return console.warn(`full screen: ${step} it was refused: ${e?.name ?? ''} ${e?.message ?? e}`); }
+    if (held === 'any' || !fingers()) return;
+    try { await screen.orientation?.lock?.(held); } catch (e) { console.log(`full screen: ${held} is not held by this browser: ${e?.name ?? e}`); }
+  };
+  window.plankton_full_screen = full_screen;
+  // F11, and Alt+Enter (Option+Return: a Mac keeps F11 for itself)
+  const mac = /Mac/.test(navigator.platform) && !fingers();
+  addEventListener('keydown', (e) => {
+    const both = e.code === 'Enter' && e.altKey && !e.ctrlKey && !e.metaKey;
+    if (e.code !== 'F11' && !both) return;
+    e.preventDefault();
+    if (both) e.stopImmediatePropagation();         // (not a press of Enter for the game)
+    if (!e.repeat) full_screen();
+  }, true);
+  if (new URLSearchParams(location.search).get('PLOP_LOG') === '1') {
+    const said = (n) => { const c = document.querySelector('canvas');
+      console.log(`SCREEN ${n}: page ${innerWidth}x${innerHeight} of ${screen.width}x${screen.height}, picture ${c?.width}x${c?.height}, full ${full_now()?.tagName ?? (matchMedia('(display-mode: fullscreen)').matches ? 'browser' : 'no')}, mouse ${document.pointerLockElement ? 'caught' : 'free'}, focus ${document.hasFocus()}`); };
+    for (const n of ['fullscreenchange', 'fullscreenerror', 'webkitfullscreenchange', 'pointerlockchange', 'pointerlockerror', 'visibilitychange']) document.addEventListener(n, () => said(n));
+    for (const n of ['resize', 'focus', 'blur']) addEventListener(n, () => said(n));
+  }
   const offer_full_screen = () => {
     if (document.querySelector('meta[name=plankton-full-screen]')?.content !== 'on' || from_home()) return;
-    if ((document.fullscreenEnabled || document.webkitFullscreenEnabled) && (root.requestFullscreen || root.webkitRequestFullscreen)) {
-      const show = () => { full.hidden = !!full_now(); full.className = ''; setTimeout(() => { full.className = 'faint'; }, 4000); };
-      full.onclick = () => {
-        const asked = root.requestFullscreen ? root.requestFullscreen({ navigationUI: 'hide' }) : root.webkitRequestFullscreen();
-        // (a phone: held as the game wants it, where the browser can turn it; else nothing happens)
-        Promise.resolve(asked).then(() => held === 'any' ? null : screen.orientation?.lock?.(held)).catch(() => {});
-        document.querySelector('canvas')?.focus();
+    if (may_full()) {
+      let fades = 0;
+      const show = () => {
+        // (the game has the mouse: caught, or its own crosshair in the pointer's place)
+        const taken = !!document.pointerLockElement || document.querySelector('canvas')?.style.cursor === 'none';
+        full.hidden = !!full_now() || !fingers() && taken;
+        full.textContent = fingers() ? 'Full screen' : `Full screen (${mac ? 'Option+Return' : 'F11'})`;
+        full.className = fingers() ? '' : 'mouse';
+        clearTimeout(fades);
+        if (fingers()) fades = setTimeout(() => { full.className = 'faint'; }, 4000);
       };
+      full.onclick = () => { full_screen(); document.querySelector('canvas')?.focus(); };
+      document.addEventListener('pointerlockchange', show);
+      const c = document.querySelector('canvas');
+      if (c) new MutationObserver(() => { if (!fingers()) show(); }).observe(c, { attributes: true, attributeFilter: ['style'] });
+      matchMedia('(pointer: coarse)').addEventListener('change', show);
       document.addEventListener('fullscreenchange', show);
       document.addEventListener('webkitfullscreenchange', show);
       show();
