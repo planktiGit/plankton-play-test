@@ -1,0 +1,20 @@
+data/game.json
+data/game.plopg
+data/look.cfg
+data/prepared/textures.json
+data/prepared/woman_082273d0173d.dds
+data/textures/man.jpg
+data/textures/sky_partly_cloudy_2k.hdr
+data/zones/fence.plopg
+data/zones/flag.plopg
+data/zones/glass.plopg
+data/zones/head.plopg
+data/zones/lamps.plopg
+data/zones/metal.plopg
+data/zones/mirror.plopg
+data/zones/shapes.plopg
+data/zones/sparks.plopg
+data/zones/tap.plopg
+data/textures/stamp.png
+data/textures/morph_8x4.png
+# 9818590 bytes
