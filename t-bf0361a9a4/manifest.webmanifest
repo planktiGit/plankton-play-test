@@ -1,6 +1,6 @@
 {
- "name": "shadows",
- "short_name": "shadows",
+ "name": "Shadows",
+ "short_name": "Shadows",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",
