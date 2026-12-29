@@ -13,7 +13,7 @@
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
 <meta name="plankton-full-screen" content="on">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="22738035">
+<meta name="plankton-engine-bytes" content="22784618">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -30,6 +30,10 @@
   :root { --left: env(safe-area-inset-left, 0px); --top: env(safe-area-inset-top, 0px); --right: env(safe-area-inset-right, 0px); --bottom: env(safe-area-inset-bottom, 0px); }
   /* (the canvas comes into the page after these, and is placed too: without a z-index it would cover them) */
   .line, #full, #note { z-index: 1; }
+  /* the game is drawn already, but does not run at its full speed yet: not shown (the engine says so: 'cover'), the line about
+     the loading stays; then it fades */
+  #cover { position: fixed; inset: 0; z-index: 1; background: #000; transition: opacity 0.5s; }
+  #cover.gone { opacity: 0; pointer-events: none; }
   .line { position: fixed; left: 0; right: 0; text-align: center; pointer-events: none; color: #fff; font-size: 16px; text-shadow: 0 0 4px #000; }
   #hint { bottom: 8%; }
   #home { top: calc(var(--top) + 14px); transition: opacity 1s; }
@@ -64,6 +68,7 @@
 </style>
 </head>
 <body>
+<div id="cover" hidden></div>
 <!-- the game's own loading screen goes here (Export: PLOP Game Loading Screen) -->
 <div id="hint" class="line" hidden></div>
 <div id="home" class="line" hidden>For full screen: Share &gt; Add to Home Screen</div>
@@ -179,6 +184,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   window.plankton_page = (kind, text) => {
     if (kind === 'hint') return set_hint(text);
     if (kind === 'held') { held = text; document.documentElement.classList.toggle('upright', text !== 'landscape'); return; }
+    if (kind === 'cover') { document.getElementById('cover').hidden = false; return; }
     if (kind === 'note') {
       notes.push(text);
       left.textContent = 'In this browser: ' + notes.join('; ');
@@ -201,6 +207,9 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
       }
     } else if (what === 'running') {
       state.hidden = true;
+      const cover = document.getElementById('cover');
+      cover.classList.add('gone');
+      setTimeout(() => cover.remove(), 700);
       if (own) { own.classList.add('gone'); setTimeout(() => own.remove(), 700); }
       document.querySelector('canvas')?.focus();      // the keys go to the game without a click first
       offer_full_screen();
@@ -327,20 +336,29 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
                                 : 'WebGPU needs a secure address (https, or this computer\'s own 127.0.0.1)');
   } else {
     window.plankton_page('state', 'loading|the engine');
+    // the game itself is asked for beside the engine, which takes these over (core/src/files.rs fetch_into)
+    window.plankton_early = {};
+    for (const f of ['data/manifest.txt', 'data/game.json', 'data/look.cfg', 'data/game.plopg']) (window.plankton_early[f] = fetch(f)).catch(() => {});
     // the engine, counted while it comes
     (async () => {
       const r = await fetch('./plankton_engine.wasm');
       if (!r.ok) throw new Error('plankton_engine.wasm: HTTP ' + r.status);
       const all = +document.querySelector('meta[name=plankton-engine-bytes]')?.content || 0, mb = (b) => (b / 1e6).toFixed(1);
-      if (!r.body || typeof TransformStream === 'undefined') return init({ module_or_path: r });
-      let have = 0;
-      const count = new TransformStream({ transform(part, c) {
-        have += part.byteLength;
-        c.enqueue(part);
-        window.plankton_page('state', `loading|the engine (${mb(have)}${all ? ' of ' + mb(all) : ''} MB)`);
-        if (all) window.plankton_page('progress', 0.25 * Math.min(have / all, 1));
-      } });
-      const engine = await init({ module_or_path: new Response(r.body.pipeThrough(count), { headers: { 'Content-Type': 'application/wasm' } }) });
+      // (counted on a copy: only the browser's own answer lets it keep the engine made ready, for the next visit)
+      const copy = r.body && r.clone().body.getReader();
+      let here = false;
+      if (copy) (async () => {
+        for (let have = 0;;) {
+          const { done, value } = await copy.read();
+          if (here) return;
+          if (done) return window.plankton_page('state', 'loading|the engine is made ready for this device');
+          have += value.byteLength;
+          window.plankton_page('state', `loading|the engine (${mb(have)}${all ? ' of ' + mb(all) : ''} MB)`);
+          if (all) window.plankton_page('progress', 0.25 * Math.min(have / all, 1));
+        }
+      })().catch(() => {});
+      const engine = await init({ module_or_path: r });
+      here = true;
       mem = engine.memory;
     })().catch((e) => stop('the engine did not start: ' + e));
   }
