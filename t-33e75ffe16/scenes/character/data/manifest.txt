@@ -1,8 +1,7 @@
 data/game.json
 data/game.plopg
 data/look.cfg
-data/prepared/man_12f353fdd3dc.dds
-data/prepared/textures.json
-data/prepared/woman_ee6f46026bcd.dds
+data/textures/man.jpg
 data/textures/sky_partly_cloudy_2k.hdr
-# 9650562 bytes
+data/textures/woman.jpg
+# 2496034 bytes

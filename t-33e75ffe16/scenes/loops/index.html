@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="upright">
 <head>
 <meta name="robots" content="noindex">
 <script>window.bench_shared = {"data/textures/sky_partly_cloudy_2k.hdr": "../../shared/ded98d10_sky_partly_cloudy_2k.hdr"};</script>
@@ -15,7 +15,7 @@
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
 <meta name="plankton-full-screen" content="off">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="23680184">
+<meta name="plankton-engine-bytes" content="24298142">
 <!-- the version of the game's files (data/), asked for with it: a new game online never meets old files a browser still keeps. The
      engine's own is in its two addresses below (web/stamp.py, Export) -->
 <meta name="plankton-game-version" content="36b31f1a4a">
@@ -95,7 +95,7 @@
 // what happened. Time counts only while the page is seen, and only from the last thing that moved: slow is not stuck.
 // A diary of the start is kept in the browser's own store (this page's, nothing is sent): ?PLOP_LOG=1 shows the last one.
 window.plankton_start = (() => {
-  const SAYS = 8, STUCK = 75, STUCK_MADE = 180, TRIES = [6, 10, 15, 20], key = 'plankton_start ' + location.pathname;
+  const SAYS = 8, STUCK = 75, STUCK_MADE = 180, TRIES = [6, 10, 15, 20], SLOW = [10, 200e3], key = 'plankton_start ' + location.pathname;
   const store = (f) => { try { return f(localStorage); } catch { return null; } };
   const secs = () => (performance.now() / 1000).toFixed(1);
   // (started again by itself: said by the page's own history entry and store, which a reload keeps; a visit after that is a new one)
@@ -168,50 +168,77 @@ window.plankton_start = (() => {
     return true;
   };
   const end = (how) => { now.through = !how.startsWith('stopped'); note(how); over = true; };
-  // `job`, given up when `tick` was not called for so many seconds
-  const alive = (job, most) => new Promise((ok, no) => {
-    let q = 0;
-    const w = (dt) => { q += dt; if (q >= most) { watched.delete(w); no(new Error(`nothing came for ${most} s`)); } };
+  // `job`, given up when `tick` was not called for so many seconds; `slow`: also when all files together came slower than SLOW for a while
+  // (a line that trickles: another one is often quick). tick(bytes) says what came, tick(-1) that it is all here
+  let flowed = 0;
+  const alive = (job, most, slow) => new Promise((ok, no) => {
+    let q = 0, t = 0, had = flowed;
+    const w = (dt) => {
+      q += dt;
+      t += dt;
+      const give = (e) => { watched.delete(w); no(e); };
+      if (q >= most) return give(new Error(`nothing came for ${most} s`));
+      if (!slow || t < SLOW[0]) return;
+      if (flowed - had < SLOW[1]) return give(Object.assign(new Error(`only ${Math.round((flowed - had) / 1000)} KB came in ${SLOW[0]} s`), { slow: true }));
+      [t, had] = [0, flowed];
+    };
     watched.add(w);
     const done = (f) => (v) => { watched.delete(w); f(v); };
-    job(() => { q = 0; }).then(done(ok), done(no));
+    job((bytes = 0) => { q = 0; if (bytes < 0) slow = false; else flowed += bytes; }).then(done(ok), done(no));
   });
-  // `one(tick, signal, n)` until it works, a few times
-  const tries = async (name, one) => {
-    for (let n = 0; ; n++) {
+  // `one(tick, signal, n)` until it works, a few times; `slow()`: how often it may be asked for again for being slow (not one of those times)
+  const tries = async (name, one, slow = () => 0) => {
+    for (let n = 0, k = 0; ;) {
       const c = new AbortController();
-      try { return await alive((tick) => one(tick, c.signal, n), TRIES[n]); } catch (e) {
+      try { return await alive((tick) => one(tick, c.signal, n + k), TRIES[n], k < slow()); } catch (e) {
         c.abort();
+        if (e.slow) {
+          k++;
+          note(`${name}: ${e.message}: asked for again`);
+          console.log(`plankton_engine (page): ${name}: ${e.message}: asked for again`);
+          continue;
+        }
         if (e.final || n + 1 >= TRIES.length) { note(`${name}: ${e.message}`); throw e.final ? e : new Error(`${name} could not be fetched: ${e.message}`); }
         note(`${name}: ${e.message}: asked for again`);
         console.log(`plankton_engine (page): ${name}: ${e.message}: asked for again (${n + 2} of ${TRIES.length})`);
         await new Promise((r) => setTimeout(r, 300 + 1000 * n));
+        n++;
       }
     }
   };
-  // the browser's answer for a file (asked for again: not from what it keeps)
-  const answer = async (url, signal, n) => {
-    const r = await fetch(url, n ? { signal, cache: 'reload' } : { signal });
-    if (!r.ok) throw Object.assign(new Error(`${url}: HTTP ${r.status}`), { final: r.status < 500 && r.status !== 408 && r.status !== 429 });
+  // the browser's answer for a file (asked for again: not from what it keeps; `from`: only what comes after so many bytes)
+  const answer = async (url, signal, n, from = 0) => {
+    const r = await fetch(url, n ? { signal, cache: 'reload', headers: from ? { Range: `bytes=${from}-` } : {} } : { signal });
+    if (!r.ok) throw Object.assign(new Error(`${url}: HTTP ${r.status}`), { final: r.status < 500 && ![408, 416, 429].includes(r.status) });
     return r;
   };
-  // a file of the game, in the pieces it came in; `came` hears of each (bytes; not again of those that come a second time)
+  // a file of the game, in the pieces it came in; `came` hears of each (bytes; not again of those that come a second time). Asked for
+  // again it goes on where it stopped, when the server gives parts of files and it is the same file still
   const files = {};
   const file = (url) => files[url] ??= (() => {
     const f = { have: 0, came: null };
+    let parts = [], have = 0, mark = '';
+    const marked = (r) => r.headers.get('etag') ?? r.headers.get('last-modified') ?? '';
     f.done = tries(url, async (tick, signal, n) => {
-      const r = await answer(url + (window.plankton_version ?? ''), signal, n), parts = [];
-      let have = 0;
+      const from = mark ? have : 0;
+      let r;
+      try { r = await answer(url + (window.plankton_version ?? ''), signal, n, from); } catch (e) { if ('final' in e) mark = ''; throw e; }
+      if (signal.aborted) throw new Error('given up');
+      if (!(from && r.status === 206 && marked(r) === mark && (r.headers.get('content-range') ?? '').startsWith(`bytes ${from}-`))) {
+        if (r.status === 206) { mark = ''; r.body?.cancel(); throw new Error('another part came than the one asked for'); }
+        // (what is packed on its way cannot be gone on with: the places are those of the packed file)
+        [parts, have, mark] = [[], 0, r.headers.get('accept-ranges') === 'bytes' && !r.headers.get('content-encoding') ? marked(r) : ''];
+      }
       for (const reader = r.body.getReader(); ;) {
-        tick();
         const { done, value } = await reader.read();
         if (signal.aborted) throw new Error('given up');
+        tick(value?.byteLength);
         if (done) return parts;
         parts.push(value);
         have += value.byteLength;
         if (have > f.have) { f.came?.(have - f.have); f.have = have; moved(); }
       }
-    });
+    }, () => mark ? 3 : 1);
     f.done.catch(() => {});
     return f;
   })();
@@ -226,6 +253,8 @@ window.plankton_start = (() => {
   // (the engine: core/src/texflow.rs) a picture decoded by the browser beside the page, size x size
   window.plankton_picture = (bytes, size) => createImageBitmap(new Blob([bytes]),
     { resizeWidth: size, resizeHeight: size, resizeQuality: 'medium', premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+  // (the engine: core/src/touch_window.rs) this touch is the only finger on the glass: a finger whose end the browser never said is up
+  addEventListener('pointerdown', (e) => { if (e.isPrimary && e.pointerType === 'touch') window.plankton_alone = e.pointerId; }, { capture: true });
   addEventListener('visibilitychange', () => note(document.hidden ? 'the page is not seen' : 'the page is seen again'));
   addEventListener('resize', () => note(`the page is ${innerWidth} x ${innerHeight}`));
   for (const n of ['focus', 'blur', 'pagehide', 'pageshow']) addEventListener(n, () => happen(n));
@@ -319,7 +348,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   Error.stackTraceLimit = 64;   // a panic's whole place on the console
   const state = document.getElementById('state'), left = document.getElementById('left');
   const notes = [];
-  let held = 'landscape';           // how a phone is held for this game: landscape, portrait, any (the Look's phone_held: core/src/held.rs)
+  let held = 'any';                 // how a phone is held for this game: any, portrait, landscape (the Look's phone_held: core/src/held.rs)
   // What the engine says (core/src/page.rs): kind 'state' ("loading|what", "running|", "stopped|why"), kind 'note'
   // (something this browser's version of the game leaves out or shows smaller). While it loads the page says how far
   // it is; once the game's picture is there the words go after 15 seconds (they stay on the console, F12); a stop stays.
@@ -341,7 +370,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   };
   // it cannot go on: in plain words, then what the browser itself says
   const PLAIN = [
-    [/took the graphics card away|device.*lost/i, 'The browser took the graphics card away from the game. This can happen when the device is short of memory or was asleep.'],
+    [/^(?!.*RangeError).*(took the graphics card away|device.*lost)/i, 'The browser took the graphics card away from the game. This can happen when the device is short of memory or was asleep.'],
     [/out of (graphics )?memory|create_?buffer|createTexture|RangeError|memory access|allocation|larger than/i, 'This device has too little free memory for the game. Closing other tabs and apps can help.'],
     [/no answer from the graphics card/, 'The graphics card of this device does not answer. Closing the browser and opening it again can help.'],
     [/no WebGPU|gives no graphics card/i, 'This browser cannot show the game: it needs WebGPU (Chrome or Edge 113, Firefox 141, Safari 26, or later).'],
@@ -367,14 +396,15 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     document.getElementById('stop_why').textContent = PLAIN.find(([r]) => r.test(why))?.[1] ?? 'The game stopped because of an error.';
     const c = window.plankton_card;
     document.getElementById('stop_said').textContent = [why, `Engine: ${build}`, `${navigator.userAgent} | ${innerWidth} x ${innerHeight} x ${devicePixelRatio}`,
+      ...(c?.memory?.most ? [`Graphics memory: ${(c.memory.now / 1e6).toFixed(0)} MB, at most ${(c.memory.most / 1e6).toFixed(0)} MB (${(c.memory.at / 1000).toFixed(1)} s: ${c.memory.what})`] : []),
       ...(c?.missed ? [`pictures the browser did not give: ${c.missed}`] : []), 'What happened last:', ...start.happened, `${start.secs()} s  stopped`].join('\n');
     document.getElementById('home').hidden = document.getElementById('full').hidden = true;
   };
   // The note about this browser: gone after 8 s of play, or with a tap on it (what is said later opens it again, alone). On a touch screen it lies clear of the stick
-  // and of every button (`controls`: the engine says where they are, core/src/touch.rs `touch_rects`), of the Full screen
-  // button and the line about the Home Screen: as high and as near to the middle as there is room, narrower or smaller
+  // and of every button (`controls`: the engine says where they are, core/src/touch.rs `touch_rects`), of the game's own texts
+  // (`texts`: core/src/hud.rs `stands`), of the Full screen button and the line about the Home Screen: as high and as near to the middle as there is room, narrower or smaller
   // where there is little; no room at all: it is on the console only.
-  let controls = null, open_notes = [], left_ends = 0;
+  let controls = null, texts = [], texts_were = [], open_notes = [], left_ends = 0;
   const close_left = () => { open_notes = []; left.hidden = true; window.plankton_note_open = false; };
   const show_left = () => {
     if (!open_notes.length) return;
@@ -395,7 +425,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     if (!open) return;
     const px = (k) => parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--' + k)) || 0, gap = 10;
     const [x0, y0, x1, y1] = [px('left') + 8, px('top') + 8, innerWidth - px('right') - 8, innerHeight - px('bottom') - 8];
-    const taken = [...controls ?? []];
+    const taken = [...controls ?? [], ...texts];
     for (const e of [full, home]) if (!e.hidden) { const b = e.getBoundingClientRect(); taken.push([b.x, b.y, b.width, b.height]); }
     left.hidden = !controls;                    // (not before the engine said where they are)
     if (!controls) return;
@@ -411,7 +441,29 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     }
     left.hidden = true;
   };
-  addEventListener('resize', () => place_left());
+  // The Full screen button and the line about the Home Screen stand at the top; where the game has a text of its own there they
+  // go down to the next free line, and stay there when that text goes (a button that jumps is hard to hit).
+  const place_top = () => {
+    const meets = ([a, b, c, d], r, y) => r.x < a + c && r.x + r.width > a && y < b + d && y + r.height > b;
+    for (const e of [full, home]) {
+      e.style.top = '';
+      const r = e.getBoundingClientRect();
+      if (e.hidden || !r.width || !texts_were.some((t) => meets(t, r, r.y))) continue;
+      const taken = [...texts_were, ...controls ?? []].map(([a, b, c, d]) => [a - 6, b - 6, c + 12, d + 12]);
+      for (let y = Math.ceil(r.y); y + r.height < innerHeight * 0.6; y += 2) {
+        if (taken.some((t) => meets(t, r, y))) continue;
+        e.style.top = y + 'px';
+        break;
+      }
+    }
+  };
+  const said_texts = (now) => {
+    texts = window.plankton_stands = now;
+    for (const t of now) if (!texts_were.some((w) => String(w) === String(t))) texts_were.push(t);
+    if (texts_were.length > 200) texts_were = [...now];
+    place_top(); place_left();
+  };
+  addEventListener('resize', () => { texts_were = [...texts]; place_top(); place_left(); });
   document.getElementById('again').onclick = () => location.reload();
   window.plankton_notes = notes;
   window.plankton_page = (kind, text) => {
@@ -421,6 +473,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     if (kind === 'rate') { window.plankton_rate = text; start.happen(text); return; }
     if (kind === 'lost') return lose(text);
     if (kind === 'held') { held = text; document.documentElement.classList.toggle('upright', text !== 'landscape'); return; }
+    if (kind === 'texts') return said_texts(JSON.parse(text));
     if (kind === 'controls') { controls = JSON.parse(text); return place_left(); }
     if (kind === 'cover') { document.getElementById('cover').hidden = false; return; }
     if (kind === 'note') {
@@ -520,6 +573,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
         full.hidden = !!full_now() || !fingers() && taken;
         full.textContent = fingers() ? 'Full screen' : `Full screen (${mac ? 'Option+Return' : 'F11'})`;
         full.className = fingers() ? '' : 'mouse';
+        place_top(); place_left();
         clearTimeout(fades);
         if (fingers()) fades = setTimeout(() => { full.className = 'faint'; }, 4000);
       };
@@ -532,7 +586,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
       document.addEventListener('webkitfullscreenchange', show);
       show();
     } else if (/iPhone|iPod/.test(navigator.userAgent)) {
-      home.hidden = false;
+      home.hidden = false; place_top();
       setTimeout(() => { home.style.opacity = 0; }, 6000);
       setTimeout(() => { home.hidden = true; }, 7200);
     }
@@ -587,13 +641,13 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     window.plankton_version = version ? '?v=' + version : '';                  // (every file is asked for with it)
     for (const f of ['data/manifest.txt', 'data/game.json', 'data/look.cfg', 'data/game.plopg']) start.file(f);
     // the engine's glue: one that does not come is asked for at another address (a browser asks for the same one only once)
-    const GLUE = '../../engine/plankton_engine.js?v=11d2635f1c';
+    const GLUE = '../../engine/plankton_engine.js?v=d6006e57d5';
     const glue = start.tries('plankton_engine.js', (tick, signal, n) => import(n ? GLUE + (GLUE.includes('?') ? '&' : '?') + 'again=' + n : GLUE))
       .catch((e) => { throw Object.assign(e, { final: true }); });
     glue.catch(() => {});
     // the engine, counted while it comes
     start.tries('plankton_engine.wasm', async (tick, signal, n) => {
-      const r = await start.answer('../../engine/plankton_engine.wasm?v=11d2635f1c', signal, n);
+      const r = await start.answer('../../engine/plankton_engine.wasm?v=d6006e57d5', signal, n);
       const all = +document.querySelector('meta[name=plankton-engine-bytes]')?.content || 0, mb = (b) => (b / 1e6).toFixed(1);
       // (counted on a copy: only the browser's own answer lets it keep the engine made ready, for the next visit)
       const copy = r.clone().body.getReader();
@@ -602,7 +656,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
         for (let have = 0;;) {
           const { done, value } = await copy.read();
           if (here || signal.aborted) return;
-          tick();
+          tick(done ? -1 : value.byteLength);
           if (done) { came = true; return window.plankton_page('state', 'loading|the engine is made ready for this device'); }
           have += value.byteLength;
           window.plankton_page('state', `loading|the engine (${mb(have)}${all ? ' of ' + mb(all) : ''} MB)`);
@@ -621,7 +675,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
       } catch (e) {
         throw came ? Object.assign(e instanceof Error ? e : new Error(String(e)), { final: true }) : e;
       } finally { clearInterval(beat); }
-    }).catch((e) => stop('the engine did not start: ' + e));
+    }, () => 1).catch((e) => stop('the engine did not start: ' + e));
   }
 </script>
 </body>

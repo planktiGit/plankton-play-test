@@ -5,4 +5,4 @@ data/textures/crowd_pos.exr
 data/textures/crowd_rot.exr
 data/textures/sky_partly_cloudy_2k.hdr
 data/textures/woman.jpg
-# 2512199 bytes
+# 2274341 bytes

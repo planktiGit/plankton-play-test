@@ -4,4 +4,4 @@ data/look.cfg
 data/textures/man.jpg
 data/textures/sky_partly_cloudy_2k.hdr
 data/textures/woman.jpg
-# 3236381 bytes
+# 2456134 bytes

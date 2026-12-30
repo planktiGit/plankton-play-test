@@ -3,4 +3,4 @@ data/game.plopg
 data/look.cfg
 data/textures/sky_partly_cloudy_2k.hdr
 data/textures/woman.jpg
-# 2890336 bytes
+# 2413826 bytes

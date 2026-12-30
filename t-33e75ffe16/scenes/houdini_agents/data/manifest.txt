@@ -1,10 +1,10 @@
 data/game.json
 data/game.plopg
 data/look.cfg
-data/prepared/man_12f353fdd3dc.dds
-data/prepared/own_figure_animal_colour_305c49f0a6b7.dds
-data/prepared/own_figure_animal_roughness_95c034e67098.dds
+data/prepared/man_4a3799408a39.dds
+data/prepared/own_figure_animal_colour_7a273a11f4bd.dds
+data/prepared/own_figure_animal_roughness_9148a9cc359b.dds
 data/prepared/textures.json
-data/prepared/woman_ee6f46026bcd.dds
+data/prepared/woman_d9feb7f6291e.dds
 data/textures/sky_partly_cloudy_2k.hdr
-# 10430909 bytes
+# 3735411 bytes

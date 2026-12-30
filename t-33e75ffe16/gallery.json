@@ -292,7 +292,7 @@
    "id": "cloth_cape",
    "group": "Physics, cloth, hair",
    "label": "Cloth worn by a character",
-   "see": "A figure turns its shoulders to and fro, its blue cape swings along",
+   "see": "A woman walks on the spot, the blue cape on her shoulders swings along",
    "auto": "0-600:-",
    "now": true
   },
@@ -309,7 +309,7 @@
    "id": "hair",
    "group": "Physics, cloth, hair",
    "label": "Hair on a character",
-   "see": "A dancing woman with long dark hair that swings (Houdini's hair, Groom)",
+   "see": "A dancing woman with long fair hair that swings (Houdini's hair, Groom)",
    "auto": "0-600:-",
    "phone": "Different here: fewer, thicker hairs.",
    "now": true
@@ -1144,6 +1144,6 @@
    "phone": "Not in a browser: nothing is sent over NDI or Spout."
   }
  ],
- "bytes": 126187904,
- "made": "2026-12-29 16:10:00"
+ "bytes": 118061035,
+ "made": "2026-12-30 02:09:27"
 }

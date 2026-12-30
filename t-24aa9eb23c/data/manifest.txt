@@ -2,7 +2,7 @@ data/game.json
 data/game.plopg
 data/look.cfg
 data/prepared/textures.json
-data/prepared/woman_082273d0173d.dds
+data/prepared/woman_d9feb7f6291e.dds
 data/textures/man.jpg
 data/textures/sky_partly_cloudy_2k.hdr
 data/zones/fence.plopg
@@ -17,4 +17,4 @@ data/zones/sparks.plopg
 data/zones/tap.plopg
 data/textures/stamp.png
 data/textures/morph_8x4.png
-# 9818590 bytes
+# 8285105 bytes

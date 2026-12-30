@@ -5,4 +5,4 @@ data/textures/sky_partly_cloudy_2k.hdr
 data/textures/walkers_pos.exr
 data/textures/walkers_rot.exr
 data/textures/woman.jpg
-# 2826499 bytes
+# 2467608 bytes

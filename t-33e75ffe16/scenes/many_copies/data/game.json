@@ -1,19 +1,19 @@
 {
  "name": "many_copies",
  "version": "0.1",
- "made": "2026-12-29 00:26",
+ "made": "2026-12-29 19:48",
  "scans": 0,
  "splats": 0,
  "messages": 41,
- "bytes": 3637340,
+ "bytes": 3308899,
  "textures": 2,
  "sounds": 0,
  "screen_files": 0,
  "baked": [],
  "vat_files": {
   "as": "16-bit copies",
-  "baked_bytes": 204253,
-  "exported_bytes": 204253
+  "baked_bytes": 4749,
+  "exported_bytes": 4749
  },
  "guard": 0,
  "guard_hang": 10.0
