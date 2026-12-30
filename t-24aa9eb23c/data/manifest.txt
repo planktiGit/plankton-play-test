@@ -14,9 +14,9 @@ data/prepared/moon_rock_02_arm_1k_c6291b32a49b.dds
 data/prepared/moon_rock_02_diff_1k_eaefb7b504ea.dds
 data/prepared/moon_rock_02_nor_gl_1k_1456b3663fde.dds
 data/prepared/textures.json
-data/prepared/wood_table_001_diff_1k_c4166b4f6d9f.dds
-data/prepared/wood_table_001_nor_gl_1k_21918145990d.dds
-data/prepared/wood_table_001_rough_1k_044fcbdc8b3a.dds
+data/prepared/wood_table_001_diff_1k_8ed04a6c8d29.dds
+data/prepared/wood_table_001_nor_gl_1k_0ea9b7f860aa.dds
+data/prepared/wood_table_001_rough_1k_f1ea5a60787b.dds
 data/textures/breaking_col.exr
 data/textures/breaking_pos.exr
 data/textures/breaking_rot.exr
@@ -25,6 +25,7 @@ data/textures/drape_rot.exr
 data/textures/hair_strands_diff_1k.png
 data/textures/hair_strands_nor_gl_1k.png
 data/textures/man.jpg
+data/textures/mask_text.png
 data/textures/sand_col.exr
 data/textures/sand_pos.exr
 data/textures/sand_rot.exr
@@ -80,7 +81,14 @@ data/zones/room_picture__sharpness.plopg
 data/zones/room_picture__tap.plopg
 data/zones/room_picture__triangles.plopg
 data/zones/room_rays.plopg
-data/zones/room_rays__rays.plopg
+data/zones/room_rays__ray_finer.plopg
+data/zones/room_rays__ray_map.plopg
+data/zones/room_rays__ray_mirror_glass.plopg
+data/zones/room_rays__ray_moving.plopg
+data/zones/room_rays__ray_near.plopg
+data/zones/room_rays__ray_off_on.plopg
+data/zones/room_rays__ray_rough.plopg
+data/zones/room_rays__ray_soft_edge.plopg
 data/textures/stamp.png
 data/textures/morph_8x4.png
-# 37871450 bytes
+# 33553641 bytes

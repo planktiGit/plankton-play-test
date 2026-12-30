@@ -1,6 +1,6 @@
 {
- "name": "Picture tests",
- "short_name": "Picture tests",
+ "name": "All in one",
+ "short_name": "All in one",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",
