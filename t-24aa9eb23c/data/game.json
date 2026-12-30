@@ -1,19 +1,19 @@
 {
  "name": "all",
  "version": "0.1",
- "made": "2026-12-30 10:47",
+ "made": "2026-12-30 13:30",
  "scans": 0,
  "splats": 0,
- "messages": 108,
- "bytes": 346006459,
- "textures": 5,
+ "messages": 128,
+ "bytes": 433797300,
+ "textures": 19,
  "sounds": 0,
  "screen_files": 0,
  "baked": [],
  "vat_files": {
   "as": "16-bit copies",
-  "baked_bytes": 0,
-  "exported_bytes": 0
+  "baked_bytes": 7114343,
+  "exported_bytes": 7114343
  },
  "guard": 0,
  "guard_hang": 10.0

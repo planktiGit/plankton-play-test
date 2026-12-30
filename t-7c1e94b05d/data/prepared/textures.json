@@ -1,0 +1,12 @@
+{
+ "textures/moon_rock_02_diff_1k.jpg": {
+  "file": "moon_rock_02_diff_1k_eaefb7b504ea.dds",
+  "kind": "colour",
+  "size": 1024
+ },
+ "textures/moon_rock_02_nor_gl_1k.jpg": {
+  "file": "moon_rock_02_nor_gl_1k_1456b3663fde.dds",
+  "kind": "normal",
+  "size": 1024
+ }
+}

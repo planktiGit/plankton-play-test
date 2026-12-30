@@ -1,0 +1,17 @@
+data/game.json
+data/game.plopg
+data/look.cfg
+data/prepared/moon_rock_02_diff_1k_eaefb7b504ea.dds
+data/prepared/moon_rock_02_nor_gl_1k_1456b3663fde.dds
+data/prepared/textures.json
+data/textures/sky_partly_cloudy_2k.hdr
+data/zones/room_all.plopg
+data/zones/room_all__bubbles.plopg
+data/zones/room_all__grass.plopg
+data/zones/room_all__oil_film.plopg
+data/zones/room_all__paper.plopg
+data/zones/room_all__varnish.plopg
+data/zones/room_all__water_live.plopg
+data/textures/stamp.png
+data/textures/morph_8x4.png
+# 5641984 bytes

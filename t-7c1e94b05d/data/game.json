@@ -1,0 +1,20 @@
+{
+ "name": "all",
+ "version": "0.1",
+ "made": "2026-12-30 13:30",
+ "scans": 0,
+ "splats": 0,
+ "messages": 47,
+ "bytes": 65761003,
+ "textures": 1,
+ "sounds": 0,
+ "screen_files": 0,
+ "baked": [],
+ "vat_files": {
+  "as": "16-bit copies",
+  "baked_bytes": 0,
+  "exported_bytes": 0
+ },
+ "guard": 0,
+ "guard_hang": 10.0
+}
