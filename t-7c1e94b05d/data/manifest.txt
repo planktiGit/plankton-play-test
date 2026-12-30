@@ -4,14 +4,32 @@ data/look.cfg
 data/prepared/moon_rock_02_diff_1k_eaefb7b504ea.dds
 data/prepared/moon_rock_02_nor_gl_1k_1456b3663fde.dds
 data/prepared/textures.json
+data/textures/bubbles.png
+data/textures/grass.png
+data/textures/oil_film.png
+data/textures/paper.png
 data/textures/sky_partly_cloudy_2k.hdr
+data/textures/varnish.png
+data/textures/water_live.png
 data/zones/room_all.plopg
 data/zones/room_all__bubbles.plopg
+data/zones/room_all__bubbles__bubbles_sign_above.plopg
+data/zones/room_all__bubbles__bubbles_sign_beside.plopg
 data/zones/room_all__grass.plopg
+data/zones/room_all__grass__grass_sign_above.plopg
+data/zones/room_all__grass__grass_sign_beside.plopg
 data/zones/room_all__oil_film.plopg
+data/zones/room_all__oil_film__oil_film_sign_above.plopg
+data/zones/room_all__oil_film__oil_film_sign_beside.plopg
 data/zones/room_all__paper.plopg
+data/zones/room_all__paper__paper_sign_above.plopg
+data/zones/room_all__paper__paper_sign_beside.plopg
 data/zones/room_all__varnish.plopg
+data/zones/room_all__varnish__varnish_sign_above.plopg
+data/zones/room_all__varnish__varnish_sign_beside.plopg
 data/zones/room_all__water_live.plopg
+data/zones/room_all__water_live__water_live_sign_above.plopg
+data/zones/room_all__water_live__water_live_sign_beside.plopg
 data/textures/stamp.png
 data/textures/morph_8x4.png
-# 5641984 bytes
+# 5549696 bytes

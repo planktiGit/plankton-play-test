@@ -1,6 +1,6 @@
 {
- "name": "Not recommended on phones",
- "short_name": "Not recommended on phones",
+ "name": "Not recommended",
+ "short_name": "Not recommended",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",

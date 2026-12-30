@@ -9,14 +9,14 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Not recommended on phones</title>
+<title>Not recommended</title>
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
 <meta name="plankton-full-screen" content="on">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="24463119">
+<meta name="plankton-engine-bytes" content="24859498">
 <!-- the version of the game's files (data/), asked for with it: a new game online never meets old files a browser still keeps. The
      engine's own is in its two addresses below (web/stamp.py, Export) -->
-<meta name="plankton-game-version" content="5762333f3b">
+<meta name="plankton-game-version" content="fa03b0056c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -355,15 +355,15 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   #open { min-width: 78px; background: rgba(0, 0, 0, 0.65) !important; border-color: #bbb !important; }
   #panel { position: fixed; z-index: 2; right: var(--right, 0px); top: 0; width: min(390px, calc(100vw - var(--left, 0px) - var(--right, 0px))); box-sizing: border-box; padding: calc(var(--top, 0px) + 8px) 8px 8px; background: rgba(17, 19, 23, 0.94); border-radius: 0 0 12px 12px; }
   #panel[hidden], #panel [hidden] { display: none; }
-  #tabs { display: flex; gap: 3px; margin-right: 98px; }                     /* (the counter and Close stand at the right) */
-  #panel #tabs button { flex: 1 1 auto; border-color: transparent; background: none; min-width: 40px; border-bottom: 3px solid transparent; border-radius: 6px; }
+  #tabs { display: flex; gap: 1px; font-size: 12px; margin-right: 98px; }                     /* (the counter and Close stand at the right) */
+  #panel #tabs button { flex: 1 1 auto; border-color: transparent; background: none; min-width: 0; border-bottom: 3px solid transparent; border-radius: 6px; }
   .setting { display: flex; gap: 4px; align-items: center; margin-top: 4px; }
   .setting > span { flex: 0 0 64px; }
   .setting > span.more { flex: 0 0 auto; margin-left: 6px; }
   #panel .setting button { flex: 1 1 auto; min-width: 0; }
   #panel .setting button.gap { margin-left: 8px; }
   #stations { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 4px; }
-  #loaded { margin-top: 5px; font-size: 12px; color: #bbb; }
+  #loaded, #told { margin-top: 5px; font-size: 12px; color: #bbb; }
   @media (max-height: 480px) and (min-width: 700px) { #panel { width: 540px; } #stations { grid-template-columns: repeat(7, 1fr); } }   /* (a phone lying: less high) */
   #panel button.on { background: #ffd21f; color: #000; border-color: #ffd21f; font-weight: 600; }
   #panel #tabs button.on { border-bottom-color: #ffd21f; color: #ffd21f; background: none; font-weight: 600; }
@@ -378,9 +378,9 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
 <script>
 (() => {
   // the page's own: its stations ([its Zone in the game, on the button, where the visitor stands: x, y, z, the Player's Yaw, its room, metres from its sign, its height,
-  // the most metres from its sign], start_<room>: that room's entrance), its rooms [name, on the button; its Zone in the game: room_<name>], more
+  // the most metres from its sign, how low and how near to him the lowest thing is, for a wide picture [metres to the right, metres from the wall, looking up]], start_<room>: that room's entrance), its rooms [name, on the button; its Zone in the game: room_<name>], more
   // shapes for the blur, other starting values
-  const STATIONS = [["start_all", "Start", 0, 0.02, -1.2, 180, "all", 3.8, 3.2, 3.8], ["grass", "Grass", -0.644, 0.02, -5.301, 245.0, "all", 2.6, 2.35, 5.6], ["water_live", "Live water", 0.644, 0.02, -5.301, 115.0, "all", 2.6, 2.35, 5.6], ["oil_film", "Oil film", -0.644, 0.02, -9.301, 245.0, "all", 2.6, 2.35, 5.6], ["bubbles", "Bubbles", 0.644, 0.02, -9.301, 115.0, "all", 2.6, 2.35, 5.6], ["paper", "Paper", -0.644, 0.02, -13.301, 245.0, "all", 2.6, 2.35, 5.6], ["varnish", "Varnish", 0.644, 0.02, -13.301, 115.0, "all", 2.6, 2.35, 5.6]], ROOMS = [["all", "Start"]];
+  const STATIONS = [["start_all", "Start", 0, 0.02, -1.2, 180, "all", 3.8, 3.2, 3.8, 0.06, 0.0, null], ["grass", "Grass", -2.45, 0.02, -6.524, 245.0, "all", 1.6, 3.178, 4.1, 1.15, 1.0, [0.572, 3.891, -4.25]], ["water_live", "Live water", 2.45, 0.02, -6.524, 115.0, "all", 1.6, 3.629, 4.1, 1.08, 0.95, [0.405, 2.993, -3.57]], ["oil_film", "Oil film", -2.45, 0.02, -10.524, 245.0, "all", 1.6, 3.486, 4.1, 1.2, 0.65, [0.394, 2.569, -2.91]], ["bubbles", "Bubbles", 2.45, 0.02, -10.524, 115.0, "all", 1.6, 3.603, 4.1, 1.2, 0.68, [0.392, 2.594, -1.16]], ["paper", "Paper", -2.45, 0.02, -14.524, 245.0, "all", 1.6, 3.497, 4.1, 1.15, 0.68, [0.392, 2.594, -3.63]], ["varnish", "Varnish", 2.45, 0.02, -14.524, 115.0, "all", 1.6, 3.281, 4.1, 1.2, 0.65, [0.394, 2.569, -2.91]]], ROOMS = [["all", "Start"]];
   const SHAPES = [["circle", "Circle", ["bokeh_shape = circle", "bokeh_anisotropy = 0"]], ["oval", "Oval", ["bokeh_shape = circle", "bokeh_anisotropy = 0.5"]], ["hex", "Hex", ["bokeh_shape = poly", "bokeh_sides = 6", "bokeh_anisotropy = 0"]], ["heart", "Heart", ["bokeh_shape = curve", "bokeh_anisotropy = 0", "bokeh_curve = 0,0.312 0.00383,0.343 0.0295,0.427 0.0936,0.54 0.203,0.65 0.354,0.725 0.53,0.744 0.707,0.695 0.86,0.586 0.964,0.43 1,0.25 0.964,0.0628 0.86,-0.119 0.707,-0.289 0.53,-0.449 0.354,-0.6 0.203,-0.742 0.0936,-0.869 0.0295,-0.971 0.00383,-1.04 1.84e-48,-1.06 -0.00383,-1.04 -0.0295,-0.971 -0.0936,-0.869 -0.203,-0.742 -0.354,-0.6 -0.53,-0.449 -0.707,-0.289 -0.86,-0.119 -0.964,0.0628 -1,0.25 -0.964,0.43 -0.86,0.586 -0.707,0.695 -0.53,0.744 -0.354,0.725 -0.203,0.65 -0.0936,0.54 -0.0295,0.427 -0.00383,0.343"]], ["stamp", "Stamp", ["bokeh_shape = map", "bokeh_anisotropy = 0", "bokeh_map = textures/stamp.png", "bokeh_map_tiles = 1x1", "bokeh_map_fps = 4"]], ["morph", "Morph", ["bokeh_shape = map", "bokeh_anisotropy = 0", "bokeh_map = textures/morph_8x4.png", "bokeh_map_tiles = 8x4", "bokeh_map_fps = 4"]]];
   const START = {};
   // each setting: its name, its tab, its values [as it is kept, on the button, its lines for the engine]
@@ -403,15 +403,28 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     reflect: ['Light', 'Reflect', [['off', 'Off', ['ssr = off']], ['on', 'On', ['ssr = on']]]],
     breathe: ['Light', 'Breathe', [['off', 'Off', ['breath_cam = 0']], ['little', 'Little', ['breath_cam = 1']], ['more', 'More', ['breath_cam = 2.5']]]],
     color: ['Light', '+Color', [['off', 'Off', ['breath_color = 0']], ['little', 'Little', ['breath_color = 0.1']], ['more', 'More', ['breath_color = 0.3']]]],
+    ...(ROOMS.some((r) => r[0] === 'rays') ? {
+      rays: ['Rays', 'Rays', [['off', 'Off', ['web_traced = off']], ['on', 'On', ['web_traced = on']]]],
+      where: ['Rays', '+Show', [['light', 'Picture', ['web_traced_show = off']], ['rays', 'Rays', ['web_traced_show = on']]], () => drawn() === 'off'],
+      pixels: ['Rays', 'Rays for', [['auto', 'Auto', ['web_traced_pixels = 0']], ['1', 'Every pixel', ['web_traced_pixels = 1']], ['2', '2nd', ['web_traced_pixels = 2']], ['4', '4th', ['web_traced_pixels = 4']]], () => drawn() === 'off'],
+      bounces: ['Rays', 'Bounces', [1, 3, 6].map((n) => [String(n), String(n), ['web_traced_bounces = ' + n]]), () => drawn() === 'off'],
+    } : {}),
   };
   if (!SHAPES.length) SETS.bokeh[2].push(['on', 'On', ['dof = on']]);
-  const FIRST = { ...(STATIONS.length ? { show: 'all' } : {}), ...(ROOMS.length > 1 ? { rooms: 'near' } : {}), edges: 'softer', shadows: 'soft', contact: 'on', ao: 'on', bokeh: 'off', fstop: '0.5', focus: '3.3', motion: 'off', shutter: '1/30', glow: 'on', reflect: 'on', breathe: 'little', color: 'off', size: 'auto', rate: 'auto', ...START };
+  const FIRST = { ...(STATIONS.length ? { show: 'all' } : {}), ...(ROOMS.length > 1 ? { rooms: 'near' } : {}), edges: 'softer', shadows: 'soft', contact: 'on', ao: 'on', bokeh: 'off', fstop: '0.5', focus: '3.3', motion: 'off', shutter: '1/30', glow: 'on', reflect: 'on', breathe: 'little', color: 'off', size: 'auto', rate: 'auto', ...(SETS.rays ? { rays: 'on', where: 'light', pixels: 'auto', bounces: '3' } : {}), ...START };
   const v = {};
-  let went = 0, asked = 0;              // (the jumps so far; when the last one was asked for)
+  let went = 0, asked = 0, landed = -1; // (the jumps so far; when the last one was asked for; the last one that arrived)
   // the rooms that are there, as the engine says (a game without: all of them)
   let pace = null;
   const there = (r) => !(pace?.zones?.['room_' + r] < 1), room_of = (k) => STATIONS.find((o) => o[0] === k)?.[6];
-  const waits = () => STATIONS.length > 0 && !(pace?.reached > 0 && there(room_of(v.at)));
+  // (rays: off too where the engine says that this device is too slow for them; pressed on again: tried again)
+  const slow = () => /too slow|not here/.test(pace?.rays), drawn = () => (slow() ? 'off' : v.rays);
+  // (until the jump has arrived, not longer: the room he then walks out of may go, and is not asked for again)
+  const waits = () => {
+    if (pace?.reached > 0 && there(room_of(v.at))) landed = went;
+    else if (Date.now() - asked < 3000) landed = -1;
+    return STATIONS.length > 0 && landed !== went;
+  };
   const jump = () => { went++; asked = Date.now(); };
   // one line of text: at=hair edges=best ...  (what is not named, or no longer there, is as at the start)
   const line = () => [...(STATIONS.length ? ['at=' + v.at] : []), ...Object.keys(SETS).map((k) => k + '=' + v[k])].join(' ');
@@ -430,24 +443,35 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   for (const [k, x] of [['PLOP_SMALL_DEVICE', '1'], ['PLOP_PHONE_HELD', '2'], ['PLOP_PHONE_TAP', '1']]) if (!q.has(k)) q.set(k, x);
   const redraw = [];
   let started = false;                  // (Best kept from last time: its shaders are made after the start, not before it)
-  // where the visitor stands and how far he looks up: the whole station from the foot of its sign to its top. Upright it is all in the picture from the sign's own
-  // distance, looking straight on; a picture that is less high needs more distance (40 mm on 41.42: 0.518 to each side a metre, eyes at 1.6 m; the game draws no wider than 16:9)
-  const view = ([, , x, y, z, yaw, , near, high, back]) => {
-    const up = 0.5178 * Math.max(innerHeight / innerWidth, 9 / 16), low = 0.06, half = (high - low) / 2, a = yaw * Math.PI / 180;
-    if (1.6 - near * up <= low && 1.6 + near * up >= high) return [x, y, z, yaw];
-    const far = Math.min(Math.max(half / up + 0.15, near), back), more = far - near;
-    return [+(x - Math.sin(a) * more).toFixed(3), y, +(z - Math.cos(a) * more).toFixed(3), yaw, +(Math.atan2((high + low) / 2 - 1.6, far) * 180 / Math.PI).toFixed(2)];
+  // Where the visitor stands and how far he looks up. A wide picture: the thing at the left, its sign beside it, both as the exhibition worked them out for 16:9.
+  // Upright: the sign above the thing, both whole, from the sign's top under the buttons to the thing's lowest above the stick; from the place's own distance or, if
+  // that is too near, from further back (40 mm on 41.42: 0.518 to each side a metre, eyes at 1.6 m; the game draws no wider than 16:9)
+  const wide = () => innerWidth >= innerHeight;
+  const view = ([, , x, y, z, yaw, , near, high, back, low, front, beside]) => {
+    const up = 0.5178 * Math.max(innerHeight / innerWidth, 9 / 16), a = yaw * Math.PI / 180, d = Math.PI / 180;
+    const at = (right, far, pitch) => [+(x - Math.sin(a) * (far - near) - Math.cos(a) * right).toFixed(3), y, +(z - Math.cos(a) * (far - near) + Math.sin(a) * right).toFixed(3), yaw, +(pitch / d).toFixed(2)];
+    if (beside && wide()) return at(beside[0], beside[1], beside[2] * d);
+    const over = Math.atan(up * (wide() ? 0.97 : 1 - 124 / innerHeight)), under = Math.atan(up * (wide() ? 0.97 : 1 - 250 / innerHeight));
+    let far = near, top, foot;
+    for (; ; far += 0.05) { top = Math.atan((high - 1.6) / far); foot = Math.atan((1.6 - low) / (far - front)); if (top + foot <= over + under || far >= back) break; }
+    return at(0, far, Math.max(top - over, Math.min(0, under - foot)));
   };
   // (the phone turned while he still stands there: placed again)
-  let moved = false;
+  let moved = false, spot = [];
   for (const k of ['pointerdown', 'touchstart', 'keydown']) addEventListener(k, (e) => { if (!e.target.closest?.('#panel, #bar')) moved = true; }, { capture: true, passive: true });
-  addEventListener('resize', () => { if (STATIONS.length && !moved) { jump(); send(); } });
+  addEventListener('resize', () => { if (STATIONS.length) { if (!moved) jump(); send(); } });
   const send = () => {
     const s = Object.entries(SETS).flatMap(([k, [, , values]]) => (k === 'shutter' && v.motion === 'off' ? ['motion_blur = 0'] : values.find((o) => o[0] === (k === 'edges' && v[k] === 'best' && !started ? 'softer' : v[k]))[2]));
     for (const [k] of STATIONS.filter((o) => !o[0].startsWith('start'))) { const seen = v.show === 'all' || v.at.startsWith('start') || v.at === k; s.push(`in_${k} = ${+seen}`, `in_${k}_off = ${+!seen}`); }
+    // (which of a place's two signs is there: beside the thing or above it)
+    if (STATIONS.length) s.push(`in_wide = ${+wide()}`, `in_upright = ${+!wide()}`);
     // (a room that is not there is asked for; the jump waits for it)
     if (ROOMS.length > 1) for (const [r] of ROOMS) s.push(`in_want_${r} = ${+(r === room_of(v.at) && (waits() || Date.now() - asked < 3000))}`);
-    if (STATIONS.length && (!waits() || there(room_of(v.at)))) s.push(['go =', went, ...view(STATIONS.find((o) => o[0] === v.at))].join(' '));
+    if (STATIONS.length && (!waits() || there(room_of(v.at)))) {
+      // (a jump's place is worked out once: another one, as after the phone was turned, would put him there again though he has walked away)
+      if (spot[0] !== went) spot = [went, ...view(STATIONS.find((o) => o[0] === v.at))];
+      s.push(['go =', ...spot].join(' '));
+    }
     // (the shapes made of pictures: ready before they are asked for)
     for (const [, , l] of SHAPES) if (l.includes('bokeh_shape = map')) s.push('prepare = ' + l.map((x) => x.replace(' = ', ':')).join(','));
     window.plankton_set = [...s, 'phone_held = 2', 'phone_tap = 1'].join('\n');
@@ -463,7 +487,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   const panel = document.getElementById('panel'), open = document.getElementById('open'), count = document.getElementById('count');
   const tabs = el('div', { id: 'tabs' }), names = [...new Set(Object.values(SETS).map((x) => x[0]))];
   const real = el('span', { id: 'real', className: 'more' });
-  const loaded = el('div', { id: 'loaded' });
+  const loaded = el('div', { id: 'loaded' }), told = el('div', { id: 'told' });
   let tab = names[0], room = room_of(v.at);             // (whose places the list shows)
   const pages = names.map((n) => {
     const b = el('button', { type: 'button', textContent: n, onclick: () => { tab = n; said.hidden = true; for (const f of redraw) f(); } });
@@ -486,7 +510,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     }
     let last;
     for (const [k, [t, name, values, idle]] of Object.entries(SETS)) if (t === n) {
-      const l = values.map(([x, text]) => { const b = button(text, () => v[k] === x, () => { v[k] = x; }, idle); b.dataset.is = k + '=' + x; return b; });
+      const l = values.map(([x, text]) => { const b = button(text, () => (k === 'rays' ? drawn() : v[k]) === x, () => { const again = k === 'rays' && x === 'on' && slow(); v[k] = again ? 'off' : x; if (again) setTimeout(() => { v[k] = x; send(); }, 500); }, idle); b.dataset.is = k + '=' + x; return b; });
       // (no name, or one with a +: goes on in the line before)
       if (name[0] === '+') last.append(el('span', { textContent: name.slice(1), className: 'more' }), ...l);
       else if (name) p.append(last = el('div', { className: 'setting' }, el('span', { textContent: name }), ...l));
@@ -494,6 +518,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
       // (how big it is really drawn, when that is not the size chosen: 2x > 1.4x)
       if (k === 'size') last.append(real);
       if (k === 'rooms') p.append(loaded);
+      if (k === 'bounces') p.append(told);
     }
     return p;
   });
@@ -519,6 +544,11 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     const now = waits(), kept = Date.now() - asked < 3500;
     if (first || now !== waited || kept !== held) { waited = now; held = kept; send(); }
     loaded.textContent = 'Loaded: ' + ROOMS.filter(([r]) => there(r)).map((r) => r[1]).join(', ');
+    // (what the engine did by itself, or what the colours are)
+    if (SETS.rays) {
+      told.textContent = { 'too slow': 'Too slow with rays on this device: off by itself', 'not here': 'This device cannot draw rays', coarser: 'Slow on this device: coarser by itself', 'none seen': 'Nothing with rays in view' }[pace.rays] ?? (v.rays === 'on' && v.where === 'rays' ? 'Yellow: a pixel with its own ray. Violet: filled in between' : '\u00a0');
+      if (told.was !== pace.rays) { told.was = pace.rays; for (const f of redraw) f(); }
+    }
     const is = pace.picture?.[0] / innerWidth;
     real.textContent = is && !(is > v.size * 0.97) ? '> ' + +is.toFixed(1) + '\u00d7' : '';
     made = pace.making && v.edges === 'best' ? made + 0.25 : 0; best.textContent = made > 0 && made < 30 ? 'One moment' : 'Best';
@@ -828,13 +858,13 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     window.plankton_version = version ? '?v=' + version : '';                  // (every file is asked for with it)
     for (const f of ['data/manifest.txt', 'data/game.json', 'data/look.cfg', 'data/game.plopg']) start.file(f);
     // the engine's glue: one that does not come is asked for at another address (a browser asks for the same one only once)
-    const GLUE = './plankton_engine.js?v=75404f2e21';
+    const GLUE = './plankton_engine.js?v=b83e044dbc';
     const glue = start.tries('plankton_engine.js', (tick, signal, n) => import(n ? GLUE + (GLUE.includes('?') ? '&' : '?') + 'again=' + n : GLUE))
       .catch((e) => { throw Object.assign(e, { final: true }); });
     glue.catch(() => {});
     // the engine, counted while it comes
     start.tries('plankton_engine.wasm', async (tick, signal, n) => {
-      const r = await start.answer('./plankton_engine.wasm?v=75404f2e21', signal, n);
+      const r = await start.answer('./plankton_engine.wasm?v=b83e044dbc', signal, n);
       const all = +document.querySelector('meta[name=plankton-engine-bytes]')?.content || 0, mb = (b) => (b / 1e6).toFixed(1);
       // (counted on a copy: only the browser's own answer lets it keep the engine made ready, for the next visit)
       const copy = r.clone().body.getReader();
