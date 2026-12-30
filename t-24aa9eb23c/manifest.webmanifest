@@ -1,6 +1,6 @@
 {
- "name": "All in one",
- "short_name": "All in one",
+ "name": "Exhibition trial",
+ "short_name": "Exhibition trial",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",
