@@ -13,7 +13,7 @@
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
 <meta name="plankton-full-screen" content="on">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="24788111">
+<meta name="plankton-engine-bytes" content="24712166">
 <!-- the version of the game's files (data/), asked for with it: a new game online never meets old files a browser still keeps. The
      engine's own is in its two addresses below (web/stamp.py, Export) -->
 <meta name="plankton-game-version" content="a42f24c1bd">
@@ -393,7 +393,8 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   const store = (f) => { try { return f(localStorage); } catch { return null; } };
   take(q.get('set') ?? store((s) => s.getItem(key)));
   // (the engine reads the address before its first picture: a phone upright or lying)
-  if (!q.has('PLOP_PHONE_HELD')) q.set('PLOP_PHONE_HELD', '2');
+  // (the light version on every device: only there Resolution is the most that is drawn)
+  for (const [k, x] of [['PLOP_SMALL_DEVICE', '1'], ['PLOP_PHONE_HELD', '2']]) if (!q.has(k)) q.set(k, x);
   const touch = matchMedia('(pointer: coarse)').matches;                 // (there never four times the pixels for the edges, however fast the card)
   const redraw = [];
   let went = 1, moved = false;
@@ -425,8 +426,6 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     if (k === 'size') l.append(real);
     return l;
   }));
-  // (a computer draws at its screen's own size: a small device's setting)
-  if (!touch && !q.has('PLOP_SMALL_DEVICE')) real.parentElement.hidden = true;
   let pace = null;
   const said = el('textarea', { id: 'said', readOnly: true, hidden: true });
   said.setAttribute('aria-label', 'The settings as text');
@@ -752,13 +751,13 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     window.plankton_version = version ? '?v=' + version : '';                  // (every file is asked for with it)
     for (const f of ['data/manifest.txt', 'data/game.json', 'data/look.cfg', 'data/game.plopg']) start.file(f);
     // the engine's glue: one that does not come is asked for at another address (a browser asks for the same one only once)
-    const GLUE = './plankton_engine.js?v=9f1cacd02f';
+    const GLUE = './plankton_engine.js?v=22bce7b6e0';
     const glue = start.tries('plankton_engine.js', (tick, signal, n) => import(n ? GLUE + (GLUE.includes('?') ? '&' : '?') + 'again=' + n : GLUE))
       .catch((e) => { throw Object.assign(e, { final: true }); });
     glue.catch(() => {});
     // the engine, counted while it comes
     start.tries('plankton_engine.wasm', async (tick, signal, n) => {
-      const r = await start.answer('./plankton_engine.wasm?v=9f1cacd02f', signal, n);
+      const r = await start.answer('./plankton_engine.wasm?v=22bce7b6e0', signal, n);
       const all = +document.querySelector('meta[name=plankton-engine-bytes]')?.content || 0, mb = (b) => (b / 1e6).toFixed(1);
       // (counted on a copy: only the browser's own answer lets it keep the engine made ready, for the next visit)
       const copy = r.clone().body.getReader();
