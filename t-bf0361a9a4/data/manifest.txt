@@ -1,7 +1,0 @@
-data/game.json
-data/game.plopg
-data/look.cfg
-data/prepared/textures.json
-data/prepared/woman_d9feb7f6291e.dds
-data/textures/sky_partly_cloudy_2k.hdr
-# 2524251 bytes
