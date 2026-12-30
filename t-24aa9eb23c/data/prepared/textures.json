@@ -29,21 +29,6 @@
   "kind": "normal",
   "size": 1024
  },
- "textures/hair_strands_diff_1k.png": {
-  "file": "hair_strands_diff_1k_9d4f20f81b6c.dds",
-  "kind": "colour",
-  "size": 1024
- },
- "textures/hair_strands_nor_gl_1k.png": {
-  "file": "hair_strands_nor_gl_1k_c75ce71406b8.dds",
-  "kind": "normal",
-  "size": 1024
- },
- "textures/man.jpg": {
-  "file": "man_9303cd38d252.dds",
-  "kind": "colour",
-  "size": 256
- },
  "textures/marble_bust_01_diff_1k.jpg": {
   "file": "marble_bust_01_diff_1k_751a307831ee.dds",
   "kind": "colour",
@@ -53,6 +38,11 @@
   "file": "marble_bust_01_nor_gl_1k_79be85f395c6.dds",
   "kind": "normal",
   "size": 1024
+ },
+ "textures/mask_stripes.png": {
+  "file": "mask_stripes_f7021a66b1bd.dds",
+  "kind": "data",
+  "size": 512
  },
  "textures/moon_rock_02_arm_1k.jpg": {
   "file": "moon_rock_02_arm_1k_c6291b32a49b.dds",
@@ -68,11 +58,6 @@
   "file": "moon_rock_02_nor_gl_1k_1456b3663fde.dds",
   "kind": "normal",
   "size": 1024
- },
- "textures/woman.jpg": {
-  "file": "woman_1c35b5ffaf9c.dds",
-  "kind": "colour",
-  "size": 512
  },
  "textures/wood_table_001_diff_1k.jpg": {
   "file": "wood_table_001_diff_1k_c4166b4f6d9f.dds",

@@ -13,10 +13,10 @@
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
 <meta name="plankton-full-screen" content="on">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="24282235">
+<meta name="plankton-engine-bytes" content="24389156">
 <!-- the version of the game's files (data/), asked for with it: a new game online never meets old files a browser still keeps. The
      engine's own is in its two addresses below (web/stamp.py, Export) -->
-<meta name="plankton-game-version" content="cbb667a7f7">
+<meta name="plankton-game-version" content="745ba6ae5c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -363,6 +363,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   #panel .setting button { flex: 1 1 auto; min-width: 0; }
   #panel .setting button.gap { margin-left: 8px; }
   #stations { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; margin-top: 4px; }
+  @media (max-height: 480px) and (min-width: 700px) { #panel { width: 540px; } #stations { grid-template-columns: repeat(7, 1fr); } }   /* (a phone lying: less high) */
   #panel button.on { background: #ffd21f; color: #000; border-color: #ffd21f; font-weight: 600; }
   #panel #tabs button.on { border-bottom-color: #ffd21f; color: #ffd21f; background: none; font-weight: 600; }
   #panel button.idle { opacity: 0.45; }
@@ -375,15 +376,17 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
 <div id="panel" hidden></div>
 <script>
 (() => {
-  // the page's own: its stations ([its Zone in the game, on the button, where the visitor stands: x, y, z, the Player's Yaw], the first: the start), more
+  // the page's own: its stations ([its Zone in the game, on the button, where the visitor stands: x, y, z, the Player's Yaw, its hall, metres from its sign, its height,
+  // the most metres from its sign], the first: the start; start_...:
+  // another hall's), its halls [name, on the button], more
   // shapes for the blur, other starting values
-  const STATIONS = [["start", "Start", 0.0, 0.01, 4.5, 180.0], ["resolution", "Resolution", -0.644, 0.02, -0.901, 245.0], ["sharpness", "Sharpness", 0.644, 0.02, -0.901, 115.0], ["edges", "Edges", -0.644, 0.02, -4.901, 245.0], ["shadows", "Shadows", 0.644, 0.02, -4.901, 115.0], ["contact", "Contact", -0.644, 0.02, -8.901, 245.0], ["materials", "Materials", 0.644, 0.02, -8.901, 115.0], ["glass", "Glass", -0.644, 0.02, -12.901, 245.0], ["wet", "Wet floor", 0.644, 0.02, -12.901, 115.0], ["hair", "Hair", -1.097, 0.02, -17.113, 245.0], ["cloth", "Cloth", 0.644, 0.02, -16.901, 115.0], ["people", "People", -0.644, 0.02, -20.901, 245.0], ["smoke", "Smoke", 0.644, 0.02, -20.901, 115.0], ["sparks", "Sparks", -0.644, 0.02, -24.901, 245.0], ["motion", "Motion", 0.644, 0.02, -24.901, 115.0], ["glow", "Glow", -0.644, 0.02, -28.901, 245.0], ["copies", "Copies", 0.644, 0.02, -28.901, 115.0], ["triangles", "Triangles", -0.644, 0.02, -32.901, 245.0], ["tap", "Tap", 0.644, 0.02, -32.901, 115.0], ["bokeh", "Bokeh", 0.0, 0.02, -36.6, 180.0]];
+  const STATIONS = [["start", "Start", 0.0, 0.02, 4.5, 180, "render", 3.84, 3.2, 9.0], ["resolution", "Resolution", -0.644, 0.02, -0.901, 245.0, "render", 2.6, 2.35, 5.6], ["sharpness", "Sharpness", 0.644, 0.02, -0.901, 115.0, "render", 2.6, 2.35, 5.6], ["edges", "Edges", -0.644, 0.02, -4.901, 245.0, "render", 2.6, 2.7, 5.6], ["shadows", "Shadows", 0.644, 0.02, -4.901, 115.0, "render", 2.6, 2.35, 5.6], ["contact", "Contact", -0.644, 0.02, -8.901, 245.0, "render", 2.6, 2.35, 5.6], ["materials", "Materials", 0.644, 0.02, -8.901, 115.0, "render", 2.6, 2.35, 5.6], ["glass", "Glass", -0.644, 0.02, -12.901, 245.0, "render", 2.6, 2.35, 5.6], ["wet", "Wet floor", 0.644, 0.02, -12.901, 115.0, "render", 2.6, 2.35, 5.6], ["hair", "Hair", -1.097, 0.02, -17.113, 245.0, "render", 2.1, 2.35, 5.6], ["cloth", "Cloth", 0.644, 0.02, -16.901, 115.0, "render", 2.6, 2.95, 5.6], ["people", "People", -0.644, 0.02, -20.901, 245.0, "render", 2.6, 2.35, 5.6], ["smoke", "Smoke", 0.644, 0.02, -20.901, 115.0, "render", 2.6, 2.35, 5.6], ["sparks", "Sparks", -0.644, 0.02, -24.901, 245.0, "render", 2.6, 2.35, 5.6], ["motion", "Motion", 0.644, 0.02, -24.901, 115.0, "render", 2.6, 2.35, 5.6], ["glow", "Glow", -0.644, 0.02, -28.901, 245.0, "render", 2.6, 2.35, 5.6], ["copies", "Copies", 0.644, 0.02, -28.901, 115.0, "render", 2.6, 2.35, 5.6], ["triangles", "Triangles", -0.644, 0.02, -32.901, 245.0, "render", 2.6, 2.35, 5.6], ["tap", "Tap", 0.644, 0.02, -32.901, 115.0, "render", 2.6, 2.35, 5.6], ["bokeh", "Bokeh", 0.0, 0.02, -36.6, 180.0, "render", 2.6, 2.35, 9.0], ["start_material", "Start", 16.0, 0.02, 4.5, 180, "material", 3.84, 3.2, 9.0], ["car_paint", "Car paint", 15.356, 0.02, -0.901, 245.0, "material", 2.6, 2.35, 5.6], ["velvet", "Velvet", 16.644, 0.02, -0.901, 115.0, "material", 2.6, 2.35, 5.6], ["film", "Film", 15.356, 0.02, -4.901, 245.0, "material", 2.6, 2.35, 5.6], ["wet_stone", "Wet stone", 16.644, 0.02, -4.901, 115.0, "material", 2.6, 2.35, 5.6], ["brushed", "Brushed", 15.356, 0.02, -8.901, 245.0, "material", 2.6, 2.35, 5.6], ["skin", "Skin", 16.644, 0.02, -8.901, 115.0, "material", 2.6, 2.35, 5.6], ["mixed", "Mixed", 15.356, 0.02, -12.901, 245.0, "material", 2.6, 2.35, 5.6]], HALLS = [["render", "Render"], ["material", "Material"]];
   const SHAPES = [["circle", "Circle", ["bokeh_shape = circle", "bokeh_anisotropy = 0"]], ["oval", "Oval", ["bokeh_shape = circle", "bokeh_anisotropy = 0.5"]], ["hex", "Hex", ["bokeh_shape = poly", "bokeh_sides = 6", "bokeh_anisotropy = 0"]], ["heart", "Heart", ["bokeh_shape = curve", "bokeh_anisotropy = 0", "bokeh_curve = 0,0.312 0.00383,0.343 0.0295,0.427 0.0936,0.54 0.203,0.65 0.354,0.725 0.53,0.744 0.707,0.695 0.86,0.586 0.964,0.43 1,0.25 0.964,0.0628 0.86,-0.119 0.707,-0.289 0.53,-0.449 0.354,-0.6 0.203,-0.742 0.0936,-0.869 0.0295,-0.971 0.00383,-1.04 1.84e-48,-1.06 -0.00383,-1.04 -0.0295,-0.971 -0.0936,-0.869 -0.203,-0.742 -0.354,-0.6 -0.53,-0.449 -0.707,-0.289 -0.86,-0.119 -0.964,0.0628 -1,0.25 -0.964,0.43 -0.86,0.586 -0.707,0.695 -0.53,0.744 -0.354,0.725 -0.203,0.65 -0.0936,0.54 -0.0295,0.427 -0.00383,0.343"]], ["stamp", "Stamp", ["bokeh_shape = map", "bokeh_anisotropy = 0", "bokeh_map = textures/stamp.png", "bokeh_map_tiles = 1x1", "bokeh_map_fps = 4"]], ["morph", "Morph", ["bokeh_shape = map", "bokeh_anisotropy = 0", "bokeh_map = textures/morph_8x4.png", "bokeh_map_tiles = 8x4", "bokeh_map_fps = 4"]]];
   const START = {};
   // each setting: its name, its tab, its values [as it is kept, on the button, its lines for the engine]
   const blur = (f) => ['fstop = ' + f, 'dof_max = ' + (24 * Math.max(1.4 / f, 1)).toFixed(1), 'bokeh_max = ' + Math.min(9 * Math.max(1.4 / f, 1), 40).toFixed(1)];        // (below f/1.4 the largest blur grows with the lens' opening)
   const SETS = {
-    ...(STATIONS.length ? { show: ['Go to', 'Show', [['all', 'All stations', []], ['one', 'Only this one', []]], () => v.at === STATIONS[0][0]] } : {}),
+    ...(STATIONS.length ? { show: ['Go to', 'Show', [['all', 'All stations', []], ['one', 'Only this one', []]], () => v.at.startsWith('start')] } : {}),
     edges: ['Edges', 'Edges', [['now', 'Now', ['aa = 1', 'web_small_aa = 1']], ['softer', 'Softer', ['aa = 4', 'web_small_aa = 3']], ['best', 'Best', ['aa = 5', 'web_small_aa = 4']]]],
     size: ['Edges', 'Resolution', [['auto', 'Auto', ['web_picture = 0', 'web_small_picture = 1.5', 'web_small_picture_tablet = 1']], ...[1, 1.5, 2].map((x) => [String(x), x + '\u00d7', ['web_picture = 1', 'web_small_picture = ' + x, 'web_small_picture_tablet = ' + x]])]],
     rate: ['Edges', 'Rate', [['auto', 'Auto', ['frame_rate = 60', 'web_steady = on']], ['60', '60', ['frame_rate = 60', 'web_steady = off']], ['30', '30', ['frame_rate = 30', 'web_steady = off']]]],
@@ -421,10 +424,22 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   for (const [k, x] of [['PLOP_SMALL_DEVICE', '1'], ['PLOP_PHONE_HELD', '2'], ['PLOP_PHONE_TAP', '1']]) if (!q.has(k)) q.set(k, x);
   const redraw = [];
   let started = false;                  // (Best kept from last time: its shaders are made after the start, not before it)
+  // where the visitor stands and how far he looks up: the whole station from the foot of its sign to its top. Upright it is all in the picture from the sign's own
+  // distance, looking straight on; a picture that is less high needs more distance (40 mm on 41.42: 0.518 to each side a metre, eyes at 1.6 m; the game draws no wider than 16:9)
+  const view = ([, , x, y, z, yaw, , near, high, back]) => {
+    const up = 0.5178 * Math.max(innerHeight / innerWidth, 9 / 16), low = 0.06, half = (high - low) / 2, a = yaw * Math.PI / 180;
+    if (1.6 - near * up <= low && 1.6 + near * up >= high) return [x, y, z, yaw];
+    const far = Math.min(Math.max(half / up + 0.15, near), back), more = far - near;
+    return [+(x - Math.sin(a) * more).toFixed(3), y, +(z - Math.cos(a) * more).toFixed(3), yaw, +(Math.atan2((high + low) / 2 - 1.6, far) * 180 / Math.PI).toFixed(2)];
+  };
+  // (the phone turned while he still stands there: placed again)
+  let moved = false;
+  for (const k of ['pointerdown', 'touchstart', 'keydown']) addEventListener(k, (e) => { if (!e.target.closest?.('#panel, #bar')) moved = true; }, { capture: true, passive: true });
+  addEventListener('resize', () => { if (STATIONS.length && !moved) { went++; send(); } });
   const send = () => {
     const s = Object.entries(SETS).flatMap(([k, [, , values]]) => (k === 'shutter' && v.motion === 'off' ? ['motion_blur = 0'] : values.find((o) => o[0] === (k === 'edges' && v[k] === 'best' && !started ? 'softer' : v[k]))[2]));
-    for (const [k] of STATIONS.slice(1)) { const there = v.show === 'all' || v.at === STATIONS[0][0] || v.at === k; s.push(`in_${k} = ${+there}`, `in_${k}_off = ${+!there}`); }
-    if (STATIONS.length) s.push(['go =', went, ...STATIONS.find((o) => o[0] === v.at).slice(2)].join(' '));
+    for (const [k] of STATIONS.filter((o) => !o[0].startsWith('start'))) { const there = v.show === 'all' || v.at.startsWith('start') || v.at === k; s.push(`in_${k} = ${+there}`, `in_${k}_off = ${+!there}`); }
+    if (STATIONS.length) s.push(['go =', went, ...view(STATIONS.find((o) => o[0] === v.at))].join(' '));
     // (the shapes made of pictures: ready before they are asked for)
     for (const [, , l] of SHAPES) if (l.includes('bokeh_shape = map')) s.push('prepare = ' + l.map((x) => x.replace(' = ', ':')).join(','));
     window.plankton_set = [...s, 'phone_held = 2', 'phone_tap = 1'].join('\n');
@@ -439,14 +454,26 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   };
   const panel = document.getElementById('panel'), open = document.getElementById('open'), count = document.getElementById('count');
   const tabs = el('div', { id: 'tabs' }), names = [...new Set(Object.values(SETS).map((x) => x[0]))];
-  let tab = names[0];
+  const real = el('span', { id: 'real', className: 'more' });
+  let tab = names[0], hall = STATIONS.find((o) => o[0] === v.at)?.[6];             // (whose stations the list shows)
   const pages = names.map((n) => {
     const b = el('button', { type: 'button', textContent: n, onclick: () => { tab = n; said.hidden = true; for (const f of redraw) f(); } });
     const p = el('div');
     redraw.push(() => { b.classList.toggle('on', tab === n); b.setAttribute('aria-pressed', tab === n); p.hidden = tab !== n; });
     tabs.append(b);
     // (right in front of it, and the panel out of the way)
-    if (n === 'Go to') p.append(el('div', { id: 'stations' }, ...STATIONS.map(([k, t]) => button(t, () => v.at === k, () => { v.at = k; went++; show(false); }))));
+    if (n === 'Go to') {
+      if (HALLS.length > 1) p.append(el('div', { className: 'setting' }, el('span', { textContent: 'Hall' }), ...HALLS.map(([k, t]) => {
+        const h = el('button', { type: 'button', textContent: t, onclick: () => { hall = k; for (const f of redraw) f(); } });
+        redraw.push(() => { h.classList.toggle('on', hall === k); h.setAttribute('aria-pressed', hall === k); });
+        return h;
+      })));
+      p.append(el('div', { id: 'stations' }, ...STATIONS.map(([k, t, , , , , of]) => {
+        const s = button(t, () => v.at === k, () => { v.at = k; went++; moved = false; show(false); });
+        redraw.push(() => { s.hidden = of !== hall; });
+        return s;
+      })));
+    }
     let last;
     for (const [k, [t, name, values, idle]] of Object.entries(SETS)) if (t === n) {
       const l = values.map(([x, text]) => { const b = button(text, () => v[k] === x, () => { v[k] = x; }, idle); b.dataset.is = k + '=' + x; return b; });
@@ -454,6 +481,8 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
       if (name[0] === '+') last.append(el('span', { textContent: name.slice(1), className: 'more' }), ...l);
       else if (name) p.append(last = el('div', { className: 'setting' }, el('span', { textContent: name }), ...l));
       else { l[0].classList.add('gap'); last.append(...l); }
+      // (how big it is really drawn, when that is not the size chosen: 2x > 1.4x)
+      if (k === 'size') last.append(real);
     }
     return p;
   });
@@ -476,11 +505,13 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   let made = 0;
   setInterval(() => { try { pace = JSON.parse(window.plankton_pace); } catch { return; }
     if (!started && pace.reached > 0) { started = true; if (v.edges === 'best') send(); }
+    const is = pace.picture?.[0] / innerWidth;
+    real.textContent = is && !(is > v.size * 0.97) ? '> ' + +is.toFixed(1) + '\u00d7' : '';
     made = pace.making && v.edges === 'best' ? made + 0.25 : 0; best.textContent = made > 0 && made < 30 ? 'One moment' : 'Best';
     count.textContent = Math.round(pace.reached) + (document.body.classList.contains('panel') ? '' : ' fps'); }, 250);
   send();
   const now = () => { started = true; send(); };
-  window.panel = { v, send: now, line, text, show, sets: SETS, stations: STATIONS, go: (k) => { v.at = k; went++; now(); }, tab: (n) => { tab = n; for (const f of redraw) f(); } };                      // (for the checks)
+  window.panel = { v, send: now, line, text, show, sets: SETS, stations: STATIONS, halls: HALLS, go: (k) => { v.at = k; hall = STATIONS.find((o) => o[0] === k)[6]; went++; now(); }, tab: (n) => { tab = n; for (const f of redraw) f(); } };                      // (for the checks)
 })();
 </script>
 <script type="module">
@@ -783,13 +814,13 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     window.plankton_version = version ? '?v=' + version : '';                  // (every file is asked for with it)
     for (const f of ['data/manifest.txt', 'data/game.json', 'data/look.cfg', 'data/game.plopg']) start.file(f);
     // the engine's glue: one that does not come is asked for at another address (a browser asks for the same one only once)
-    const GLUE = './plankton_engine.js?v=67ef2cd900';
+    const GLUE = './plankton_engine.js?v=4e1669f68e';
     const glue = start.tries('plankton_engine.js', (tick, signal, n) => import(n ? GLUE + (GLUE.includes('?') ? '&' : '?') + 'again=' + n : GLUE))
       .catch((e) => { throw Object.assign(e, { final: true }); });
     glue.catch(() => {});
     // the engine, counted while it comes
     start.tries('plankton_engine.wasm', async (tick, signal, n) => {
-      const r = await start.answer('./plankton_engine.wasm?v=67ef2cd900', signal, n);
+      const r = await start.answer('./plankton_engine.wasm?v=4e1669f68e', signal, n);
       const all = +document.querySelector('meta[name=plankton-engine-bytes]')?.content || 0, mb = (b) => (b / 1e6).toFixed(1);
       // (counted on a copy: only the browser's own answer lets it keep the engine made ready, for the next visit)
       const copy = r.clone().body.getReader();
