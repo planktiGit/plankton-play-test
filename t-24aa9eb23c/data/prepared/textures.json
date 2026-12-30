@@ -1,7 +1,92 @@
 {
+ "textures/brass_vase_03_arm_1k.jpg": {
+  "file": "brass_vase_03_arm_1k_79604a463588.dds",
+  "kind": "data",
+  "size": 1024
+ },
+ "textures/brass_vase_03_diff_1k.jpg": {
+  "file": "brass_vase_03_diff_1k_0ca8d73e6041.dds",
+  "kind": "colour",
+  "size": 1024
+ },
+ "textures/brass_vase_03_nor_gl_1k.jpg": {
+  "file": "brass_vase_03_nor_gl_1k_a39e8dc88021.dds",
+  "kind": "normal",
+  "size": 1024
+ },
+ "textures/ceramic_vase_01_arm_1k.jpg": {
+  "file": "ceramic_vase_01_arm_1k_55ad2a9fb0fc.dds",
+  "kind": "data",
+  "size": 1024
+ },
+ "textures/ceramic_vase_01_diff_1k.jpg": {
+  "file": "ceramic_vase_01_diff_1k_806dd48f616b.dds",
+  "kind": "colour",
+  "size": 1024
+ },
+ "textures/ceramic_vase_01_nor_gl_1k.jpg": {
+  "file": "ceramic_vase_01_nor_gl_1k_6722588dfa90.dds",
+  "kind": "normal",
+  "size": 1024
+ },
+ "textures/hair_strands_diff_1k.png": {
+  "file": "hair_strands_diff_1k_9d4f20f81b6c.dds",
+  "kind": "colour",
+  "size": 1024
+ },
+ "textures/hair_strands_nor_gl_1k.png": {
+  "file": "hair_strands_nor_gl_1k_c75ce71406b8.dds",
+  "kind": "normal",
+  "size": 1024
+ },
+ "textures/man.jpg": {
+  "file": "man_9303cd38d252.dds",
+  "kind": "colour",
+  "size": 256
+ },
+ "textures/marble_bust_01_diff_1k.jpg": {
+  "file": "marble_bust_01_diff_1k_751a307831ee.dds",
+  "kind": "colour",
+  "size": 1024
+ },
+ "textures/marble_bust_01_nor_gl_1k.jpg": {
+  "file": "marble_bust_01_nor_gl_1k_79be85f395c6.dds",
+  "kind": "normal",
+  "size": 1024
+ },
+ "textures/moon_rock_02_arm_1k.jpg": {
+  "file": "moon_rock_02_arm_1k_c6291b32a49b.dds",
+  "kind": "data",
+  "size": 1024
+ },
+ "textures/moon_rock_02_diff_1k.jpg": {
+  "file": "moon_rock_02_diff_1k_eaefb7b504ea.dds",
+  "kind": "colour",
+  "size": 1024
+ },
+ "textures/moon_rock_02_nor_gl_1k.jpg": {
+  "file": "moon_rock_02_nor_gl_1k_1456b3663fde.dds",
+  "kind": "normal",
+  "size": 1024
+ },
  "textures/woman.jpg": {
-  "file": "woman_d9feb7f6291e.dds",
+  "file": "woman_1c35b5ffaf9c.dds",
   "kind": "colour",
   "size": 512
+ },
+ "textures/wood_table_001_diff_1k.jpg": {
+  "file": "wood_table_001_diff_1k_c4166b4f6d9f.dds",
+  "kind": "colour",
+  "size": 1024
+ },
+ "textures/wood_table_001_nor_gl_1k.jpg": {
+  "file": "wood_table_001_nor_gl_1k_21918145990d.dds",
+  "kind": "normal",
+  "size": 1024
+ },
+ "textures/wood_table_001_rough_1k.jpg": {
+  "file": "wood_table_001_rough_1k_044fcbdc8b3a.dds",
+  "kind": "data",
+  "size": 1024
  }
 }
