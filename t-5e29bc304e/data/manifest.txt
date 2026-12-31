@@ -1,0 +1,5 @@
+data/game.json
+data/game.plopg
+data/look.cfg
+data/textures/drawing_360_4k.exr
+# 9608782 bytes
