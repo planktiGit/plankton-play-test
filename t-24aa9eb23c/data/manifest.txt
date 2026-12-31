@@ -14,9 +14,9 @@ data/prepared/moon_rock_02_arm_1k_c6291b32a49b.dds
 data/prepared/moon_rock_02_diff_1k_eaefb7b504ea.dds
 data/prepared/moon_rock_02_nor_gl_1k_1456b3663fde.dds
 data/prepared/textures.json
-data/prepared/wood_table_001_diff_1k_0093b8f3970b.dds
-data/prepared/wood_table_001_nor_gl_1k_9fe135ece21a.dds
-data/prepared/wood_table_001_rough_1k_b6b5ea9d14d2.dds
+data/prepared/wood_table_001_diff_1k_9476abc74ff6.dds
+data/prepared/wood_table_001_nor_gl_1k_cc4a13305965.dds
+data/prepared/wood_table_001_rough_1k_2374e5b96e96.dds
 data/textures/bokeh.png
 data/textures/breaking.png
 data/textures/breaking_col.exr
@@ -220,4 +220,4 @@ data/zones/room_rays__ray_soft_edge__ray_soft_edge_sign_above.plopg
 data/zones/room_rays__ray_soft_edge__ray_soft_edge_sign_beside.plopg
 data/textures/stamp.png
 data/textures/morph_8x4.png
-# 36408850 bytes
+# 36411957 bytes
