@@ -220,4 +220,4 @@ data/zones/room_rays__ray_soft_edge__ray_soft_edge_sign_above.plopg
 data/zones/room_rays__ray_soft_edge__ray_soft_edge_sign_beside.plopg
 data/textures/stamp.png
 data/textures/morph_8x4.png
-# 36411957 bytes
+# 36431028 bytes

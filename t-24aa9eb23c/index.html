@@ -13,10 +13,10 @@
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
 <meta name="plankton-full-screen" content="on">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="25171098">
+<meta name="plankton-engine-bytes" content="25229708">
 <!-- the version of the game's files (data/), asked for with it: a new game online never meets old files a browser still keeps. The
      engine's own is in its two addresses below (web/stamp.py, Export) -->
-<meta name="plankton-game-version" content="0477ce221f">
+<meta name="plankton-game-version" content="b73f11d2c7">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -368,6 +368,8 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   #panel #tabs button { flex: 1 1 auto; border-color: transparent; background: none; min-width: 0; border-bottom: 3px solid transparent; border-radius: 6px; }
   .setting { display: flex; gap: 4px; align-items: center; margin-top: 4px; }
   .setting > span { flex: 0 0 64px; }
+  .setting input { flex: 1 1 auto; min-width: 0; height: 40px; margin: 0; accent-color: #ffd21f; touch-action: none; }
+  .setting output { flex: 0 0 52px; text-align: right; font-variant-numeric: tabular-nums; }
   .setting > span.more { flex: 0 0 auto; margin-left: 6px; }
   #panel .setting button { flex: 1 1 auto; min-width: 0; }
   #panel .setting button.gap { margin-left: 8px; }
@@ -401,36 +403,36 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   const SHAPES = [["circle", "Circle", ["bokeh_shape = circle", "bokeh_anisotropy = 0"]], ["oval", "Oval", ["bokeh_shape = circle", "bokeh_anisotropy = 0.5"]], ["hex", "Hex", ["bokeh_shape = poly", "bokeh_sides = 6", "bokeh_anisotropy = 0"]], ["heart", "Heart", ["bokeh_shape = curve", "bokeh_anisotropy = 0", "bokeh_curve = 0,0.312 0.00383,0.343 0.0295,0.427 0.0936,0.54 0.203,0.65 0.354,0.725 0.53,0.744 0.707,0.695 0.86,0.586 0.964,0.43 1,0.25 0.964,0.0628 0.86,-0.119 0.707,-0.289 0.53,-0.449 0.354,-0.6 0.203,-0.742 0.0936,-0.869 0.0295,-0.971 0.00383,-1.04 1.84e-48,-1.06 -0.00383,-1.04 -0.0295,-0.971 -0.0936,-0.869 -0.203,-0.742 -0.354,-0.6 -0.53,-0.449 -0.707,-0.289 -0.86,-0.119 -0.964,0.0628 -1,0.25 -0.964,0.43 -0.86,0.586 -0.707,0.695 -0.53,0.744 -0.354,0.725 -0.203,0.65 -0.0936,0.54 -0.0295,0.427 -0.00383,0.343"]], ["stamp", "Stamp", ["bokeh_shape = map", "bokeh_anisotropy = 0", "bokeh_map = textures/stamp.png", "bokeh_map_tiles = 1x1", "bokeh_map_fps = 4"]], ["morph", "Morph", ["bokeh_shape = map", "bokeh_anisotropy = 0", "bokeh_map = textures/morph_8x4.png", "bokeh_map_tiles = 8x4", "bokeh_map_fps = 4"]]];
   const START = {};
   // each setting: its name, its tab, its values [as it is kept, on the button, its lines for the engine]
-  const blur = (f) => ['fstop = ' + f, 'dof_max = ' + (24 * Math.max(1.4 / f, 1)).toFixed(1), 'bokeh_max = ' + Math.min(9 * Math.max(1.4 / f, 1), 40).toFixed(1)];        // (below f/1.4 the largest blur grows with the lens' opening)
+  const blur = (f) => ['dof = on', 'fstop = ' + f, 'dof_max = ' + (24 * Math.max(1.4 / f, 1)).toFixed(1), 'bokeh_max = ' + Math.min(9 * Math.max(1.4 / f, 1), 40).toFixed(1)];        // (below f/1.4 the largest blur grows with the lens' opening)
   const SETS = {
     ...(STATIONS.length ? { show: ['Go to', 'Show', [['all', 'All stations', []], ['one', 'Only this one', []]], () => v.at.startsWith('start')] } : {}),
     ...(ROOMS.length > 1 ? { rooms: ['Go to', 'Rooms', [['near', 'Load when near', ['in_all_rooms = 0']], ['all', 'Keep all rooms', ['in_all_rooms = 1']]]] } : {}),
-    edges: ['Edges', 'Edges', [['now', 'Now', ['aa = 1', 'web_small_aa = 1']], ['softer', 'Softer', ['aa = 4', 'web_small_aa = 3']], ['best', 'Best', ['aa = 5', 'web_small_aa = 4']]]],
-    size: ['Edges', 'Resolution', [['auto', 'Auto', ['web_picture = 0', 'web_small_picture = 1.5', 'web_small_picture_tablet = 1']], ...[1, 1.5, 2].map((x) => [String(x), x + '\u00d7', ['web_picture = 1', 'web_small_picture = ' + x, 'web_small_picture_tablet = ' + x]])]],
-    rate: ['Edges', 'Rate', [['auto', 'Auto', ['frame_rate = 60', 'web_steady = on']], ['60', '60', ['frame_rate = 60', 'web_steady = off']], ['30', '30', ['frame_rate = 30', 'web_steady = off']]]],
+    edges: ['Quality', 'Anti-aliasing', [['now', 'Now', ['aa = 1', 'web_small_aa = 1']], ['softer', 'Softer', ['aa = 4', 'web_small_aa = 3']], ['best', 'Best', ['aa = 5', 'web_small_aa = 4']]]],
+    size: ['Quality', 'Resolution', [['auto', 'Auto', ['web_picture = 0', 'web_small_picture = 1.5', 'web_small_picture_tablet = 1']], ...[1, 1.5, 2].map((x) => [String(x), x + '\u00d7', ['web_picture = 1', 'web_small_picture = ' + x, 'web_small_picture_tablet = ' + x]])]],
+    rate: ['Quality', 'Frame rate', [['auto', 'Auto', ['frame_rate = 60', 'web_steady = on']], ['60', '60', ['frame_rate = 60', 'web_steady = off']], ['30', '30', ['frame_rate = 30', 'web_steady = off']]]],
     shadows: ['Shadows', 'Shadows', [['off', 'Off', ['shadows = off', 'light_shadows = 0']], ['hard', 'Hard', ['shadows = on', 'light_shadows = 1', 'shadow_soft = 0']], ['soft', 'Soft', ['shadows = on', 'light_shadows = 1', 'shadow_soft = 2']]]],
-    contact: ['Shadows', 'Contact', [['off', 'Off', ['contact = 0']], ['on', 'On', ['contact = 0.8']]]],
-    ao: ['Shadows', 'AO', [['off', 'Off', ['ao = 0']], ['on', 'On', ['ao = 1']], ['strong', 'Strong', ['ao = 2']]]],
-    bokeh: ['Camera', 'Bokeh', [['off', 'Off', ['dof = off']], ...SHAPES.map(([k, t, l]) => [k, t, ['dof = on', ...l]])]],
-    fstop: ['Camera', 'F-stop', [0.25, 0.5, 1, 2, 4].map((f) => [String(f), 'f/' + f, blur(f)]), () => v.bokeh === 'off'],
-    focus: ['Camera', 'Focus', [['auto', 'Auto', ['auto_focus = 1']], ...[0.8, 3.3, 7, 12].map((m) => [String(m), m + ' m', ['auto_focus = 0', 'focus = ' + m]])], () => v.bokeh === 'off'],
-    zoom: ['Camera', 'Zoom', [0.7, 1, 1.5, 2, 3].map((x) => [String(x), x + '\u00d7', ['zoom = ' + x]])],
-    motion: ['Camera', 'Motion', [['off', 'Off', []], ['whole', 'Object', ['motion_blur_things = whole']], ['trail', 'Trail', ['motion_blur_things = trail']]]],
-    shutter: ['Camera', '', [60, 30, 15].map((n) => ['1/' + n, '1/' + n + ' s', ['motion_blur = ' + (1 / n).toFixed(4)]]), () => v.motion === 'off'],
+    contact: ['Shadows', 'Contact shadows', [['off', 'Off', ['contact = 0']], ['on', 'On', ['contact = 0.8']]]],
+    ao: ['Shadows', 'Ambient occlusion', [['off', 'Off', ['ao = 0']], ['on', 'On', ['ao = 1']], ['strong', 'Strong', ['ao = 2']]]],
+    // (a slider, logarithmic as a lens' ring: six steps a double, from f/0.25 to f/22)
+    stop: ['Camera', 'F-stop', [['0', 'Off', ['dof = off']], ...[...Array(40)].map((_, i) => 0.25 * 2 ** (i / 6)).map((f) => [f.toFixed(2), 'f/' + (f < 1 ? f.toFixed(2) : f < 10 ? f.toFixed(1) : f.toFixed(0)), blur(f)])], null, true],         // (0 as on Houdini's camera: everything sharp)
+    ...(SHAPES.length ? { bokeh: ['Camera', 'Bokeh', SHAPES.map(([k, t, l]) => [k, t, l]), () => v.stop === '0'] } : {}),
+    focus: ['Camera', 'Focus', [['auto', 'Auto', ['auto_focus = 1']], ...[0.8, 3.3, 7, 12].map((m) => [String(m), m + ' m', ['auto_focus = 0', 'focus = ' + m]])], () => v.stop === '0'],
+    mm: ['Camera', 'Focal length', [14, 18, 24, 28, 35, 40, 50, 70, 85, 105, 135, 200].map((x) => [String(x), x + ' mm', ['focal = ' + x]]), null, true],
+    motion: ['Camera', 'Motion blur', [['off', 'Off', []], ['whole', 'Object', ['motion_blur_things = whole']], ['trail', 'Trail', ['motion_blur_things = trail']]]],
+    shutter: ['Camera', 'Shutter', [60, 30, 15].map((n) => ['1/' + n, '1/' + n + ' s', ['motion_blur = ' + (1 / n).toFixed(4)]]), () => v.motion === 'off'],
     walk: ['Player', 'Speed', [1.5, 3, 5, 8].map((x) => [String(x), x + ' m/s', ['player_speed = ' + x]])],
-    glow: ['Light', 'Glow', [['off', 'Off', ['bloom = 0']], ['on', 'On', ['bloom = 0.3']], ['strong', 'Strong', ['bloom = 1']]]],
-    reflect: ['Light', 'Reflect', [['off', 'Off', ['ssr = off']], ['on', 'On', ['ssr = on']]]],
+    glow: ['Light', 'Bloom', [['off', 'Off', ['bloom = 0']], ['on', 'On', ['bloom = 0.3']], ['strong', 'Strong', ['bloom = 1']]]],
+    reflect: ['Light', 'Reflections', [['off', 'Off', ['ssr = off']], ['on', 'On', ['ssr = on']]]],
     breathe: ['Light', 'Breathe', [['off', 'Off', ['breath_cam = 0']], ['little', 'Little', ['breath_cam = 1']], ['more', 'More', ['breath_cam = 2.5']]]],
     color: ['Light', '+Color', [['off', 'Off', ['breath_color = 0']], ['little', 'Little', ['breath_color = 0.1']], ['more', 'More', ['breath_color = 0.3']]]],
     ...(ROOMS.some((r) => r[0] === 'rays') ? {
-      rays: ['Rays', 'Rays', [['off', 'Off', ['web_traced = off']], ['on', 'On', ['web_traced = on']]]],
+      rays: ['Rays', 'Ray tracing', [['off', 'Off', ['web_traced = off']], ['on', 'On', ['web_traced = on']]]],
       where: ['Rays', '+Show', [['light', 'Picture', ['web_traced_show = off']], ['rays', 'Rays', ['web_traced_show = on']]], () => drawn() === 'off'],
       pixels: ['Rays', 'Rays for', [['auto', 'Auto', ['web_traced_pixels = 0']], ['1', 'Every pixel', ['web_traced_pixels = 1']], ['2', '2nd', ['web_traced_pixels = 2']], ['4', '4th', ['web_traced_pixels = 4']]], () => drawn() === 'off'],
       bounces: ['Rays', 'Bounces', [1, 3, 6].map((n) => [String(n), String(n), ['web_traced_bounces = ' + n]]), () => drawn() === 'off'],
     } : {}),
   };
-  if (!SHAPES.length) SETS.bokeh[2].push(['on', 'On', ['dof = on']]);
-  const FIRST = { ...(STATIONS.length ? { show: 'all' } : {}), ...(ROOMS.length > 1 ? { rooms: 'near' } : {}), edges: 'softer', shadows: 'soft', contact: 'on', ao: 'on', bokeh: 'off', fstop: '0.5', focus: '3.3', motion: 'off', zoom: '1', walk: '3', shutter: '1/30', glow: 'on', reflect: 'on', breathe: 'little', color: 'off', size: 'auto', rate: 'auto', ...(SETS.rays ? { rays: 'on', where: 'light', pixels: 'auto', bounces: '3' } : {}), ...START };
+  const FIRST = { ...(STATIONS.length ? { show: 'all' } : {}), ...(ROOMS.length > 1 ? { rooms: 'near' } : {}), edges: 'softer', shadows: 'soft', contact: 'on', ao: 'on', stop: '0', ...(SHAPES.length ? { bokeh: SHAPES[0][0] } : {}), focus: '3.3', motion: 'off', mm: '40', walk: '3', shutter: '1/30', glow: 'on', reflect: 'on', breathe: 'little', color: 'off', size: 'auto', rate: 'auto', ...(SETS.rays ? { rays: 'on', where: 'light', pixels: 'auto', bounces: '3' } : {}), ...START };
   const v = {};
   let went = 0, asked = 0, landed = -1; // (the jumps so far; when the last one was asked for; the last one that arrived)
   // the rooms that are there, as the engine says (a game without: all of them)
@@ -528,7 +530,13 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
       })));
     }
     let last;
-    for (const [k, [t, name, values, idle]] of Object.entries(SETS)) if (t === n) {
+    for (const [k, [t, name, values, idle, slides]] of Object.entries(SETS)) if (t === n) {
+      if (slides) {
+        const s = el('input', { type: 'range', min: 0, max: values.length - 1, step: 1, id: 'is_' + k, oninput: () => { started = true; v[k] = values[+s.value][0]; send(); } }), o = el('output');
+        redraw.push(() => { const i = values.findIndex((x) => x[0] === v[k]); s.value = i; o.textContent = values[i][1]; });
+        p.append(last = el('label', { className: 'setting' }, el('span', { textContent: name }), s, o));
+        continue;
+      }
       const l = values.map(([x, text]) => { const b = button(text, () => (k === 'rays' ? drawn() : v[k]) === x, () => { const again = k === 'rays' && x === 'on' && slow(); v[k] = again ? 'off' : x; if (again) setTimeout(() => { v[k] = x; send(); }, 500); }, idle); b.dataset.is = k + '=' + x; return b; });
       // (no name, or one with a +: goes on in the line before)
       if (name[0] === '+') last.append(el('span', { textContent: name.slice(1), className: 'more' }), ...l);
@@ -935,13 +943,13 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     window.plankton_version = version ? '?v=' + version : '';                  // (every file is asked for with it)
     for (const f of ['data/manifest.txt', 'data/game.json', 'data/look.cfg', 'data/game.plopg']) start.file(f);
     // the engine's glue: one that does not come is asked for at another address (a browser asks for the same one only once)
-    const GLUE = './plankton_engine.js?v=0aa1c2816c';
+    const GLUE = './plankton_engine.js?v=d8b4bba3f8';
     const glue = start.tries('plankton_engine.js', (tick, signal, n) => import(n ? GLUE + (GLUE.includes('?') ? '&' : '?') + 'again=' + n : GLUE))
       .catch((e) => { throw Object.assign(e, { final: true }); });
     glue.catch(() => {});
     // the engine, counted while it comes
     start.tries('plankton_engine.wasm', async (tick, signal, n) => {
-      const r = await start.answer('./plankton_engine.wasm?v=0aa1c2816c', signal, n);
+      const r = await start.answer('./plankton_engine.wasm?v=d8b4bba3f8', signal, n);
       const all = +document.querySelector('meta[name=plankton-engine-bytes]')?.content || 0, mb = (b) => (b / 1e6).toFixed(1);
       // (counted on a copy: only the browser's own answer lets it keep the engine made ready, for the next visit)
       const copy = r.clone().body.getReader();
