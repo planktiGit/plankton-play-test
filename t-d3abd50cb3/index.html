@@ -13,7 +13,7 @@
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
 <meta name="plankton-full-screen" content="on">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="25229708">
+<meta name="plankton-engine-bytes" content="25233262">
 <!-- the version of the game's files (data/), asked for with it: a new game online never meets old files a browser still keeps. The
      engine's own is in its two addresses below (web/stamp.py, Export) -->
 <meta name="plankton-game-version" content="b91540c73c">
@@ -384,6 +384,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   @media (orientation: landscape) and (max-height: 430px) { .setting, .setting input { height: 30px; } #panel .pick button { height: 32px; } .group { margin-top: 2px; padding-top: 3px; } }
   .pick { display: flex; gap: 4px; margin: 4px 0; } .pick button { flex: 1 1 0; min-width: 0; overflow: hidden; } #panel .pick button[aria-pressed=true] { background: #ffd21f; color: #111; border-color: #ffd21f; font-weight: 600; }
   #panel #shown { flex: 1 1 auto; height: 32px; }
+  .setting select { flex: 1 1 auto; min-width: 0; height: 32px; padding: 0 6px; font: inherit; color: #eee; background: #23262c; border: 1px solid #666; border-radius: 9px; }
   .pick button.off { text-decoration: line-through; opacity: 0.6; }
 </style>
 <div id="bar"><div id="count" title="Pictures a second">...</div><button id="open" type="button" aria-expanded="false">Settings</button></div>
@@ -391,8 +392,10 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
 <script>
 (() => {
   // the shells as the game has them, far to near (make_shells_page.py)
-  const SHELLS = [{"name": "Sky", "size": 0.0, "turn": [0.0, 0.0, 0.0], "seen": 1.0}, {"name": "Dust", "size": 40.0, "turn": [0.0, 0.4, 0.0], "seen": 1.0}, {"name": "Planets", "size": 15.0, "turn": [0.0, 1.0, 0.0], "seen": 1.0}, {"name": "Rocks", "size": 6.0, "turn": [-0.2, -2.5, -0.0], "seen": 1.0}], N = SHELLS.length;
+  const SHELLS = [{"name": "Sky", "size": 0.0, "turn": [0.0, 0.0, 0.0], "seen": 1.0, "mix": "over"}, {"name": "Dust", "size": 40.0, "turn": [0.0, 0.4, 0.0], "seen": 1.0, "mix": "over"}, {"name": "Planets", "size": 15.0, "turn": [0.0, 1.0, 0.0], "seen": 1.0, "mix": "over"}, {"name": "Rocks", "size": 6.0, "turn": [-0.2, -2.5, -0.0], "seen": 1.0, "mix": "over"}], N = SHELLS.length;
   const SIZES = [2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 40, 60, 100, 0];         // metres; 0: endlessly far
+  // how a shell is put over what is behind it: the engine's words (Houdini's Blend COP), the menu's
+  const MIX = [['over', 'Over (Normal)'], ['add', 'Add'], ['multiply', 'Multiply'], ['screen', 'Screen'], ['max', 'Maximum (Lighten)'], ['min', 'Minimum (Darken)'], ['overlay', 'Overlay'], ['diff', 'Difference']];
   const nearest = (x) => x <= 0 ? SIZES.length - 1 : SIZES.slice(0, -1).reduce((b, s, i) => Math.abs(s - x) < Math.abs(SIZES[b] - x) ? i : b, 0);
   // The lens and the walk, the same on every test page (make_*.py put this into the panel; the shapes: camera_kit.py).
   // each: its tab, its name, from, to, step, its lines for the engine, its buttons (none: a slider), what the slider says, where it starts, grey when
@@ -415,7 +418,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
 
   // each setting: from, to, step, where it starts; the shells' own: a letter and the shell's number
   const SETS = { many: [0, N, 1, N], moving: [0, 2, 0.05, 0], ...Object.fromEntries(Object.entries(LENS).map(([k, s]) => [k, [s[2], s[3], s[4], s[8]]])) };
-  SHELLS.forEach((s, i) => { SETS['on' + i] = [0, 1, 1, 1]; SETS['size' + i] = [0, SIZES.length - 1, 1, nearest(s.size)]; 'XYZ'.split('').forEach((a, k) => { SETS['turn' + a + i] = [-10, 10, 0.1, s.turn[k]]; }); SETS['seen' + i] = [0, 1, 0.05, s.seen]; });
+  SHELLS.forEach((s, i) => { SETS['on' + i] = [0, 1, 1, 1]; SETS['size' + i] = [0, SIZES.length - 1, 1, nearest(s.size)]; 'XYZ'.split('').forEach((a, k) => { SETS['turn' + a + i] = [-10, 10, 0.1, s.turn[k]]; }); SETS['seen' + i] = [0, 1, 0.05, s.seen]; SETS['mix' + i] = [0, MIX.length - 1, 1, Math.max(0, MIX.findIndex((m) => m[0] === s.mix))]; });
   const v = {}, shows = (i) => i < v.many && v['on' + i] > 0;
   const line = () => Object.keys(SETS).map((k) => k + '=' + v[k]).join(' ');
   const take = (t) => { for (const k in SETS) v[k] = SETS[k][3]; for (const w of (t ?? '').trim().split(/\s+/)) { const [k, x] = w.split('='), s = SETS[k]; if (s && x !== '' && isFinite(x)) v[k] = Math.min(s[1], Math.max(s[0], +x)); } };
@@ -432,7 +435,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   // the three turns together are one: about the axis they make, as fast as it is long
   const turning = (i) => { const w = ['X', 'Y', 'Z'].map((a) => v['turn' + a + i]), n = Math.hypot(...w); return n ? `axis ${w.map((x) => (x / n).toFixed(6)).join(' ')} speed ${n.toFixed(5)}` : 'axis 0 1 0 speed 0'; };
   const send = () => {
-    window.plankton_set = [...SHELLS.map((s, i) => `shell${i + 1} = on ${+shows(i)} radius ${SIZES[v['size' + i]]} ${turning(i)} opacity ${v['seen' + i]}`),
+    window.plankton_set = [...SHELLS.map((s, i) => `shell${i + 1} = on ${+shows(i)} radius ${SIZES[v['size' + i]]} ${turning(i)} opacity ${v['seen' + i]} mix ${MIX[Math.round(v['mix' + i])][0]}`),
       `sway = ${v.moving} 14`, ...Object.entries(LENS).map(([k, s]) => s[5](v[k])), ...READY, ['go =', went, ...place()].join(' '), 'web_traced = on', 'bloom_shape = round', 'phone_held = 2'].join('\n');
     clearTimeout(late); late = setTimeout(keep, 400);
     for (const f of redraw) f();
@@ -466,6 +469,9 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   slider('Size', () => 'size' + shell, (x) => SIZES[x] ? SIZES[x] + ' m' : 'far', gone);
   for (const a of ['X', 'Y', 'Z']) slider('Turn ' + a, () => 'turn' + a + shell, (x) => x.toFixed(1) + '\u00b0/s', gone);
   slider('Opacity', () => 'seen' + shell, (x) => x.toFixed(2), gone);
+  const mix = el('select', { id: 'is_blend', onchange: () => { v['mix' + shell] = +mix.value; send(); } }, ...MIX.map((m, i) => el('option', { value: i, textContent: m[1] }))), mix_row = el('label', { className: 'setting' }, el('span', { textContent: 'Blend' }), mix);
+  redraw.push(() => { mix.value = v['mix' + shell]; mix_row.classList.toggle('idle', gone()); });
+  into.append(mix_row);
   for (const [k, [g, name, , , , , names, says, , idle]] of Object.entries(LENS)) {
     part(g);
     if (!names) { slider(name, () => k, says, idle); continue; }
@@ -847,13 +853,13 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     window.plankton_version = version ? '?v=' + version : '';                  // (every file is asked for with it)
     for (const f of ['data/manifest.txt', 'data/game.json', 'data/look.cfg', 'data/game.plopg']) start.file(f);
     // the engine's glue: one that does not come is asked for at another address (a browser asks for the same one only once)
-    const GLUE = './plankton_engine.js?v=d8b4bba3f8';
+    const GLUE = './plankton_engine.js?v=e297818d4a';
     const glue = start.tries('plankton_engine.js', (tick, signal, n) => import(n ? GLUE + (GLUE.includes('?') ? '&' : '?') + 'again=' + n : GLUE))
       .catch((e) => { throw Object.assign(e, { final: true }); });
     glue.catch(() => {});
     // the engine, counted while it comes
     start.tries('plankton_engine.wasm', async (tick, signal, n) => {
-      const r = await start.answer('./plankton_engine.wasm?v=d8b4bba3f8', signal, n);
+      const r = await start.answer('./plankton_engine.wasm?v=e297818d4a', signal, n);
       const all = +document.querySelector('meta[name=plankton-engine-bytes]')?.content || 0, mb = (b) => (b / 1e6).toFixed(1);
       // (counted on a copy: only the browser's own answer lets it keep the engine made ready, for the next visit)
       const copy = r.clone().body.getReader();
