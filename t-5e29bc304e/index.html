@@ -13,7 +13,7 @@
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
 <meta name="plankton-full-screen" content="on">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="24845731">
+<meta name="plankton-engine-bytes" content="25177244">
 <!-- the version of the game's files (data/), asked for with it: a new game online never meets old files a browser still keeps. The
      engine's own is in its two addresses below (web/stamp.py, Export) -->
 <meta name="plankton-game-version" content="4bf25d773d">
@@ -372,6 +372,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   @media (min-width: 601px), (orientation: landscape) { #tabs { margin-top: 46px; } }
   /* (an upright phone: at the bottom, so what the sliders change is seen above) */
   @media (orientation: portrait) and (max-width: 600px) { #panel { top: auto; bottom: 0; border-radius: 12px 12px 0 0; padding: 6px 10px calc(env(safe-area-inset-bottom, 0px) + 8px); } .setting, .setting input { height: 34px; } }
+  #told { min-height: 2.4em; line-height: 1.2; padding: 6px 2px 0; opacity: 0.8; }
 </style>
 <div id="bar"><div id="count" title="Pictures a second">...</div><button id="open" type="button" aria-expanded="false">Settings</button></div>
 <div id="panel" hidden></div>
@@ -397,22 +398,26 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     // cheapest first: FXAA, its long search, then more rays at the edges of what is drawn with rays, then four samples at the shapes' edges
     edge: ['Edges', 'Edges', 0, 6, 1, (x) => { const [aa, small, rays] = [[0, 2, 0], [1, 1, 0], [4, 3, 0], [4, 3, 2], [4, 3, 1], [5, 4, 2], [5, 4, 1]][x]; return ['aa = ' + aa, 'web_small_aa = ' + small, 'web_traced_pixels = ' + rays, 'web_traced_edges = 1'].join('\n'); }],
     size: ['Edges', 'Resolution', 0, 3, 1, (x) => (x ? ['web_picture = 1', 'web_small_picture = ' + [1, 1.5, 2][x - 1], 'web_small_picture_tablet = ' + [1, 1.5, 2][x - 1]] : ['web_picture = 0', 'web_small_picture = 1.5', 'web_small_picture_tablet = 1']).join('\n'), ['Auto', '1\u00d7', '1.5\u00d7', '2\u00d7']],
+    // off: floor, glass and mirrors drawn the usual way, from the picture itself and the sky
+    rays: ['Rays', 'Rays', 0, 1, 1, (x) => 'web_traced = ' + (x ? 'on' : 'off'), ['Off', 'On']],
+    bounces: ['Rays', 'Bounces', 0, 3, 1, (x) => 'web_traced_bounces = ' + [0, 1, 3, 6][x], ['Auto', '1', '3', '6']],
+    where: ['Rays', 'Show', 0, 1, 1, (x) => 'web_traced_show = ' + (x ? 'on' : 'off'), ['Picture', 'Rays']],
   };
-  const FIRST = { sky: 1.6, seen: 1, turn: 0, spin: 1, sun: 1.2, side: 80, bloom: 0.6, from: 0.7, wide: 2, round: 1, frosty: 0.2, grain: 0.6, grit: 2, frost: 2, edge: 5, size: 0 }, v = {};
+  const FIRST = { sky: 1.6, seen: 1, turn: 0, spin: 1, sun: 1.2, side: 80, bloom: 0.6, from: 0.7, wide: 2, round: 1, frosty: 0.2, grain: 0.6, grit: 2, frost: 2, edge: 5, size: 0, rays: 1, bounces: 0, where: 0 }, v = {};
   const line = () => Object.keys(SETS).map((k) => k + '=' + v[k]).join(' ');
   const take = (t) => { Object.assign(v, FIRST); for (const w of (t ?? '').trim().split(/\s+/)) { const [k, x] = w.split('='), s = SETS[k]; if (s && x !== '' && isFinite(x)) v[k] = Math.min(s[3], Math.max(s[2], +x)); } };
   const key = 'plankton_settings ' + location.pathname, q = new URLSearchParams(location.search);
   const store = (f) => { try { return f(localStorage); } catch { return null; } };
   take(q.get('set') ?? store((s) => s.getItem(key)));
   if (!q.has('PLOP_PHONE_HELD')) q.set('PLOP_PHONE_HELD', '2');
-  const redraw = [];
+  const redraw = [], RAYS_ONLY = ['frosty', 'grain', 'grit', 'frost', 'bounces', 'where'];   // (nothing to see of these without rays: grey)
   let went = 1, moved = false;
   // where the visitor stands: near enough that the things fill the width; upright they are above the open sliders
   const place = () => innerWidth < innerHeight ? [0, 0, 2.35, 180, -11] : [0, 0, 3.1, 180, 3];
   let late = 0;                                                       // (Safari takes 100 new addresses in 30 seconds: written once the hand rests)
   const keep = () => { q.set('set', line()); history.replaceState(history.state, '', '?' + q); store((o) => o.setItem(key, line())); };
   const send = () => {
-    window.plankton_set = [...Object.entries(SETS).map(([k, s]) => s[5](v[k])), ['go =', went, ...place()].join(' '), 'web_traced = on', 'phone_held = 2'].join('\n');
+    window.plankton_set = [...Object.entries(SETS).map(([k, s]) => s[5](v[k])), ['go =', went, ...place()].join(' '), 'phone_held = 2'].join('\n');
     clearTimeout(late); late = setTimeout(keep, 400);
     for (const f of redraw) f();
   };
@@ -430,16 +435,20 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     if (names) {
       const all = names.map((t, i) => el('button', { type: 'button', textContent: t, onclick: () => { v[k] = i; send(); } }));
       redraw.push(() => all.forEach((e, i) => { e.classList.toggle('on', v[k] === i); e.setAttribute('aria-pressed', v[k] === i); }));
-      box.append(el('div', { className: 'setting' }, el('span', { textContent: name }), el('div', { className: 'choice' }, ...all)));
+      const l = el('div', { className: 'setting' }, el('span', { textContent: name }), el('div', { className: 'choice' }, ...all));
+      if (RAYS_ONLY.includes(k)) redraw.push(() => l.classList.toggle('idle', !v.rays));
+      box.append(l);
       continue;
     }
     const s = el('input', { type: 'range', min: from, max: to, step, id: 'is_' + k, oninput: () => { v[k] = +s.value; send(); } }), n = el('output');
     s.style.touchAction = 'none';
-    redraw.push(() => { s.value = v[k]; n.textContent = k === 'turn' || k === 'side' ? v[k] + '\u00b0' : k === 'grit' ? v[k] + ' mm' : k === 'edge' ? ['Off', 'Simple', 'Soft', 'Soft +', 'Fine', 'Best', 'Best +'][v[k]] : (+v[k]).toFixed(2); l.classList.toggle('idle', k === 'side' && !v.sun || (k === 'from' || k === 'wide') && !v.bloom || k === 'grit' && !v.grain); });
+    redraw.push(() => { s.value = v[k]; n.textContent = k === 'turn' || k === 'side' ? v[k] + '\u00b0' : k === 'grit' ? v[k] + ' mm' : k === 'edge' ? ['Off', 'Simple', 'Soft', 'Soft +', 'Fine', 'Best', 'Best +'][v[k]] : (+v[k]).toFixed(2); l.classList.toggle('idle', k === 'side' && !v.sun || (k === 'from' || k === 'wide') && !v.bloom || k === 'grit' && !v.grain || RAYS_ONLY.includes(k) && !v.rays); });
     const l = el('label', { className: 'setting' }, el('span', { textContent: name }), s, n);
     box.append(l);
   }
   let pace = null;
+  const told = el('div', { id: 'told' });
+  part('Rays').box.append(told);
   const said = el('textarea', { id: 'said', readOnly: true, hidden: true });
   said.setAttribute('aria-label', 'The settings as text');
   const text = () => `${line()} | ${pace ? pace.reached.toFixed(1) + ' a second, ' + (pace.picture ?? []).join('x') : 'no count'} | ${innerWidth}x${innerHeight}x${devicePixelRatio} | ${document.title}`;
@@ -456,6 +465,8 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   open.onclick = () => show(panel.hidden);
   for (const e of [panel, open]) for (const k of ['pointerdown', 'touchstart', 'touchmove', 'mousedown', 'wheel', 'keydown']) e.addEventListener(k, (x) => x.stopPropagation(), { passive: true });
   setInterval(() => { try { pace = JSON.parse(window.plankton_pace); } catch { return; }
+    told.textContent = !v.rays ? 'Without rays: mirrors and glass show only what is in the picture, and the sky'
+      : { 'too slow': 'Too slow with rays on this device: off by itself', 'not here': 'This device cannot draw rays', coarser: 'Slow on this device: coarser by itself' }[pace.rays] ?? (v.where ? 'Yellow: a pixel with its own ray. Violet: filled in between' : '\u00a0');
     count.textContent = Math.round(pace.reached) + (document.body.classList.contains('panel') ? '' : ' fps'); }, 250);
   send();
   window.panel = { v, send, line, text, show };                      // (for the checks)
@@ -810,13 +821,13 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     window.plankton_version = version ? '?v=' + version : '';                  // (every file is asked for with it)
     for (const f of ['data/manifest.txt', 'data/game.json', 'data/look.cfg', 'data/game.plopg']) start.file(f);
     // the engine's glue: one that does not come is asked for at another address (a browser asks for the same one only once)
-    const GLUE = './plankton_engine.js?v=f46788e88b';
+    const GLUE = './plankton_engine.js?v=dcc330704f';
     const glue = start.tries('plankton_engine.js', (tick, signal, n) => import(n ? GLUE + (GLUE.includes('?') ? '&' : '?') + 'again=' + n : GLUE))
       .catch((e) => { throw Object.assign(e, { final: true }); });
     glue.catch(() => {});
     // the engine, counted while it comes
     start.tries('plankton_engine.wasm', async (tick, signal, n) => {
-      const r = await start.answer('./plankton_engine.wasm?v=f46788e88b', signal, n);
+      const r = await start.answer('./plankton_engine.wasm?v=dcc330704f', signal, n);
       const all = +document.querySelector('meta[name=plankton-engine-bytes]')?.content || 0, mb = (b) => (b / 1e6).toFixed(1);
       // (counted on a copy: only the browser's own answer lets it keep the engine made ready, for the next visit)
       const copy = r.clone().body.getReader();
