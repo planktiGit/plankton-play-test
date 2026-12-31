@@ -13,10 +13,10 @@
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
 <meta name="plankton-full-screen" content="on">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="24859498">
+<meta name="plankton-engine-bytes" content="25177244">
 <!-- the version of the game's files (data/), asked for with it: a new game online never meets old files a browser still keeps. The
      engine's own is in its two addresses below (web/stamp.py, Export) -->
-<meta name="plankton-game-version" content="0d0e781e21">
+<meta name="plankton-game-version" content="4986d6a9d1">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -344,7 +344,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
 </script>
 <!-- The compact settings of a page to try things on (web/try/make_all_page.py puts it into a game's index.html; made for the exhibition of PLOP_game
      tools/build_exhibition.py, any other game takes it too, without the stations). In play one small button and the pictures a second. Open: tabs in one row, one line a setting, over the upper part of the
-     picture: the walk stick stays free. What it sets goes to the engine as window.plankton_set (core/src/tryout.rs), kept in the page's address (`set=`)
+     picture: the walk stick stays free. Previous / Next (also the arrow keys left and right) go from place to place. What it sets goes to the engine as window.plankton_set (core/src/tryout.rs), kept in the page's address (`set=`)
      and by the browser; "Copy settings" gives the same as one line of text. -->
 <style>
   #note, #full, #home { display: none !important; }
@@ -371,10 +371,18 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   #foot { display: flex; gap: 4px; margin-top: 6px; padding-top: 6px; border-top: 1px solid #444; }
   #foot button { flex: 1; }
   #said { width: 100%; height: 84px; box-sizing: border-box; margin-top: 4px; font: 12px/1.3 ui-monospace, monospace; background: #000; color: #fff; border: 1px solid #ffd21f; border-radius: 6px; user-select: text; -webkit-user-select: text; }
+  /* (low at the right: the stick is low at the left; the corner itself stays free, 60 x 66 pixels, for a button of the page) */
+  #steps { position: fixed; z-index: 1; bottom: calc(var(--bottom, 0px) + 16px); right: calc(var(--right, 0px) + 72px); width: 174px; display: flex; flex-wrap: wrap; gap: 6px; font: 13px/1.15 system-ui, sans-serif; color: #eee; user-select: none; -webkit-user-select: none; }
+  #steps[hidden] { display: none; }
+  @media (orientation: portrait) { #steps { bottom: calc(var(--bottom, 0px) + 76px); right: calc(var(--right, 0px) + 12px); } }
+  #steps button { flex: 0 0 84px; height: 52px; margin: 0; padding: 0; font: inherit; font-weight: 600; color: #eee; border: 1px solid #bbb; border-radius: 11px; background: rgba(0, 0, 0, 0.65); cursor: pointer; touch-action: manipulation; }
+  #steps div { flex: 0 0 100%; height: 22px; box-sizing: border-box; padding: 0 6px; line-height: 22px; text-align: center; white-space: nowrap; text-overflow: ellipsis; border-radius: 8px; background: rgba(0, 0, 0, 0.55); overflow: hidden; pointer-events: none; }
+  @media (orientation: landscape) and (max-height: 500px) { #steps { right: 44.5vw; bottom: calc(var(--bottom, 0px) + 8px); width: 298px; flex-wrap: nowrap; align-items: center; } #steps button { flex: 0 0 80px; height: 44px; } #steps div { flex: 0 1 126px; padding: 0 2px; font-size: 12px; } } /* a phone on its side: one row left of the signs, which reach nearly to the bottom */
   body.panel #open { min-width: 46px; } body.panel #count { min-width: 40px; background: none; padding: 0; }
 </style>
 <div id="bar"><div id="count" title="Pictures a second">...</div><button id="open" type="button" aria-expanded="false">Settings</button></div>
 <div id="panel" hidden></div>
+<div id="steps" hidden><div id="place" aria-live="polite"></div><button id="previous" type="button" title="The place before (arrow key left)">‹ Previous</button><button id="next" type="button" title="The next place (arrow key right)">Next ›</button></div>
 <script>
 (() => {
   // the page's own: its stations ([its Zone in the game, on the button, where the visitor stands: x, y, z, the Player's Yaw, its room, metres from its sign, its height,
@@ -458,7 +466,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   };
   // (the phone turned while he still stands there: placed again)
   let moved = false, spot = [];
-  for (const k of ['pointerdown', 'touchstart', 'keydown']) addEventListener(k, (e) => { if (!e.target.closest?.('#panel, #bar')) moved = true; }, { capture: true, passive: true });
+  for (const k of ['pointerdown', 'touchstart', 'keydown']) addEventListener(k, (e) => { if (!e.target.closest?.('#panel, #bar, #steps')) moved = true; }, { capture: true, passive: true });
   addEventListener('resize', () => { if (STATIONS.length) { if (!moved) jump(); send(); } });
   const send = () => {
     const s = Object.entries(SETS).flatMap(([k, [, , values]]) => (k === 'shutter' && v.motion === 'off' ? ['motion_blur = 0'] : values.find((o) => o[0] === (k === 'edges' && v[k] === 'best' && !started ? 'softer' : v[k]))[2]));
@@ -534,7 +542,16 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   panel.append(tabs, ...pages, said, el('div', { id: 'foot' }, el('button', { type: 'button', textContent: 'Reset', onclick: () => { take(''); said.hidden = true; send(); } }), copy));
   const show = (x) => { panel.hidden = !x; document.body.classList.toggle('panel', x); open.textContent = x ? 'Close' : 'Settings'; open.setAttribute('aria-expanded', x); said.hidden = true; };
   open.onclick = () => show(panel.hidden);
-  for (const e of [panel, open]) for (const k of ['pointerdown', 'touchstart', 'touchmove', 'mousedown', 'wheel', 'keydown']) e.addEventListener(k, (x) => x.stopPropagation(), { passive: true });
+  // from place to place: all of them in the exhibition's order, each room's entrance first, round again at the end
+  const steps = document.getElementById('steps'), step = (d) => { const i = STATIONS.findIndex((o) => o[0] === v.at), o = STATIONS[(i + d + STATIONS.length) % STATIONS.length]; v.at = o[0]; room = o[6]; jump(); moved = false; show(false); started = true; send(); };
+  if (STATIONS.length > 1) {
+    steps.hidden = false;
+    document.getElementById('previous').onclick = () => step(-1);
+    document.getElementById('next').onclick = () => step(1);
+    addEventListener('keydown', (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d && !e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey && !e.target.closest?.('textarea, input')) { step(d); e.preventDefault(); e.stopPropagation(); } }, { capture: true });
+    redraw.push(() => { const i = STATIONS.findIndex((o) => o[0] === v.at); document.getElementById('place').textContent = `${STATIONS[i]?.[1]} ${i + 1} / ${STATIONS.length}`; });
+  }
+  for (const e of [panel, open, steps]) for (const k of ['pointerdown', 'touchstart', 'touchmove', 'mousedown', 'wheel', 'keydown']) e.addEventListener(k, (x) => x.stopPropagation(), { passive: true });
   // (Best's shaders are made when it is pressed: until they are there it is drawn as Softer; `made`: seconds, no longer than a while)
   const best = [...panel.querySelectorAll('button')].find((b) => b.textContent === 'Best');
   let made = 0, waited = true, held = true;
@@ -555,7 +572,56 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     count.textContent = now ? 'Loading' : Math.round(pace.reached) + (document.body.classList.contains('panel') ? '' : ' fps'); }, 250);
   send();
   const now = () => { started = true; send(); };
-  window.panel = { v, send: now, line, text, show, sets: SETS, stations: STATIONS, rooms: ROOMS, waits, go: (k) => { v.at = k; room = room_of(k); jump(); now(); }, tab: (n) => { tab = n; for (const f of redraw) f(); } };                      // (for the checks)
+  window.panel = { v, send: now, line, text, show, sets: SETS, stations: STATIONS, rooms: ROOMS, waits, go: (k) => { v.at = k; room = room_of(k); jump(); now(); }, tab: (n) => { tab = n; for (const f of redraw) f(); }, step };                      // (for the checks)
+})();
+</script>
+<!-- A small camera button: a picture of what the visitor sees, without the controls, to share or keep (web/try/make_sky_page.py puts it into a page).
+     The engine draws one picture without its controls and calls window.plankton_photo with its canvas in the same turn (core/src/page.rs `photo`).
+     The picture stays on the visitor's device: only their own Share sends it anywhere. -->
+<style>
+  #photo { position: fixed; z-index: 3; right: calc(var(--right, 0px) + 12px); bottom: calc(max(var(--bottom, 0px), env(safe-area-inset-bottom, 0px)) + 18px); width: 48px; height: 48px; padding: 0; border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.7); background: rgba(0, 0, 0, 0.35); color: #fff; display: grid; place-items: center; cursor: pointer; touch-action: manipulation; }
+  body.panel #photo, body:has(#shot:not([hidden])) #photo { visibility: hidden; }
+  #photo:focus-visible, #shot button:focus-visible { outline: 2px solid #ffd21f; outline-offset: 2px; }
+  #shot { position: fixed; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 60px 20px calc(env(safe-area-inset-bottom, 0px) + 20px); box-sizing: border-box; background: rgba(0, 0, 0, 0.82); font: 15px/1.2 system-ui, sans-serif; color: #eee; }
+  #shot[hidden] { display: none; }
+  #shot img { min-height: 0; flex: 0 1 auto; max-width: 100%; max-height: calc(100% - 64px); object-fit: contain; border-radius: 6px; -webkit-touch-callout: default; }
+  #shot div { display: flex; gap: 8px; }
+  #shot button { height: 44px; min-width: 88px; padding: 0 14px; font: inherit; color: #eee; background: #23262c; border: 1px solid #777; border-radius: 10px; cursor: pointer; touch-action: manipulation; }
+  #shot button.first { background: #ffd21f; border-color: #ffd21f; color: #000; font-weight: 600; }
+</style>
+<button id="photo" type="button" aria-label="Take a picture" title="Take a picture"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5h4l1.6-2.5h6.8L17 8.5h4v10.5H3z"/><circle cx="12" cy="13.4" r="3.4"/></svg></button>
+<div id="shot" role="dialog" aria-label="Your picture" hidden><img alt="Your picture"><div></div></div>
+<script>
+(() => {
+  const button = document.getElementById('photo'), box = document.getElementById('shot'), img = box.querySelector('img'), row = box.querySelector('div');
+  let file = null, url = '';
+  const name = () => (document.title.replace(/[^\w ]+/g, '').trim() || 'picture') + ' ' + new Date().toISOString().slice(0, 19).replace(/[T:]/g, '-') + '.jpg';
+  const close = () => { box.hidden = true; img.removeAttribute('src'); if (url) URL.revokeObjectURL(url); url = ''; file = null; button.focus({ preventScroll: true }); };
+  const make = (text, first, f) => { const b = Object.assign(document.createElement('button'), { type: 'button', textContent: text, onclick: f }); if (first) b.className = 'first'; row.append(b); return b; };
+  const save = () => { const a = Object.assign(document.createElement('a'), { href: url, download: file.name }); document.body.append(a); a.click(); a.remove(); };
+  const ready = (blob) => {
+    button.disabled = false;
+    if (!blob) return;
+    file = new File([blob], name(), { type: 'image/jpeg' }); url = URL.createObjectURL(blob); img.src = url; row.replaceChildren();
+    let can = false; try { can = !!navigator.canShare?.({ files: [file] }); } catch { }
+    if (can) make('Share', true, () => navigator.share({ files: [file] }).catch(() => { }));     // (the phone's own sheet: save, send, post)
+    make('Save', !can, save);
+    make('Close', false, close);
+    box.hidden = false; row.firstChild.focus({ preventScroll: true });
+  };
+  button.onclick = () => {
+    button.disabled = true;
+    const late = setTimeout(() => { window.plankton_photo = undefined; button.disabled = false; }, 3000);
+    window.plankton_photo = (canvas) => {
+      window.plankton_photo = undefined; clearTimeout(late);
+      const c = Object.assign(document.createElement('canvas'), { width: canvas.width, height: canvas.height });
+      c.getContext('2d').drawImage(canvas, 0, 0);                 // (now: after this turn the browser takes the picture away)
+      c.toBlob(ready, 'image/jpeg', 0.93);
+    };
+  };
+  for (const e of [button, box]) for (const k of ['pointerdown', 'pointermove', 'touchstart', 'touchmove', 'mousedown', 'wheel']) e.addEventListener(k, (x) => x.stopPropagation(), { passive: true });
+  box.addEventListener('keydown', (e) => { e.stopPropagation(); if (e.key === 'Escape') close(); });
 })();
 </script>
 <script type="module">
@@ -858,13 +924,13 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     window.plankton_version = version ? '?v=' + version : '';                  // (every file is asked for with it)
     for (const f of ['data/manifest.txt', 'data/game.json', 'data/look.cfg', 'data/game.plopg']) start.file(f);
     // the engine's glue: one that does not come is asked for at another address (a browser asks for the same one only once)
-    const GLUE = './plankton_engine.js?v=b83e044dbc';
+    const GLUE = './plankton_engine.js?v=dcc330704f';
     const glue = start.tries('plankton_engine.js', (tick, signal, n) => import(n ? GLUE + (GLUE.includes('?') ? '&' : '?') + 'again=' + n : GLUE))
       .catch((e) => { throw Object.assign(e, { final: true }); });
     glue.catch(() => {});
     // the engine, counted while it comes
     start.tries('plankton_engine.wasm', async (tick, signal, n) => {
-      const r = await start.answer('./plankton_engine.wasm?v=b83e044dbc', signal, n);
+      const r = await start.answer('./plankton_engine.wasm?v=dcc330704f', signal, n);
       const all = +document.querySelector('meta[name=plankton-engine-bytes]')?.content || 0, mb = (b) => (b / 1e6).toFixed(1);
       // (counted on a copy: only the browser's own answer lets it keep the engine made ready, for the next visit)
       const copy = r.clone().body.getReader();

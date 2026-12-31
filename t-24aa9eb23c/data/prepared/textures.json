@@ -60,17 +60,17 @@
   "size": 1024
  },
  "textures/wood_table_001_diff_1k.jpg": {
-  "file": "wood_table_001_diff_1k_c4166b4f6d9f.dds",
+  "file": "wood_table_001_diff_1k_0093b8f3970b.dds",
   "kind": "colour",
   "size": 1024
  },
  "textures/wood_table_001_nor_gl_1k.jpg": {
-  "file": "wood_table_001_nor_gl_1k_21918145990d.dds",
+  "file": "wood_table_001_nor_gl_1k_9fe135ece21a.dds",
   "kind": "normal",
   "size": 1024
  },
  "textures/wood_table_001_rough_1k.jpg": {
-  "file": "wood_table_001_rough_1k_044fcbdc8b3a.dds",
+  "file": "wood_table_001_rough_1k_b6b5ea9d14d2.dds",
   "kind": "data",
   "size": 1024
  }
