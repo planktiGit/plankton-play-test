@@ -1,0 +1,17 @@
+{
+ "textures/board.png": {
+  "file": "board_7783e7ce1949.dds",
+  "kind": "colour",
+  "size": 1024
+ },
+ "textures/disc.png": {
+  "file": "disc_38bb7cb98aee.dds",
+  "kind": "colour",
+  "size": 1024
+ },
+ "textures/sign_over.png": {
+  "file": "sign_over_ee5ee8db35ff.dds",
+  "kind": "colour",
+  "size": 1024
+ }
+}
