@@ -13,10 +13,10 @@
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
 <meta name="plankton-full-screen" content="on">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="25177244">
+<meta name="plankton-engine-bytes" content="25147634">
 <!-- the version of the game's files (data/), asked for with it: a new game online never meets old files a browser still keeps. The
      engine's own is in its two addresses below (web/stamp.py, Export) -->
-<meta name="plankton-game-version" content="4bf25d773d">
+<meta name="plankton-game-version" content="e895bdbb24">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -357,9 +357,10 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   .setting { display: flex; gap: 8px; align-items: center; height: 38px; }
   .setting > span { flex: 0 0 84px; }
   .setting input { flex: 1 1 auto; min-width: 0; height: 38px; margin: 0; accent-color: #ffd21f; }
-  .setting output { flex: 0 0 42px; text-align: right; font-variant-numeric: tabular-nums; }
+  .setting output { flex: 0 0 48px; text-align: right; font-variant-numeric: tabular-nums; }
   .setting.idle { opacity: 0.45; }
-  #tabs { display: flex; gap: 4px; }
+  #tabs { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  #panel #tabs button { height: 34px; }
   #tabs button { flex: 1 1 auto; }
   #panel button.on { background: #ffd21f; color: #000; border-color: #ffd21f; font-weight: 600; }
   .group { margin-top: 4px; }
@@ -380,6 +381,22 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
 (() => {
   // each slider: its group, its name, from, to, step, its lines for the engine
   const sun = () => { const a = v.side * Math.PI / 180; return 'key_dir = ' + [Math.sin(a), 0.9, Math.cos(a)].map((x) => x.toFixed(3)).join(' '); };
+  // The lens and the walk, the same on every test page (make_*.py put this into the panel; the shapes: camera_kit.py).
+  // each: its tab, its name, from, to, step, its lines for the engine, its buttons (none: a slider), what the slider says, where it starts, grey when
+  const SHAPES = [["circle", "Circle", ["bokeh_shape = circle", "bokeh_anisotropy = 0"]], ["oval", "Oval", ["bokeh_shape = circle", "bokeh_anisotropy = 0.5"]], ["hex", "Hex", ["bokeh_shape = poly", "bokeh_sides = 6", "bokeh_anisotropy = 0"]], ["heart", "Heart", ["bokeh_shape = curve", "bokeh_anisotropy = 0", "bokeh_curve = 0,0.312 0.00383,0.343 0.0295,0.427 0.0936,0.54 0.203,0.65 0.354,0.725 0.53,0.744 0.707,0.695 0.86,0.586 0.964,0.43 1,0.25 0.964,0.0628 0.86,-0.119 0.707,-0.289 0.53,-0.449 0.354,-0.6 0.203,-0.742 0.0936,-0.869 0.0295,-0.971 0.00383,-1.04 1.84e-48,-1.06 -0.00383,-1.04 -0.0295,-0.971 -0.0936,-0.869 -0.203,-0.742 -0.354,-0.6 -0.53,-0.449 -0.707,-0.289 -0.86,-0.119 -0.964,0.0628 -1,0.25 -0.964,0.43 -0.86,0.586 -0.707,0.695 -0.53,0.744 -0.354,0.725 -0.203,0.65 -0.0936,0.54 -0.0295,0.427 -0.00383,0.343"]], ["stamp", "Stamp", ["bokeh_shape = map", "bokeh_anisotropy = 0", "bokeh_map = textures/stamp.png", "bokeh_map_tiles = 1x1", "bokeh_map_fps = 4"]], ["morph", "Morph", ["bokeh_shape = map", "bokeh_anisotropy = 0", "bokeh_map = textures/morph_8x4.png", "bokeh_map_tiles = 8x4", "bokeh_map_fps = 4"]]], STOPS = [0.25, 0.35, 0.5, 0.7, 1, 1.4, 2, 2.8, 4, 5.6, 8], FAR = [0, 0.5, 0.7, 1, 1.4, 2, 2.4, 2.8, 3.3, 4, 5, 6, 8, 10, 14, 20, 30];
+  // (below f/1.4 the largest blur grows with the lens' opening)
+  const blur = (f) => ['fstop = ' + f, 'dof_max = ' + (24 * Math.max(1.4 / f, 1)).toFixed(1), 'bokeh_max = ' + Math.min(9 * Math.max(1.4 / f, 1), 25).toFixed(1)].join('\n');
+  const times = (x) => 2 ** x, no_blur = () => !v.bokeh;
+  const LENS = {
+    focus: ['Camera', 'Focus', 0, FAR.length - 1, 1, (x) => (x ? 'auto_focus = 0\nfocus = ' + FAR[x] : 'auto_focus = 1'), null, (x) => (x ? FAR[x] + ' m' : 'Auto'), 0, no_blur],
+    zoom: ['Camera', 'Zoom', -1, 2, 0.1, (x) => 'zoom = ' + times(x).toFixed(3), null, (x) => times(x).toFixed(1) + '\u00d7', 0],
+    fstop: ['Camera', 'F-stop', 0, STOPS.length - 1, 1, (x) => blur(STOPS[x]), null, (x) => 'f/' + STOPS[x], 2, no_blur],
+    bokeh: ['Camera', 'Bokeh', 0, SHAPES.length, 1, (x) => (x ? ['dof = on', ...SHAPES[x - 1][2]].join('\n') : 'dof = off'), ['Off', ...SHAPES.map((s) => s[1])], null, 0],
+    walk: ['Player', 'Speed', 0.5, 10, 0.5, (x) => 'player_speed = ' + x, null, (x) => x.toFixed(1) + ' m/s', 4],
+  };
+  // (the shapes that are pictures are read before one is chosen)
+  const READY = SHAPES.filter((s) => s[2].includes('bokeh_shape = map')).map((s) => 'prepare = ' + s[2].map((x) => x.replace(' = ', ':')).join(','));
+
   const SETS = {
     sky: ['Light', 'Sky light', 0, 6, 0.1, (x) => 'hdri_strength = ' + x],
     seen: ['Light', 'Sky picture', 0, 2, 0.05, (x) => 'hdri_bg_strength = ' + (v.sky > 0 ? x / v.sky : 0).toFixed(4)],
@@ -402,8 +419,9 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     rays: ['Rays', 'Rays', 0, 1, 1, (x) => 'web_traced = ' + (x ? 'on' : 'off'), ['Off', 'On']],
     bounces: ['Rays', 'Bounces', 0, 3, 1, (x) => 'web_traced_bounces = ' + [0, 1, 3, 6][x], ['Auto', '1', '3', '6']],
     where: ['Rays', 'Show', 0, 1, 1, (x) => 'web_traced_show = ' + (x ? 'on' : 'off'), ['Picture', 'Rays']],
+    ...LENS,
   };
-  const FIRST = { sky: 1.6, seen: 1, turn: 0, spin: 1, sun: 1.2, side: 80, bloom: 0.6, from: 0.7, wide: 2, round: 1, frosty: 0.2, grain: 0.6, grit: 2, frost: 2, edge: 5, size: 0, rays: 1, bounces: 0, where: 0 }, v = {};
+  const FIRST = { sky: 1.6, seen: 1, turn: 0, spin: 1, sun: 1.2, side: 80, bloom: 0.6, from: 0.7, wide: 2, round: 1, frosty: 0.2, grain: 0.6, grit: 2, frost: 2, edge: 5, size: 0, rays: 1, bounces: 0, where: 0, ...Object.fromEntries(Object.entries(LENS).map(([k, s]) => [k, s[8]])) }, v = {};
   const line = () => Object.keys(SETS).map((k) => k + '=' + v[k]).join(' ');
   const take = (t) => { Object.assign(v, FIRST); for (const w of (t ?? '').trim().split(/\s+/)) { const [k, x] = w.split('='), s = SETS[k]; if (s && x !== '' && isFinite(x)) v[k] = Math.min(s[3], Math.max(s[2], +x)); } };
   const key = 'plankton_settings ' + location.pathname, q = new URLSearchParams(location.search);
@@ -417,7 +435,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   let late = 0;                                                       // (Safari takes 100 new addresses in 30 seconds: written once the hand rests)
   const keep = () => { q.set('set', line()); history.replaceState(history.state, '', '?' + q); store((o) => o.setItem(key, line())); };
   const send = () => {
-    window.plankton_set = [...Object.entries(SETS).map(([k, s]) => s[5](v[k])), ['go =', went, ...place()].join(' '), 'phone_held = 2'].join('\n');
+    window.plankton_set = [...Object.entries(SETS).map(([k, s]) => s[5](v[k])), ...READY, ['go =', went, ...place()].join(' '), 'phone_held = 2'].join('\n');
     clearTimeout(late); late = setTimeout(keep, 400);
     for (const f of redraw) f();
   };
@@ -442,7 +460,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     }
     const s = el('input', { type: 'range', min: from, max: to, step, id: 'is_' + k, oninput: () => { v[k] = +s.value; send(); } }), n = el('output');
     s.style.touchAction = 'none';
-    redraw.push(() => { s.value = v[k]; n.textContent = k === 'turn' || k === 'side' ? v[k] + '\u00b0' : k === 'grit' ? v[k] + ' mm' : k === 'edge' ? ['Off', 'Simple', 'Soft', 'Soft +', 'Fine', 'Best', 'Best +'][v[k]] : (+v[k]).toFixed(2); l.classList.toggle('idle', k === 'side' && !v.sun || (k === 'from' || k === 'wide') && !v.bloom || k === 'grit' && !v.grain || RAYS_ONLY.includes(k) && !v.rays); });
+    redraw.push(() => { s.value = v[k]; n.textContent = LENS[k] ? LENS[k][7](v[k]) : k === 'turn' || k === 'side' ? v[k] + '\u00b0' : k === 'grit' ? v[k] + ' mm' : k === 'edge' ? ['Off', 'Simple', 'Soft', 'Soft +', 'Fine', 'Best', 'Best +'][v[k]] : (+v[k]).toFixed(2); l.classList.toggle('idle', k === 'side' && !v.sun || (k === 'from' || k === 'wide') && !v.bloom || k === 'grit' && !v.grain || RAYS_ONLY.includes(k) && !v.rays || !!LENS[k]?.[9]?.()); });
     const l = el('label', { className: 'setting' }, el('span', { textContent: name }), s, n);
     box.append(l);
   }
@@ -821,13 +839,13 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     window.plankton_version = version ? '?v=' + version : '';                  // (every file is asked for with it)
     for (const f of ['data/manifest.txt', 'data/game.json', 'data/look.cfg', 'data/game.plopg']) start.file(f);
     // the engine's glue: one that does not come is asked for at another address (a browser asks for the same one only once)
-    const GLUE = './plankton_engine.js?v=dcc330704f';
+    const GLUE = './plankton_engine.js?v=5b4ca99f5c';
     const glue = start.tries('plankton_engine.js', (tick, signal, n) => import(n ? GLUE + (GLUE.includes('?') ? '&' : '?') + 'again=' + n : GLUE))
       .catch((e) => { throw Object.assign(e, { final: true }); });
     glue.catch(() => {});
     // the engine, counted while it comes
     start.tries('plankton_engine.wasm', async (tick, signal, n) => {
-      const r = await start.answer('./plankton_engine.wasm?v=dcc330704f', signal, n);
+      const r = await start.answer('./plankton_engine.wasm?v=5b4ca99f5c', signal, n);
       const all = +document.querySelector('meta[name=plankton-engine-bytes]')?.content || 0, mb = (b) => (b / 1e6).toFixed(1);
       // (counted on a copy: only the browser's own answer lets it keep the engine made ready, for the next visit)
       const copy = r.clone().body.getReader();
