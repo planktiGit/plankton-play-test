@@ -13,10 +13,10 @@
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
 <meta name="plankton-full-screen" content="on">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="25177244">
+<meta name="plankton-engine-bytes" content="25147634">
 <!-- the version of the game's files (data/), asked for with it: a new game online never meets old files a browser still keeps. The
      engine's own is in its two addresses below (web/stamp.py, Export) -->
-<meta name="plankton-game-version" content="bd437245eb">
+<meta name="plankton-game-version" content="b91540c73c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -360,13 +360,19 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   .setting output { flex: 0 0 52px; text-align: right; font-variant-numeric: tabular-nums; }
   .setting.idle { opacity: 0.45; }
   .group { margin-top: 6px; padding-top: 6px; border-top: 1px solid #444; font-weight: 600; color: #ffd21f; }
+  #tabs { display: flex; gap: 4px; }
+  #tabs button { flex: 1 1 auto; }
+  #panel button.on { background: #ffd21f; color: #000; border-color: #ffd21f; font-weight: 600; }
+  .choice { flex: 1 1 auto; display: flex; gap: 4px; }
+  #panel .choice button { flex: 1 1 0; height: 32px; }
+  @media (min-width: 601px), (orientation: landscape) { #tabs { margin-top: 46px; } }
   #foot { display: flex; gap: 4px; margin-top: 6px; padding-top: 6px; border-top: 1px solid #444; }
   #foot button { flex: 1; }
   #said { width: 100%; height: 84px; box-sizing: border-box; margin-top: 4px; font: 12px/1.3 ui-monospace, monospace; background: #000; color: #fff; border: 1px solid #ffd21f; border-radius: 6px; user-select: text; -webkit-user-select: text; }
   body.panel #open { min-width: 46px; } body.panel #count { min-width: 40px; background: none; padding: 0; }
-  #name { height: 40px; display: flex; align-items: center; font-weight: 600; margin-right: 98px; }
   /* (an upright phone: at the bottom, so what the sliders change is seen above) */
-  @media (orientation: portrait) and (max-width: 600px) { #panel { top: auto; bottom: 0; border-radius: 12px 12px 0 0; padding: 6px 10px calc(env(safe-area-inset-bottom, 0px) + 8px); } #name { display: none; } .group { margin-top: 2px; padding-top: 4px; } .setting, .setting input { height: 34px; } }
+  @media (orientation: portrait) and (max-width: 600px) { #panel { top: auto; bottom: 0; border-radius: 12px 12px 0 0; padding: 6px 10px calc(env(safe-area-inset-bottom, 0px) + 8px); } .group { margin-top: 2px; padding-top: 4px; } .setting, .setting input { height: 34px; } }
+  @media (orientation: landscape) and (max-height: 430px) { .setting, .setting input { height: 30px; } #panel .pick button { height: 32px; } .group { margin-top: 2px; padding-top: 3px; } }
   .pick { display: flex; gap: 4px; margin: 4px 0; } .pick button { flex: 1 1 0; min-width: 0; overflow: hidden; } #panel .pick button[aria-pressed=true] { background: #ffd21f; color: #111; border-color: #ffd21f; font-weight: 600; }
   #panel #shown { flex: 1 1 auto; height: 32px; }
   .pick button.off { text-decoration: line-through; opacity: 0.6; }
@@ -376,12 +382,28 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
 <script>
 (() => {
   // the shells as the game has them, far to near (make_shells_page.py)
-  const SHELLS = [{"name": "Sky", "size": 0.0, "turn": 0.0, "seen": 1.0}, {"name": "Dust", "size": 40.0, "turn": 0.4, "seen": 1.0}, {"name": "Planets", "size": 15.0, "turn": 1.0, "seen": 1.0}, {"name": "Rocks", "size": 6.0, "turn": -2.5, "seen": 1.0}], N = SHELLS.length;
+  const SHELLS = [{"name": "Sky", "size": 0.0, "turn": [0.0, 0.0, 0.0], "seen": 1.0}, {"name": "Dust", "size": 40.0, "turn": [0.0, 0.4, 0.0], "seen": 1.0}, {"name": "Planets", "size": 15.0, "turn": [0.0, 1.0, 0.0], "seen": 1.0}, {"name": "Rocks", "size": 6.0, "turn": [-0.2, -2.5, -0.0], "seen": 1.0}], N = SHELLS.length;
   const SIZES = [2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 10, 12, 15, 20, 25, 30, 40, 60, 100, 0];         // metres; 0: endlessly far
   const nearest = (x) => x <= 0 ? SIZES.length - 1 : SIZES.slice(0, -1).reduce((b, s, i) => Math.abs(s - x) < Math.abs(SIZES[b] - x) ? i : b, 0);
+  // The lens and the walk, the same on every test page (make_*.py put this into the panel; the shapes: camera_kit.py).
+  // each: its tab, its name, from, to, step, its lines for the engine, its buttons (none: a slider), what the slider says, where it starts, grey when
+  const SHAPES = [["circle", "Circle", ["bokeh_shape = circle", "bokeh_anisotropy = 0"]], ["oval", "Oval", ["bokeh_shape = circle", "bokeh_anisotropy = 0.5"]], ["hex", "Hex", ["bokeh_shape = poly", "bokeh_sides = 6", "bokeh_anisotropy = 0"]], ["heart", "Heart", ["bokeh_shape = curve", "bokeh_anisotropy = 0", "bokeh_curve = 0,0.312 0.00383,0.343 0.0295,0.427 0.0936,0.54 0.203,0.65 0.354,0.725 0.53,0.744 0.707,0.695 0.86,0.586 0.964,0.43 1,0.25 0.964,0.0628 0.86,-0.119 0.707,-0.289 0.53,-0.449 0.354,-0.6 0.203,-0.742 0.0936,-0.869 0.0295,-0.971 0.00383,-1.04 1.84e-48,-1.06 -0.00383,-1.04 -0.0295,-0.971 -0.0936,-0.869 -0.203,-0.742 -0.354,-0.6 -0.53,-0.449 -0.707,-0.289 -0.86,-0.119 -0.964,0.0628 -1,0.25 -0.964,0.43 -0.86,0.586 -0.707,0.695 -0.53,0.744 -0.354,0.725 -0.203,0.65 -0.0936,0.54 -0.0295,0.427 -0.00383,0.343"]], ["stamp", "Stamp", ["bokeh_shape = map", "bokeh_anisotropy = 0", "bokeh_map = textures/stamp.png", "bokeh_map_tiles = 1x1", "bokeh_map_fps = 4"]], ["morph", "Morph", ["bokeh_shape = map", "bokeh_anisotropy = 0", "bokeh_map = textures/morph_8x4.png", "bokeh_map_tiles = 8x4", "bokeh_map_fps = 4"]]], STOPS = [0.25, 0.35, 0.5, 0.7, 1, 1.4, 2, 2.8, 4, 5.6, 8], FAR = [0, 0.5, 0.7, 1, 1.4, 2, 2.4, 2.8, 3.3, 4, 5, 6, 8, 10, 14, 20, 30];
+  // (below f/1.4 the largest blur grows with the lens' opening)
+  const blur = (f) => ['fstop = ' + f, 'dof_max = ' + (24 * Math.max(1.4 / f, 1)).toFixed(1), 'bokeh_max = ' + Math.min(9 * Math.max(1.4 / f, 1), 25).toFixed(1)].join('\n');
+  const times = (x) => 2 ** x, no_blur = () => !v.bokeh;
+  const LENS = {
+    focus: ['Camera', 'Focus', 0, FAR.length - 1, 1, (x) => (x ? 'auto_focus = 0\nfocus = ' + FAR[x] : 'auto_focus = 1'), null, (x) => (x ? FAR[x] + ' m' : 'Auto'), 0, no_blur],
+    zoom: ['Camera', 'Zoom', -1, 2, 0.1, (x) => 'zoom = ' + times(x).toFixed(3), null, (x) => times(x).toFixed(1) + '\u00d7', 0],
+    fstop: ['Camera', 'F-stop', 0, STOPS.length - 1, 1, (x) => blur(STOPS[x]), null, (x) => 'f/' + STOPS[x], 2, no_blur],
+    bokeh: ['Camera', 'Bokeh', 0, SHAPES.length, 1, (x) => (x ? ['dof = on', ...SHAPES[x - 1][2]].join('\n') : 'dof = off'), ['Off', ...SHAPES.map((s) => s[1])], null, 0],
+    walk: ['Player', 'Speed', 0.5, 10, 0.5, (x) => 'player_speed = ' + x, null, (x) => x.toFixed(1) + ' m/s', 4],
+  };
+  // (the shapes that are pictures are read before one is chosen)
+  const READY = SHAPES.filter((s) => s[2].includes('bokeh_shape = map')).map((s) => 'prepare = ' + s[2].map((x) => x.replace(' = ', ':')).join(','));
+
   // each setting: from, to, step, where it starts; the shells' own: a letter and the shell's number
-  const SETS = { many: [0, N, 1, N], sway: [0, 2, 0.05, 1] };
-  SHELLS.forEach((s, i) => { SETS['on' + i] = [0, 1, 1, 1]; SETS['size' + i] = [0, SIZES.length - 1, 1, nearest(s.size)]; SETS['turn' + i] = [-10, 10, 0.1, s.turn]; SETS['seen' + i] = [0, 1, 0.05, s.seen]; });
+  const SETS = { many: [0, N, 1, N], moving: [0, 2, 0.05, 0], ...Object.fromEntries(Object.entries(LENS).map(([k, s]) => [k, [s[2], s[3], s[4], s[8]]])) };
+  SHELLS.forEach((s, i) => { SETS['on' + i] = [0, 1, 1, 1]; SETS['size' + i] = [0, SIZES.length - 1, 1, nearest(s.size)]; 'XYZ'.split('').forEach((a, k) => { SETS['turn' + a + i] = [-10, 10, 0.1, s.turn[k]]; }); SETS['seen' + i] = [0, 1, 0.05, s.seen]; });
   const v = {}, shows = (i) => i < v.many && v['on' + i] > 0;
   const line = () => Object.keys(SETS).map((k) => k + '=' + v[k]).join(' ');
   const take = (t) => { for (const k in SETS) v[k] = SETS[k][3]; for (const w of (t ?? '').trim().split(/\s+/)) { const [k, x] = w.split('='), s = SETS[k]; if (s && x !== '' && isFinite(x)) v[k] = Math.min(s[1], Math.max(s[0], +x)); } };
@@ -395,9 +417,11 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   const place = () => innerWidth < innerHeight ? [0, 0, 2.6, 180, -9] : [0, 0, 3.0, 180, 2];
   let late = 0;                                                       // (Safari takes 100 new addresses in 30 seconds: written once the hand rests)
   const keep = () => { q.set('set', line()); history.replaceState(history.state, '', '?' + q); store((o) => o.setItem(key, line())); };
+  // the three turns together are one: about the axis they make, as fast as it is long
+  const turning = (i) => { const w = ['X', 'Y', 'Z'].map((a) => v['turn' + a + i]), n = Math.hypot(...w); return n ? `axis ${w.map((x) => (x / n).toFixed(6)).join(' ')} speed ${n.toFixed(5)}` : 'axis 0 1 0 speed 0'; };
   const send = () => {
-    window.plankton_set = [...SHELLS.map((s, i) => `shell${i + 1} = on ${+shows(i)} radius ${SIZES[v['size' + i]]} speed ${v['turn' + i]} opacity ${v['seen' + i]}`),
-      `sway = ${v.sway} 14`, ['go =', went, ...place()].join(' '), 'web_traced = on', 'bloom_shape = round', 'phone_held = 2'].join('\n');
+    window.plankton_set = [...SHELLS.map((s, i) => `shell${i + 1} = on ${+shows(i)} radius ${SIZES[v['size' + i]]} ${turning(i)} opacity ${v['seen' + i]}`),
+      `sway = ${v.moving} 14`, ...Object.entries(LENS).map(([k, s]) => s[5](v[k])), ...READY, ['go =', went, ...place()].join(' '), 'web_traced = on', 'bloom_shape = round', 'phone_held = 2'].join('\n');
     clearTimeout(late); late = setTimeout(keep, 400);
     for (const f of redraw) f();
   };
@@ -405,27 +429,41 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   addEventListener('resize', () => { if (!moved) { went++; send(); } });
   const el = (tag, more = {}, ...kids) => { const e = Object.assign(document.createElement(tag), more); e.append(...kids); return e; };
   const panel = document.getElementById('panel'), open = document.getElementById('open'), count = document.getElementById('count');
-  panel.append(el('div', { id: 'name', textContent: 'Sky shells' }));
+  // one row of tabs, one of them open at a time (pressed again: folded), so that the picture stays in sight
+  const tabs = el('div', { id: 'tabs' }), pages = {};
+  let shown_tab = store((o) => o.getItem(key + ' tab')) ?? 'Shells', into;
+  const fold = (g) => { shown_tab = g; store((o) => o.setItem(key + ' tab', g)); for (const [k, r] of Object.entries(pages)) { r.box.hidden = k !== g; r.tab.classList.toggle('on', k === g); r.tab.setAttribute('aria-expanded', k === g); } };
+  const part = (g) => { into = (pages[g] ??= (() => { const box = el('div'), tab = el('button', { type: 'button', textContent: g, onclick: () => fold(shown_tab === g ? '' : g) }); tabs.append(tab); return { box, tab }; })()).box; };
+  part('Shells');
   const slider = (name, of, says, idle = () => false) => {              // of: which setting it is now
     const s = el('input', { type: 'range', oninput: () => { v[of()] = +s.value; send(); } }), n = el('output'), l = el('label', { className: 'setting' }, el('span', { textContent: name }), s, n);
     s.style.touchAction = 'none'; s.id = 'is_' + name.toLowerCase().replace(/\W+/g, '_');
     redraw.push(() => { const [from, to, step] = SETS[of()]; Object.assign(s, { min: from, max: to, step }); s.value = v[of()]; n.textContent = says(v[of()]); l.classList.toggle('idle', idle()); });
-    panel.append(l);
+    into.append(l);
   };
   slider('Shells', () => 'many', (x) => String(x));
-  slider('Sway', () => 'sway', (x) => x.toFixed(2) + ' m');
   // which shell the sliders below are for
-  panel.append(el('div', { className: 'group', textContent: 'One shell, far to near' }));
+  into.append(el('div', { className: 'group', textContent: 'One shell, far to near' }));
   const pick = el('div', { className: 'pick' });
   SHELLS.forEach((s, i) => { const b = el('button', { type: 'button', textContent: s.name, onclick: () => { shell = i; send(); } }); redraw.push(() => { b.setAttribute('aria-pressed', i === shell); b.classList.toggle('off', !shows(i)); }); pick.append(b); });
-  panel.append(pick);
+  into.append(pick);
   const gone = () => !shows(shell);
   const shown = el('button', { type: 'button', id: 'shown', onclick: () => { if (shell >= v.many) { v.many = shell + 1; v['on' + shell] = 1; } else v['on' + shell] = +!v['on' + shell]; send(); } });
   redraw.push(() => { shown.textContent = shows(shell) ? 'Shown' : v['on' + shell] ? 'Not among the shells counted above' : 'Hidden'; shown.setAttribute('aria-pressed', shows(shell)); });
-  panel.append(el('div', { className: 'setting' }, el('span', { textContent: 'This one' }), shown));
+  into.append(el('div', { className: 'setting' }, el('span', { textContent: 'This one' }), shown));
   slider('Size', () => 'size' + shell, (x) => SIZES[x] ? SIZES[x] + ' m' : 'far', gone);
-  slider('Turn', () => 'turn' + shell, (x) => x.toFixed(1) + '\u00b0/s', gone);
+  for (const a of ['X', 'Y', 'Z']) slider('Turn ' + a, () => 'turn' + a + shell, (x) => x.toFixed(1) + '\u00b0/s', gone);
   slider('Opacity', () => 'seen' + shell, (x) => x.toFixed(2), gone);
+  for (const [k, [g, name, , , , , names, says, , idle]] of Object.entries(LENS)) {
+    part(g);
+    if (!names) { slider(name, () => k, says, idle); continue; }
+    const all = names.map((t, i) => el('button', { type: 'button', textContent: t, onclick: () => { v[k] = i; send(); } }));
+    redraw.push(() => all.forEach((e, i) => { e.classList.toggle('on', v[k] === i); e.setAttribute('aria-pressed', v[k] === i); }));
+    into.append(el('div', { className: 'setting' }, el('span', { textContent: name }), el('div', { className: 'choice' }, ...all)));
+  }
+  part('Camera');
+  slider('Sway', () => 'moving', (x) => x.toFixed(2) + ' m');
+  part('More');
   let pace = null;
   const said = el('textarea', { id: 'said', readOnly: true, hidden: true });
   said.setAttribute('aria-label', 'The settings as text');
@@ -435,8 +473,10 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     try { await navigator.clipboard.writeText(t); said.hidden = true; copy.textContent = 'Copied'; } catch { said.value = t; said.hidden = false; said.focus(); said.select(); copy.textContent = 'Copy this line'; }
     setTimeout(() => { copy.textContent = 'Copy settings'; }, 2500);
   } });
-  panel.append(said, el('div', { id: 'foot' }, el('button', { type: 'button', textContent: 'Back to the start', onclick: () => { moved = false; went++; send(); show(false); } }),
+  into.append(said, el('div', { id: 'foot' }, el('button', { type: 'button', textContent: 'Back to the start', onclick: () => { moved = false; went++; send(); show(false); } }),
     el('button', { type: 'button', textContent: 'Reset', onclick: () => { take(''); said.hidden = true; send(); } }), copy));
+  panel.append(tabs, ...Object.values(pages).map((r) => r.box));
+  fold(pages[shown_tab] || shown_tab === '' ? shown_tab : 'Shells');
   const show = (x) => { panel.hidden = !x; document.body.classList.toggle('panel', x); open.textContent = x ? 'Close' : 'Settings'; open.setAttribute('aria-expanded', x); said.hidden = true; };
   open.onclick = () => show(panel.hidden);
   for (const e of [panel, open]) for (const k of ['pointerdown', 'touchstart', 'touchmove', 'mousedown', 'wheel', 'keydown']) e.addEventListener(k, (x) => x.stopPropagation(), { passive: true });
@@ -795,13 +835,13 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     window.plankton_version = version ? '?v=' + version : '';                  // (every file is asked for with it)
     for (const f of ['data/manifest.txt', 'data/game.json', 'data/look.cfg', 'data/game.plopg']) start.file(f);
     // the engine's glue: one that does not come is asked for at another address (a browser asks for the same one only once)
-    const GLUE = './plankton_engine.js?v=dcc330704f';
+    const GLUE = './plankton_engine.js?v=5b4ca99f5c';
     const glue = start.tries('plankton_engine.js', (tick, signal, n) => import(n ? GLUE + (GLUE.includes('?') ? '&' : '?') + 'again=' + n : GLUE))
       .catch((e) => { throw Object.assign(e, { final: true }); });
     glue.catch(() => {});
     // the engine, counted while it comes
     start.tries('plankton_engine.wasm', async (tick, signal, n) => {
-      const r = await start.answer('./plankton_engine.wasm?v=dcc330704f', signal, n);
+      const r = await start.answer('./plankton_engine.wasm?v=5b4ca99f5c', signal, n);
       const all = +document.querySelector('meta[name=plankton-engine-bytes]')?.content || 0, mb = (b) => (b / 1e6).toFixed(1);
       // (counted on a copy: only the browser's own answer lets it keep the engine made ready, for the next visit)
       const copy = r.clone().body.getReader();
