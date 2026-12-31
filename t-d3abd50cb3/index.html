@@ -13,7 +13,7 @@
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
 <meta name="plankton-full-screen" content="on">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="25147634">
+<meta name="plankton-engine-bytes" content="25229708">
 <!-- the version of the game's files (data/), asked for with it: a new game online never meets old files a browser still keeps. The
      engine's own is in its two addresses below (web/stamp.py, Export) -->
 <meta name="plankton-game-version" content="b91540c73c">
@@ -101,7 +101,16 @@ window.plankton_start = (() => {
   const secs = () => (performance.now() / 1000).toFixed(1);
   // (started again by itself: said by the page's own history entry and store, which a reload keeps; a visit after that is a new one)
   const mark = (v) => { try { if (v) sessionStorage.setItem(key, v); else sessionStorage.removeItem(key); return true; } catch { return false; } };
-  const again = history.state?.plankton_again ?? (() => { try { return sessionStorage.getItem(key); } catch { return null; } })() ?? '';
+  // the browser closed the page while it was seen and opened it again (a phone short of memory; it says nothing before): how often in a row.
+  // The settings a page keeps would only do it again: it starts with its normal ones (web/try/*_panel.html), the second time the light way too
+  const open_key = 'plankton_open ' + location.pathname, open_now = (f) => { try { return f(sessionStorage); } catch { return null; } };
+  const died = +open_now((s) => s.getItem(open_key)) || 0;
+  const seen_now = () => open_now((s) => document.hidden ? s.removeItem(open_key) : s.setItem(open_key, died + 1));
+  seen_now();
+  document.addEventListener('visibilitychange', seen_now);
+  addEventListener('pageshow', seen_now);
+  addEventListener('pagehide', () => open_now((s) => s.removeItem(open_key)));
+  const again = (died > 1 ? 'the browser closed the page' : null) ?? history.state?.plankton_again ?? (() => { try { return sessionStorage.getItem(key); } catch { return null; } })() ?? '';
   if (again) history.replaceState(null, '');
   mark('');
   const last = store((s) => JSON.parse(s.getItem(key))), lines = [];
@@ -260,7 +269,7 @@ window.plankton_start = (() => {
   addEventListener('resize', () => note(`the page is ${innerWidth} x ${innerHeight}`));
   for (const n of ['focus', 'blur', 'pagehide', 'pageshow']) addEventListener(n, () => happen(n));
   note(again ? 'started again by itself, the light way: ' + again : 'opened');
-  return { again, back, lose, happen, happened, last, stuck, seen: () => store((s) => s.removeItem(key + ' stuck')), note, moved, restart, end, tries, answer, file, secs, state: (t) => { if (t.replace(/[\d.]+ s\b/g, '') !== seen) moved(); seen = t.replace(/[\d.]+ s\b/g, ''); step = t; note(t); } };
+  return { again, died, back, lose, happen, happened, last, stuck, seen: () => store((s) => s.removeItem(key + ' stuck')), note, moved, restart, end, tries, answer, file, secs, state: (t) => { if (t.replace(/[\d.]+ s\b/g, '') !== seen) moved(); seen = t.replace(/[\d.]+ s\b/g, ''); step = t; note(t); } };
 })();
 // ---- ?PLOP_LOG=1 behind the address: what the console says, on the page (a phone has no console to open): the newest
 // lines, errors bold, and a first line that counts: seconds, pictures a second, the shaders (pipelines) made of those
@@ -355,7 +364,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   #panel { position: fixed; z-index: 2; right: var(--right, 0px); top: 0; width: min(390px, calc(100vw - var(--left, 0px) - var(--right, 0px))); box-sizing: border-box; padding: calc(var(--top, 0px) + 8px) 8px 8px; background: rgba(17, 19, 23, 0.94); border-radius: 0 0 12px 12px; max-height: 100dvh; overflow-y: auto; }
   #panel[hidden], #panel [hidden] { display: none; }
   .setting { display: flex; gap: 8px; align-items: center; height: 38px; }
-  .setting > span { flex: 0 0 60px; }
+  .setting > span { flex: 0 0 84px; }
   .setting input { flex: 1 1 auto; min-width: 0; height: 38px; margin: 0; accent-color: #ffd21f; }
   .setting output { flex: 0 0 52px; text-align: right; font-variant-numeric: tabular-nums; }
   .setting.idle { opacity: 0.45; }
@@ -387,15 +396,18 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   const nearest = (x) => x <= 0 ? SIZES.length - 1 : SIZES.slice(0, -1).reduce((b, s, i) => Math.abs(s - x) < Math.abs(SIZES[b] - x) ? i : b, 0);
   // The lens and the walk, the same on every test page (make_*.py put this into the panel; the shapes: camera_kit.py).
   // each: its tab, its name, from, to, step, its lines for the engine, its buttons (none: a slider), what the slider says, where it starts, grey when
-  const SHAPES = [["circle", "Circle", ["bokeh_shape = circle", "bokeh_anisotropy = 0"]], ["oval", "Oval", ["bokeh_shape = circle", "bokeh_anisotropy = 0.5"]], ["hex", "Hex", ["bokeh_shape = poly", "bokeh_sides = 6", "bokeh_anisotropy = 0"]], ["heart", "Heart", ["bokeh_shape = curve", "bokeh_anisotropy = 0", "bokeh_curve = 0,0.312 0.00383,0.343 0.0295,0.427 0.0936,0.54 0.203,0.65 0.354,0.725 0.53,0.744 0.707,0.695 0.86,0.586 0.964,0.43 1,0.25 0.964,0.0628 0.86,-0.119 0.707,-0.289 0.53,-0.449 0.354,-0.6 0.203,-0.742 0.0936,-0.869 0.0295,-0.971 0.00383,-1.04 1.84e-48,-1.06 -0.00383,-1.04 -0.0295,-0.971 -0.0936,-0.869 -0.203,-0.742 -0.354,-0.6 -0.53,-0.449 -0.707,-0.289 -0.86,-0.119 -0.964,0.0628 -1,0.25 -0.964,0.43 -0.86,0.586 -0.707,0.695 -0.53,0.744 -0.354,0.725 -0.203,0.65 -0.0936,0.54 -0.0295,0.427 -0.00383,0.343"]], ["stamp", "Stamp", ["bokeh_shape = map", "bokeh_anisotropy = 0", "bokeh_map = textures/stamp.png", "bokeh_map_tiles = 1x1", "bokeh_map_fps = 4"]], ["morph", "Morph", ["bokeh_shape = map", "bokeh_anisotropy = 0", "bokeh_map = textures/morph_8x4.png", "bokeh_map_tiles = 8x4", "bokeh_map_fps = 4"]]], STOPS = [0.25, 0.35, 0.5, 0.7, 1, 1.4, 2, 2.8, 4, 5.6, 8], FAR = [0, 0.5, 0.7, 1, 1.4, 2, 2.4, 2.8, 3.3, 4, 5, 6, 8, 10, 14, 20, 30];
-  // (below f/1.4 the largest blur grows with the lens' opening)
-  const blur = (f) => ['fstop = ' + f, 'dof_max = ' + (24 * Math.max(1.4 / f, 1)).toFixed(1), 'bokeh_max = ' + Math.min(9 * Math.max(1.4 / f, 1), 25).toFixed(1)].join('\n');
-  const times = (x) => 2 ** x, no_blur = () => !v.bokeh;
+  const SHAPES = [["circle", "Circle", ["bokeh_shape = circle", "bokeh_anisotropy = 0"]], ["oval", "Oval", ["bokeh_shape = circle", "bokeh_anisotropy = 0.5"]], ["hex", "Hex", ["bokeh_shape = poly", "bokeh_sides = 6", "bokeh_anisotropy = 0"]], ["heart", "Heart", ["bokeh_shape = curve", "bokeh_anisotropy = 0", "bokeh_curve = 0,0.312 0.00383,0.343 0.0295,0.427 0.0936,0.54 0.203,0.65 0.354,0.725 0.53,0.744 0.707,0.695 0.86,0.586 0.964,0.43 1,0.25 0.964,0.0628 0.86,-0.119 0.707,-0.289 0.53,-0.449 0.354,-0.6 0.203,-0.742 0.0936,-0.869 0.0295,-0.971 0.00383,-1.04 1.84e-48,-1.06 -0.00383,-1.04 -0.0295,-0.971 -0.0936,-0.869 -0.203,-0.742 -0.354,-0.6 -0.53,-0.449 -0.707,-0.289 -0.86,-0.119 -0.964,0.0628 -1,0.25 -0.964,0.43 -0.86,0.586 -0.707,0.695 -0.53,0.744 -0.354,0.725 -0.203,0.65 -0.0936,0.54 -0.0295,0.427 -0.00383,0.343"]], ["stamp", "Stamp", ["bokeh_shape = map", "bokeh_anisotropy = 0", "bokeh_map = textures/stamp.png", "bokeh_map_tiles = 1x1", "bokeh_map_fps = 4"]], ["morph", "Morph", ["bokeh_shape = map", "bokeh_anisotropy = 0", "bokeh_map = textures/morph_8x4.png", "bokeh_map_tiles = 8x4", "bokeh_map_fps = 4"]]], FAR = [0, 0.5, 0.7, 1, 1.4, 2, 2.4, 2.8, 3.3, 4, 5, 6, 8, 10, 14, 20, 30];
+  // (f-stop 0 as on Houdini's camera: no depth of field, everything sharp; below f/1.4 the largest blur grows with the lens' opening)
+  // (logarithmic, as a lens' ring: the same way to the right is always the same number of stops, from f/0.25 to f/22)
+  const f_of = (x) => (x < 0.05 ? 0 : 0.25 * 2 ** (x - 0.1)), f_says = (f) => (f ? 'f/' + (f < 1 ? f.toFixed(2) : f < 10 ? f.toFixed(1) : f.toFixed(0)) : 'Off');
+  const blur = (f) => (!f ? ['dof = off'] : ['dof = on', 'fstop = ' + f.toFixed(3), 'dof_max = ' + (24 * Math.max(1.4 / f, 1)).toFixed(1), 'bokeh_max = ' + Math.min(9 * Math.max(1.4 / f, 1), 25).toFixed(1)]).join('\n');
+  const OWN = 20, MM = [...new Set([14, 18, 24, 28, 35, 50, 70, 85, 105, 135, 200, OWN])].sort((a, b) => a - b);                            // (the lenses of a real camera; the scene's own is one of them)
+  const no_blur = () => !v.stop;
   const LENS = {
+    stop: ['Camera', 'F-stop', 0, 6.6, 0.05, (x) => blur(f_of(x)), null, (x) => f_says(f_of(x)), 0],
     focus: ['Camera', 'Focus', 0, FAR.length - 1, 1, (x) => (x ? 'auto_focus = 0\nfocus = ' + FAR[x] : 'auto_focus = 1'), null, (x) => (x ? FAR[x] + ' m' : 'Auto'), 0, no_blur],
-    zoom: ['Camera', 'Zoom', -1, 2, 0.1, (x) => 'zoom = ' + times(x).toFixed(3), null, (x) => times(x).toFixed(1) + '\u00d7', 0],
-    fstop: ['Camera', 'F-stop', 0, STOPS.length - 1, 1, (x) => blur(STOPS[x]), null, (x) => 'f/' + STOPS[x], 2, no_blur],
-    bokeh: ['Camera', 'Bokeh', 0, SHAPES.length, 1, (x) => (x ? ['dof = on', ...SHAPES[x - 1][2]].join('\n') : 'dof = off'), ['Off', ...SHAPES.map((s) => s[1])], null, 0],
+    mm: ['Camera', 'Focal length', 0, MM.length - 1, 1, (x) => 'focal = ' + MM[x], null, (x) => MM[x] + ' mm', MM.indexOf(OWN)],
+    shape: ['Camera', 'Bokeh', 0, SHAPES.length - 1, 1, (x) => SHAPES[x][2].join('\n'), SHAPES.map((s) => s[1]), null, 0, no_blur],
     walk: ['Player', 'Speed', 0.5, 10, 0.5, (x) => 'player_speed = ' + x, null, (x) => x.toFixed(1) + ' m/s', 4],
   };
   // (the shapes that are pictures are read before one is chosen)
@@ -409,7 +421,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   const take = (t) => { for (const k in SETS) v[k] = SETS[k][3]; for (const w of (t ?? '').trim().split(/\s+/)) { const [k, x] = w.split('='), s = SETS[k]; if (s && x !== '' && isFinite(x)) v[k] = Math.min(s[1], Math.max(s[0], +x)); } };
   const key = 'plankton_settings ' + location.pathname, q = new URLSearchParams(location.search);
   const store = (f) => { try { return f(localStorage); } catch { return null; } };
-  take(q.get('set') ?? store((s) => s.getItem(key)));
+  take(window.plankton_start?.died ? '' : q.get('set') ?? store((s) => s.getItem(key)));
   if (!q.has('PLOP_PHONE_HELD')) q.set('PLOP_PHONE_HELD', '2');
   const redraw = [];
   let went = 1, moved = false, shell = N - 1;
@@ -560,7 +572,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     if (own?.dataset.say === '0' && !waits) { state.hidden = true; return; }
     state.hidden = false;
     state.className = 'loading';
-    state.textContent = `${start.back ? 'One moment, the game goes on where it was' : own ? 'Loading' : 'Plankton Engine is loading'}: ${Math.round(window.plankton_progress * 100)} %, ${waits ? `still waiting for this (${waits} s): ` : ''}${window.plankton_step}`;
+    state.textContent = `${start.back ? 'One moment, the game goes on where it was' : start.died ? 'The device closed the page. Loading with normal settings' : own ? 'Loading' : 'Plankton Engine is loading'}: ${Math.round(window.plankton_progress * 100)} %, ${waits ? `still waiting for this (${waits} s): ` : ''}${window.plankton_step}`;
   };
   // it cannot go on: in plain words, then what the browser itself says
   const PLAIN = [
@@ -835,13 +847,13 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     window.plankton_version = version ? '?v=' + version : '';                  // (every file is asked for with it)
     for (const f of ['data/manifest.txt', 'data/game.json', 'data/look.cfg', 'data/game.plopg']) start.file(f);
     // the engine's glue: one that does not come is asked for at another address (a browser asks for the same one only once)
-    const GLUE = './plankton_engine.js?v=5b4ca99f5c';
+    const GLUE = './plankton_engine.js?v=d8b4bba3f8';
     const glue = start.tries('plankton_engine.js', (tick, signal, n) => import(n ? GLUE + (GLUE.includes('?') ? '&' : '?') + 'again=' + n : GLUE))
       .catch((e) => { throw Object.assign(e, { final: true }); });
     glue.catch(() => {});
     // the engine, counted while it comes
     start.tries('plankton_engine.wasm', async (tick, signal, n) => {
-      const r = await start.answer('./plankton_engine.wasm?v=5b4ca99f5c', signal, n);
+      const r = await start.answer('./plankton_engine.wasm?v=d8b4bba3f8', signal, n);
       const all = +document.querySelector('meta[name=plankton-engine-bytes]')?.content || 0, mb = (b) => (b / 1e6).toFixed(1);
       // (counted on a copy: only the browser's own answer lets it keep the engine made ready, for the next visit)
       const copy = r.clone().body.getReader();
