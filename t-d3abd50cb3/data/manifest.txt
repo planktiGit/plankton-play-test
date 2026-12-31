@@ -1,0 +1,8 @@
+data/game.json
+data/game.plopg
+data/look.cfg
+data/textures/1 Sky.exr
+data/textures/2 Dust.exr
+data/textures/3 Planets.exr
+data/textures/4 Rocks.exr
+# 4928350 bytes
