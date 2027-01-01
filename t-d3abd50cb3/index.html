@@ -13,7 +13,7 @@
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
 <meta name="plankton-full-screen" content="on">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="25392358">
+<meta name="plankton-engine-bytes" content="25623267">
 <!-- the version of the game's files (data/), asked for with it: a new game online never meets old files a browser still keeps. The
      engine's own is in its two addresses below (web/stamp.py, Export) -->
 <meta name="plankton-game-version" content="b91540c73c">
@@ -381,7 +381,8 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   body.panel #open { min-width: 46px; } body.panel #count { min-width: 40px; background: none; padding: 0; }
   /* (an upright phone: at the bottom, so what the sliders change is seen above) */
   @media (orientation: portrait) and (max-width: 600px) { #panel { top: auto; bottom: 0; border-radius: 12px 12px 0 0; padding: 6px 10px calc(env(safe-area-inset-bottom, 0px) + 8px); } .group { margin-top: 2px; padding-top: 4px; } .setting, .setting input { height: 34px; } }
-  @media (orientation: landscape) and (max-height: 430px) { .setting, .setting input { height: 30px; } #panel .pick button { height: 32px; } .group { margin-top: 2px; padding-top: 3px; } }
+  /* (a phone lying: the tabs stand beside Close, so that everything fits without scrolling) */
+  @media (orientation: landscape) and (max-height: 430px) { #tabs { margin: 0 104px 4px 0; } .setting, .setting input { height: 32px; } #panel .pick button { height: 32px; } .group { margin-top: 2px; padding-top: 3px; } }
   .pick { display: flex; gap: 4px; margin: 4px 0; } .pick button { flex: 1 1 0; min-width: 0; overflow: hidden; } #panel .pick button[aria-pressed=true] { background: #ffd21f; color: #111; border-color: #ffd21f; font-weight: 600; }
   #panel #shown { flex: 1 1 auto; height: 32px; }
   .setting select { flex: 1 1 auto; min-width: 0; height: 32px; padding: 0 6px; font: inherit; color: #eee; background: #23262c; border: 1px solid #666; border-radius: 9px; }
@@ -853,13 +854,13 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     window.plankton_version = version ? '?v=' + version : '';                  // (every file is asked for with it)
     for (const f of ['data/manifest.txt', 'data/game.json', 'data/look.cfg', 'data/game.plopg']) start.file(f);
     // the engine's glue: one that does not come is asked for at another address (a browser asks for the same one only once)
-    const GLUE = './plankton_engine.js?v=7771e0e02b';
+    const GLUE = './plankton_engine.js?v=deb43ef35e';
     const glue = start.tries('plankton_engine.js', (tick, signal, n) => import(n ? GLUE + (GLUE.includes('?') ? '&' : '?') + 'again=' + n : GLUE))
       .catch((e) => { throw Object.assign(e, { final: true }); });
     glue.catch(() => {});
     // the engine, counted while it comes
     start.tries('plankton_engine.wasm', async (tick, signal, n) => {
-      const r = await start.answer('./plankton_engine.wasm?v=7771e0e02b', signal, n);
+      const r = await start.answer('./plankton_engine.wasm?v=deb43ef35e', signal, n);
       const all = +document.querySelector('meta[name=plankton-engine-bytes]')?.content || 0, mb = (b) => (b / 1e6).toFixed(1);
       // (counted on a copy: only the browser's own answer lets it keep the engine made ready, for the next visit)
       const copy = r.clone().body.getReader();

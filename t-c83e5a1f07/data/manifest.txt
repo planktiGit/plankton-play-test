@@ -1,0 +1,9 @@
+data/game.json
+data/game.plopg
+data/look.cfg
+data/textures/band.png
+data/textures/blue.png
+data/textures/chart_sky.exr
+data/textures/stripes.png
+data/textures/yellow.png
+# 561935 bytes
