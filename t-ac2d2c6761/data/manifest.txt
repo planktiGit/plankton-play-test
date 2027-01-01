@@ -1,0 +1,15 @@
+data/game.json
+data/game.plopg
+data/look.cfg
+data/textures/breaking_col.exr
+data/textures/breaking_pos.exr
+data/textures/breaking_rot.exr
+data/textures/man.jpg
+data/textures/marble_bust_01_diff_1k.jpg
+data/textures/marble_bust_01_nor_gl_1k.jpg
+data/textures/sky.exr
+data/zones/fire.plopg
+data/zones/moving.plopg
+data/zones/objects.plopg
+data/zones/smoke.plopg
+# 1618315 bytes
