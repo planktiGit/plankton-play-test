@@ -1,7 +1,0 @@
-data/game.json
-data/game.plopg
-data/look.cfg
-data/textures/flag_pos.exr
-data/textures/flag_rot.exr
-data/textures/sky_partly_cloudy_2k.hdr
-# 2535054 bytes
