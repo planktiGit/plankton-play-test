@@ -13,7 +13,7 @@
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
 <meta name="plankton-full-screen" content="on">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="25623267">
+<meta name="plankton-engine-bytes" content="25723356">
 <!-- the version of the game's files (data/), asked for with it: a new game online never meets old files a browser still keeps. The
      engine's own is in its two addresses below (web/stamp.py, Export) -->
 <meta name="plankton-game-version" content="b91540c73c">
@@ -119,6 +119,11 @@ window.plankton_start = (() => {
   const stuck = store((s) => JSON.parse(s.getItem(key + ' stuck')));
   const now = { when: new Date().toLocaleString(), device: `${navigator.userAgent} | ${innerWidth} x ${innerHeight} x ${devicePixelRatio} | ${navigator.hardwareConcurrency ?? '?'} processors`, again, lines };
   let over = false, quiet = 0, step = '', seen = '';
+  // Safari takes what nobody holds any more out of the memory when much new was asked for, else many seconds later: the engine of a page just left
+  // (`leave` below) was still there beside the new one, and so was what the start itself needs for a moment only. So it is asked for: room that
+  // is never used and takes no memory itself. At once, soon after, and with every look at the start
+  const tidy = () => { if (/^Apple/.test(navigator.vendor)) try { for (let k = 0; k < 6; k++) new ArrayBuffer(128e6); } catch {} };
+  for (const ms of [0, 150, 300]) setTimeout(tidy, ms);
   // the graphics card went away (core/src/card.js) and the page started again for it: the game as it was, to go on from (once)
   const lost_key = 'plankton_lost ' + location.pathname, ses = (f) => { try { return f(sessionStorage); } catch { return null; } };
   const lost = ses((s) => JSON.parse(s.getItem(lost_key))) ?? { times: [] };
@@ -145,6 +150,7 @@ window.plankton_start = (() => {
     if (document.hidden) return;
     for (const w of [...watched]) w(dt);
     if (over) return;
+    tidy();
     quiet += dt;
     if (quiet >= SAYS) { window.plankton_page?.('waits', String(Math.floor(quiet))); note(`nothing moved for ${Math.floor(quiet)} s: ${step}`); }
     if (quiet >= (/made ready/.test(step) ? STUCK_MADE : STUCK)) restart(`nothing moved for ${Math.floor(quiet)} s: ${step}`);
@@ -177,6 +183,8 @@ window.plankton_start = (() => {
     setTimeout(go, 300);
     return true;
   };
+  // the page is left for good: no more is fetched, watched for or written down
+  const leave = () => { over = true; watched.clear(); for (const k in files) delete files[k]; };
   const end = (how) => { now.through = !how.startsWith('stopped'); note(how); over = true; };
   // `job`, given up when `tick` was not called for so many seconds; `slow`: also when all files together came slower than SLOW for a while
   // (a line that trickles: another one is often quick). tick(bytes) says what came, tick(-1) that it is all here
@@ -269,7 +277,7 @@ window.plankton_start = (() => {
   addEventListener('resize', () => note(`the page is ${innerWidth} x ${innerHeight}`));
   for (const n of ['focus', 'blur', 'pagehide', 'pageshow']) addEventListener(n, () => happen(n));
   note(again ? 'started again by itself, the light way: ' + again : 'opened');
-  return { again, died, back, lose, happen, happened, last, stuck, seen: () => store((s) => s.removeItem(key + ' stuck')), note, moved, restart, end, tries, answer, file, secs, state: (t) => { if (t.replace(/[\d.]+ s\b/g, '') !== seen) moved(); seen = t.replace(/[\d.]+ s\b/g, ''); step = t; note(t); } };
+  return { again, died, back, lose, happen, happened, last, stuck, seen: () => store((s) => s.removeItem(key + ' stuck')), note, moved, restart, leave, tidy, end, tries, answer, file, secs, state: (t) => { if (t.replace(/[\d.]+ s\b/g, '') !== seen) moved(); seen = t.replace(/[\d.]+ s\b/g, ''); step = t; note(t); } };
 })();
 // ---- ?PLOP_LOG=1 behind the address: what the console says, on the page (a phone has no console to open): the newest
 // lines, errors bold, and a first line that counts: seconds, pictures a second, the shaders (pipelines) made of those
@@ -719,6 +727,8 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
         if (start.back) window.plankton_play = true;          // (it was pressed before the graphics card went away)
       }
     } else if (what === 'running') {
+      leaves_last();
+      setTimeout(start.tidy, 1000);
       state.hidden = true;
       const cover = document.getElementById('cover');
       cover.classList.add('gone');
@@ -838,7 +848,35 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   const stop = (why) => { console.error('plankton_engine (page): ' + why); window.plankton_page('state', 'stopped|' + why); };
   // the engine says itself why it stops (page.rs). What it cannot say any more: that its memory (4 GB at most in a
   // browser) ran out; without this the page stayed on "loading" for ever
-  let mem = null;
+  let mem = null, glue_now = null;
+  // ---- the page is left ----
+  // Safari keeps the last two pages that were left, whole, for its Back button: with the one that is shown three engines, which an iPhone has no
+  // memory for (docs/NOTES.md "A page that is left"). So one that is kept gives back everything at once, and when it comes back it is loaded
+  // again, from the browser's store, with the loading screen and the game as it was saved. Not for another app, another tab or a locked screen
+  // (`visibilitychange`): the game stays there.
+  const leave = (e) => {
+    if (!e.persisted || !e.isTrusted || window.plankton_state === 'left') return;
+    window.plankton_state = 'left';
+    window.plankton_page = () => {};
+    start.leave();
+    window.plankton_card?.leave();
+    glue_now?.let_go?.();
+    mem = glue_now = kept = null;
+    start.tidy();
+    for (const c of document.querySelectorAll('canvas')) { c.width = c.height = 1; c.remove(); }
+    for (const e of [hint, left, full, home]) e.hidden = true;
+    state.hidden = false;
+    state.className = 'loading';
+    state.textContent = 'Loading';
+    let once = false;
+    const again = () => { if (document.hidden || once) return; once = true; location.reload(); };
+    addEventListener('pageshow', again);
+    document.addEventListener('visibilitychange', again);
+    setTimeout(again, 1000);                    // (a kept page's clock stands. This one's runs: it was not left after all)
+  };
+  // (after the engine's own listener, which saves the game: it is there when the game runs)
+  const leaves_last = () => { removeEventListener('pagehide', leave); addEventListener('pagehide', leave); };
+  leaves_last();
   addEventListener('error', (e) => {
     if (e.error instanceof WebAssembly.RuntimeError) stop(`${mem && mem.buffer.byteLength > 2.5e9 ? 'out of memory: the game needs more than the 4 GB a browser gives' : 'the engine broke off'} (${e.message}${mem ? ', ' + Math.round(mem.buffer.byteLength / 1e6) + ' MB in use' : ''})`);
   });
@@ -854,13 +892,13 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     window.plankton_version = version ? '?v=' + version : '';                  // (every file is asked for with it)
     for (const f of ['data/manifest.txt', 'data/game.json', 'data/look.cfg', 'data/game.plopg']) start.file(f);
     // the engine's glue: one that does not come is asked for at another address (a browser asks for the same one only once)
-    const GLUE = './plankton_engine.js?v=deb43ef35e';
+    const GLUE = './plankton_engine.js?v=9adc05a9d8';
     const glue = start.tries('plankton_engine.js', (tick, signal, n) => import(n ? GLUE + (GLUE.includes('?') ? '&' : '?') + 'again=' + n : GLUE))
       .catch((e) => { throw Object.assign(e, { final: true }); });
     glue.catch(() => {});
     // the engine, counted while it comes
     start.tries('plankton_engine.wasm', async (tick, signal, n) => {
-      const r = await start.answer('./plankton_engine.wasm?v=deb43ef35e', signal, n);
+      const r = await start.answer('./plankton_engine.wasm?v=9adc05a9d8', signal, n);
       const all = +document.querySelector('meta[name=plankton-engine-bytes]')?.content || 0, mb = (b) => (b / 1e6).toFixed(1);
       // (counted on a copy: only the browser's own answer lets it keep the engine made ready, for the next visit)
       const copy = r.clone().body.getReader();
@@ -880,7 +918,8 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
       // (all of it is here: how long a device makes it ready is not a file that does not come)
       const beat = setInterval(() => { if (came) tick(); }, 500);
       try {
-        const { default: init, longest_job } = await glue;
+        glue_now = await glue;
+        const { default: init, longest_job } = glue_now;
         window.plankton_longest_job = longest_job;    // for the checks (web/test/)
         const engine = await init({ module_or_path: r });
         here = true;

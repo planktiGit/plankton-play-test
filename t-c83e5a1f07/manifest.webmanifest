@@ -1,6 +1,6 @@
 {
- "name": "Sky shells with masks and effects",
- "short_name": "Sky shells with masks and effects",
+ "name": "Sky shells with effects",
+ "short_name": "Sky shells with effects",
  "start_url": "./",
  "scope": "./",
  "display": "fullscreen",

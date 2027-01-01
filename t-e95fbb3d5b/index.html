@@ -13,7 +13,7 @@
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
 <meta name="plankton-full-screen" content="on">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="25551989">
+<meta name="plankton-engine-bytes" content="25723356">
 <!-- the version of the game's files (data/), asked for with it: a new game online never meets old files a browser still keeps. The
      engine's own is in its two addresses below (web/stamp.py, Export) -->
 <meta name="plankton-game-version" content="27ac849062">
@@ -119,6 +119,11 @@ window.plankton_start = (() => {
   const stuck = store((s) => JSON.parse(s.getItem(key + ' stuck')));
   const now = { when: new Date().toLocaleString(), device: `${navigator.userAgent} | ${innerWidth} x ${innerHeight} x ${devicePixelRatio} | ${navigator.hardwareConcurrency ?? '?'} processors`, again, lines };
   let over = false, quiet = 0, step = '', seen = '';
+  // Safari takes what nobody holds any more out of the memory when much new was asked for, else many seconds later: the engine of a page just left
+  // (`leave` below) was still there beside the new one, and so was what the start itself needs for a moment only. So it is asked for: room that
+  // is never used and takes no memory itself. At once, soon after, and with every look at the start
+  const tidy = () => { if (/^Apple/.test(navigator.vendor)) try { for (let k = 0; k < 6; k++) new ArrayBuffer(128e6); } catch {} };
+  for (const ms of [0, 150, 300]) setTimeout(tidy, ms);
   // the graphics card went away (core/src/card.js) and the page started again for it: the game as it was, to go on from (once)
   const lost_key = 'plankton_lost ' + location.pathname, ses = (f) => { try { return f(sessionStorage); } catch { return null; } };
   const lost = ses((s) => JSON.parse(s.getItem(lost_key))) ?? { times: [] };
@@ -145,6 +150,7 @@ window.plankton_start = (() => {
     if (document.hidden) return;
     for (const w of [...watched]) w(dt);
     if (over) return;
+    tidy();
     quiet += dt;
     if (quiet >= SAYS) { window.plankton_page?.('waits', String(Math.floor(quiet))); note(`nothing moved for ${Math.floor(quiet)} s: ${step}`); }
     if (quiet >= (/made ready/.test(step) ? STUCK_MADE : STUCK)) restart(`nothing moved for ${Math.floor(quiet)} s: ${step}`);
@@ -177,6 +183,8 @@ window.plankton_start = (() => {
     setTimeout(go, 300);
     return true;
   };
+  // the page is left for good: no more is fetched, watched for or written down
+  const leave = () => { over = true; watched.clear(); for (const k in files) delete files[k]; };
   const end = (how) => { now.through = !how.startsWith('stopped'); note(how); over = true; };
   // `job`, given up when `tick` was not called for so many seconds; `slow`: also when all files together came slower than SLOW for a while
   // (a line that trickles: another one is often quick). tick(bytes) says what came, tick(-1) that it is all here
@@ -269,7 +277,7 @@ window.plankton_start = (() => {
   addEventListener('resize', () => note(`the page is ${innerWidth} x ${innerHeight}`));
   for (const n of ['focus', 'blur', 'pagehide', 'pageshow']) addEventListener(n, () => happen(n));
   note(again ? 'started again by itself, the light way: ' + again : 'opened');
-  return { again, died, back, lose, happen, happened, last, stuck, seen: () => store((s) => s.removeItem(key + ' stuck')), note, moved, restart, end, tries, answer, file, secs, state: (t) => { if (t.replace(/[\d.]+ s\b/g, '') !== seen) moved(); seen = t.replace(/[\d.]+ s\b/g, ''); step = t; note(t); } };
+  return { again, died, back, lose, happen, happened, last, stuck, seen: () => store((s) => s.removeItem(key + ' stuck')), note, moved, restart, leave, tidy, end, tries, answer, file, secs, state: (t) => { if (t.replace(/[\d.]+ s\b/g, '') !== seen) moved(); seen = t.replace(/[\d.]+ s\b/g, ''); step = t; note(t); } };
 })();
 // ---- ?PLOP_LOG=1 behind the address: what the console says, on the page (a phone has no console to open): the newest
 // lines, errors bold, and a first line that counts: seconds, pictures a second, the shaders (pipelines) made of those
@@ -352,8 +360,9 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
 }
 </script>
 <!-- The settings of the page with the blend modes (web/try/make_blend_page.py puts it into the game's index.html; the look of all_panel.html):
-     Previous / Next go from board to board, Opacity (and Mask, where the scene has masks) is every disc's, Rays the mirror's and the glass's. What it sets goes to the engine as
-     window.plankton_set (core/src/tryout.rs), kept in the page's address (`set=`) and by the browser. -->
+     Previous / Next go from board to board, Opacity (and Strength, the Mask Amount, where the scene has masks: 0 no effect, 1 as strong as the mask says) is every disc's, Rays the mirror's and the glass's. What it sets goes to the engine as
+     window.plankton_set (core/src/tryout.rs), kept in the page's address (`set=`) and by the browser.
+     Sky shells (tools/build_shell_effects_scene.py: places with `only`, `go` and `says`): the same buttons change which shells of the one sky show; the sign is a text of the page. -->
 <style>
   #note, #full, #home { display: none !important; }
   #bar { position: fixed; z-index: 3; right: calc(var(--right, 0px) + 8px); top: calc(var(--top, 0px) + 8px); display: flex; gap: 6px; }
@@ -383,17 +392,23 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   #panel > .setting:first-child { margin-top: 48px; }
   /* (an upright phone: at the bottom, so what the sliders change is seen above) */
   @media (orientation: portrait) and (max-width: 600px) { #panel { top: auto; bottom: 0; border-radius: 12px 12px 0 0; padding: 6px 10px calc(env(safe-area-inset-bottom, 0px) + 8px); } #panel > .setting:first-child { margin-top: 0; } body.panel #steps { display: none; } }
+  #says { position: fixed; z-index: 1; left: calc(var(--left, 0px) + 8px); top: calc(var(--top, 0px) + 8px); width: min(330px, calc(100vw - 168px)); box-sizing: border-box; padding: 7px 9px; font: 13px/1.28 system-ui, sans-serif; color: #eee; background: rgba(11, 18, 44, 0.78); border-radius: 9px; pointer-events: none; user-select: none; -webkit-user-select: none; }
+  #says b { color: #ffd21f; } #says b:first-child { font-size: 15px; }
+  #says[hidden] { display: none; }
+  @media (orientation: portrait) and (max-width: 600px) { #says { top: calc(var(--top, 0px) + 56px); width: calc(100vw - var(--left, 0px) - var(--right, 0px) - 16px); } }
+  @media (orientation: landscape) and (max-height: 500px) { #says { width: 300px; font-size: 12px; } }
   body.panel #open { min-width: 46px; } body.panel #count { min-width: 40px; padding: 0; }
 </style>
 <div id="bar"><div id="count" title="Pictures a second">...</div><button id="open" type="button" aria-expanded="false">Settings</button></div>
 <div id="steps"><div id="place" aria-live="polite"></div><button id="previous" type="button" title="The board before (arrow key left)">‹ Previous</button><button id="next" type="button" title="The next board (arrow key right)">Next ›</button></div>
+<div id="says" hidden></div>
 <div id="panel" hidden></div>
 <script>
 (() => {
   // the boards as the scene has them (tools/build_blend_scene.py, places.json): mode, title, x, z, turn, low, high, wide
-  const PLACES = [{ mode: 'start', title: 'All' }, ...[{"mode": "over", "title": "Over (Normal)", "x": -4.904, "z": -0.975, "turn": 78.75, "low": 0.407, "high": 2.2, "wide": 1.2}, {"mode": "add", "title": "Add", "x": -4.157, "z": -2.778, "turn": 56.25, "low": 0.407, "high": 2.2, "wide": 1.2}, {"mode": "multiply", "title": "Multiply", "x": -2.778, "z": -4.157, "turn": 33.75, "low": 0.407, "high": 2.2, "wide": 1.2}, {"mode": "screen", "title": "Screen", "x": -0.975, "z": -4.904, "turn": 11.25, "low": 0.407, "high": 2.2, "wide": 1.2}, {"mode": "max", "title": "Maximum (Lighten)", "x": 0.975, "z": -4.904, "turn": -11.25, "low": 0.407, "high": 2.2, "wide": 1.2}, {"mode": "min", "title": "Minimum (Darken)", "x": 2.778, "z": -4.157, "turn": -33.75, "low": 0.407, "high": 2.2, "wide": 1.2}, {"mode": "overlay", "title": "Overlay", "x": 4.157, "z": -2.778, "turn": -56.25, "low": 0.407, "high": 2.2, "wide": 1.2}, {"mode": "diff", "title": "Difference", "x": 4.904, "z": -0.975, "turn": -78.75, "low": 0.407, "high": 2.2, "wide": 1.2}]];
-  const MASK = false;
-  const SETS = { at: [0, PLACES.length - 1, 1, 0], opacity: [0, 1, 0.05, 1], ...(MASK && { mask: [0, 1, 0.05, 1] }), rays: [0, 1, 1, 1] };
+  const MASK = false, SHELLS = false;
+  const PLACES = [...(SHELLS ? [] : [{ mode: 'start', title: 'All' }]), ...[{"mode": "over", "title": "Over (Normal)", "x": -4.904, "z": -0.975, "turn": 78.75, "low": 0.407, "high": 2.2, "wide": 1.2}, {"mode": "add", "title": "Add", "x": -4.157, "z": -2.778, "turn": 56.25, "low": 0.407, "high": 2.2, "wide": 1.2}, {"mode": "multiply", "title": "Multiply", "x": -2.778, "z": -4.157, "turn": 33.75, "low": 0.407, "high": 2.2, "wide": 1.2}, {"mode": "screen", "title": "Screen", "x": -0.975, "z": -4.904, "turn": 11.25, "low": 0.407, "high": 2.2, "wide": 1.2}, {"mode": "max", "title": "Maximum (Lighten)", "x": 0.975, "z": -4.904, "turn": -11.25, "low": 0.407, "high": 2.2, "wide": 1.2}, {"mode": "min", "title": "Minimum (Darken)", "x": 2.778, "z": -4.157, "turn": -33.75, "low": 0.407, "high": 2.2, "wide": 1.2}, {"mode": "overlay", "title": "Overlay", "x": 4.157, "z": -2.778, "turn": -56.25, "low": 0.407, "high": 2.2, "wide": 1.2}, {"mode": "diff", "title": "Difference", "x": 4.904, "z": -0.975, "turn": -78.75, "low": 0.407, "high": 2.2, "wide": 1.2}]];
+  const SETS = { at: [0, PLACES.length - 1, 1, 0], ...(!SHELLS && { opacity: [0, 1, 0.05, 1] }), ...((MASK || SHELLS) && { strength: [0, 1, 0.05, 1] }), rays: [0, 1, 1, 1] };
   const v = {}, line = () => Object.keys(SETS).map((k) => k + '=' + v[k]).join(' ');
   const take = (t) => { for (const k in SETS) v[k] = SETS[k][3]; for (const w of (t ?? '').trim().split(/\s+/)) { const [k, x] = w.split('='), s = SETS[k]; if (s && x !== '' && isFinite(x)) v[k] = Math.min(s[1], Math.max(s[0], +x)); } v.at = Math.round(v.at); };
   const key = 'plankton_settings ' + location.pathname, q = new URLSearchParams(location.search);
@@ -405,6 +420,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   // Where the visitor stands: the board and its sign whole, between the buttons above and the stick below (0.518 to each side a metre; eyes at 1.6 m)
   const place = () => {
     const p = PLACES[v.at], d = 180 / Math.PI, high = innerHeight > innerWidth;
+    if (p.go) return p.go;
     if (p.mode === 'start') return [0, 0, 6.3, 180, high ? -6 : -2];
     const up = 0.5178 * Math.max(innerHeight / innerWidth, 9 / 16), over = Math.atan(up * (high ? 1 - 124 / innerHeight : 0.94)), under = Math.atan(up * (high ? 1 - 330 / innerHeight : 0.7));
     let far = high ? p.wide / 2 / 0.44 : 1.8, top, foot;
@@ -414,7 +430,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   };
   const keep = () => { q.set('set', line()); history.replaceState(history.state, '', '?' + q); store((o) => o.setItem(key, line())); };
   const send = () => {
-    window.plankton_set = [`in_clear = ${(1 - v.opacity).toFixed(3)}`, ...(MASK ? [`in_nomask = ${(1 - v.mask).toFixed(3)}`] : []), ['go =', went, ...place()].join(' '), 'web_traced = ' + (v.rays ? 'on' : 'off'), 'phone_held = 2'].join('\n');
+    window.plankton_set = [SHELLS ? 'shells_only = ' + (PLACES[v.at].only.join(' ') || '99') : `in_clear = ${(1 - v.opacity).toFixed(3)}`, ...(MASK ? [`in_weaker = ${(1 - v.strength).toFixed(3)}`] : SHELLS ? [`shells_strength = ${v.strength}`] : []), ['go =', went, ...place()].join(' '), 'web_traced = ' + (v.rays ? 'on' : 'off'), 'phone_held = 2'].join('\n');
     clearTimeout(late); late = setTimeout(keep, 400);               // (Safari takes 100 new addresses in 30 seconds)
     for (const f of redraw) f();
   };
@@ -437,15 +453,20 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     try { await navigator.clipboard.writeText(t); said.hidden = true; copy.textContent = 'Copied'; } catch { said.value = t; said.hidden = false; said.focus(); said.select(); copy.textContent = 'Copy this line'; }
     setTimeout(() => { copy.textContent = 'Copy settings'; }, 2500);
   } });
-  panel.append(slider('opacity', 'Opacity'), ...(MASK ? [slider('mask', 'Mask')] : []), el('div', { className: 'setting' }, el('span', { textContent: 'Rays' }), ...rays), said,
+  panel.append(...(SHELLS ? [] : [slider('opacity', 'Opacity')]), ...(MASK || SHELLS ? [slider('strength', 'Strength')] : []), el('div', { className: 'setting' }, el('span', { textContent: 'Rays' }), ...rays), said,
     el('div', { id: 'foot' }, el('button', { type: 'button', textContent: 'Reset', onclick: () => { take(''); moved = false; went++; said.hidden = true; send(); } }), copy));
   const show = (x) => { panel.hidden = !x; document.body.classList.toggle('panel', x); open.textContent = x ? 'Close' : 'Settings'; open.setAttribute('aria-expanded', x); said.hidden = true; };
   open.onclick = () => show(panel.hidden);
-  const go = (i) => { v.at = (i + PLACES.length) % PLACES.length; moved = false; went++; send(); };
+  // (the shells are all around: who has turned keeps looking there)
+  const go = (i) => { v.at = (i + PLACES.length) % PLACES.length; if (!SHELLS) { moved = false; went++; } send(); };
   document.getElementById('previous').onclick = () => go(v.at - 1);
   document.getElementById('next').onclick = () => go(v.at + 1);
   addEventListener('keydown', (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d && !e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey && !e.target.closest?.('textarea, input')) { go(v.at + d); e.preventDefault(); e.stopPropagation(); } }, { capture: true });
   redraw.push(() => { document.getElementById('place').textContent = `${PLACES[v.at].title} ${v.at + 1}\u00a0/\u00a0${PLACES.length}`; });
+  if (SHELLS) {
+    const says = document.getElementById('says');
+    redraw.push(() => { const p = PLACES[v.at]; says.hidden = false; says.replaceChildren(el('b', { textContent: p.title }), ...p.says.split('\n').flatMap((t) => { const m = /^(Look|Good|Bad): (.*)/.exec(t); return [el('br'), ...(m ? [el('b', { textContent: m[1] + ': ' }), m[2]] : [t])]; })); });
+  }
   for (const e of [panel, open, steps]) for (const k of ['pointerdown', 'touchstart', 'touchmove', 'mousedown', 'wheel', 'keydown']) e.addEventListener(k, (x) => x.stopPropagation(), { passive: true });
   setInterval(() => { try { pace = JSON.parse(window.plankton_pace); } catch { return; }
     count.textContent = Math.round(pace.reached) + (document.body.classList.contains('panel') ? '' : ' fps'); }, 250);
@@ -618,6 +639,8 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
         if (start.back) window.plankton_play = true;          // (it was pressed before the graphics card went away)
       }
     } else if (what === 'running') {
+      leaves_last();
+      setTimeout(start.tidy, 1000);
       state.hidden = true;
       const cover = document.getElementById('cover');
       cover.classList.add('gone');
@@ -737,7 +760,35 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   const stop = (why) => { console.error('plankton_engine (page): ' + why); window.plankton_page('state', 'stopped|' + why); };
   // the engine says itself why it stops (page.rs). What it cannot say any more: that its memory (4 GB at most in a
   // browser) ran out; without this the page stayed on "loading" for ever
-  let mem = null;
+  let mem = null, glue_now = null;
+  // ---- the page is left ----
+  // Safari keeps the last two pages that were left, whole, for its Back button: with the one that is shown three engines, which an iPhone has no
+  // memory for (docs/NOTES.md "A page that is left"). So one that is kept gives back everything at once, and when it comes back it is loaded
+  // again, from the browser's store, with the loading screen and the game as it was saved. Not for another app, another tab or a locked screen
+  // (`visibilitychange`): the game stays there.
+  const leave = (e) => {
+    if (!e.persisted || !e.isTrusted || window.plankton_state === 'left') return;
+    window.plankton_state = 'left';
+    window.plankton_page = () => {};
+    start.leave();
+    window.plankton_card?.leave();
+    glue_now?.let_go?.();
+    mem = glue_now = kept = null;
+    start.tidy();
+    for (const c of document.querySelectorAll('canvas')) { c.width = c.height = 1; c.remove(); }
+    for (const e of [hint, left, full, home]) e.hidden = true;
+    state.hidden = false;
+    state.className = 'loading';
+    state.textContent = 'Loading';
+    let once = false;
+    const again = () => { if (document.hidden || once) return; once = true; location.reload(); };
+    addEventListener('pageshow', again);
+    document.addEventListener('visibilitychange', again);
+    setTimeout(again, 1000);                    // (a kept page's clock stands. This one's runs: it was not left after all)
+  };
+  // (after the engine's own listener, which saves the game: it is there when the game runs)
+  const leaves_last = () => { removeEventListener('pagehide', leave); addEventListener('pagehide', leave); };
+  leaves_last();
   addEventListener('error', (e) => {
     if (e.error instanceof WebAssembly.RuntimeError) stop(`${mem && mem.buffer.byteLength > 2.5e9 ? 'out of memory: the game needs more than the 4 GB a browser gives' : 'the engine broke off'} (${e.message}${mem ? ', ' + Math.round(mem.buffer.byteLength / 1e6) + ' MB in use' : ''})`);
   });
@@ -753,13 +804,13 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     window.plankton_version = version ? '?v=' + version : '';                  // (every file is asked for with it)
     for (const f of ['data/manifest.txt', 'data/game.json', 'data/look.cfg', 'data/game.plopg']) start.file(f);
     // the engine's glue: one that does not come is asked for at another address (a browser asks for the same one only once)
-    const GLUE = './plankton_engine.js?v=c4a1b4e37e';
+    const GLUE = './plankton_engine.js?v=9adc05a9d8';
     const glue = start.tries('plankton_engine.js', (tick, signal, n) => import(n ? GLUE + (GLUE.includes('?') ? '&' : '?') + 'again=' + n : GLUE))
       .catch((e) => { throw Object.assign(e, { final: true }); });
     glue.catch(() => {});
     // the engine, counted while it comes
     start.tries('plankton_engine.wasm', async (tick, signal, n) => {
-      const r = await start.answer('./plankton_engine.wasm?v=c4a1b4e37e', signal, n);
+      const r = await start.answer('./plankton_engine.wasm?v=9adc05a9d8', signal, n);
       const all = +document.querySelector('meta[name=plankton-engine-bytes]')?.content || 0, mb = (b) => (b / 1e6).toFixed(1);
       // (counted on a copy: only the browser's own answer lets it keep the engine made ready, for the next visit)
       const copy = r.clone().body.getReader();
@@ -779,7 +830,8 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
       // (all of it is here: how long a device makes it ready is not a file that does not come)
       const beat = setInterval(() => { if (came) tick(); }, 500);
       try {
-        const { default: init, longest_job } = await glue;
+        glue_now = await glue;
+        const { default: init, longest_job } = glue_now;
         window.plankton_longest_job = longest_job;    // for the checks (web/test/)
         const engine = await init({ module_or_path: r });
         here = true;
