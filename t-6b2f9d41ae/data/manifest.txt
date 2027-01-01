@@ -1,0 +1,15 @@
+data/game.json
+data/game.plopg
+data/look.cfg
+data/prepared/chart_f16a84ab80f0.dds
+data/prepared/sign_pixelate_78aea16c546a.dds
+data/prepared/textures.json
+data/textures/band.png
+data/textures/sign_add.png
+data/textures/sign_color_split.png
+data/textures/sign_kaleidoscope.png
+data/textures/sign_multiply.png
+data/textures/sign_ripple.png
+data/textures/sign_zoom.png
+data/textures/sky.exr
+# 918915 bytes

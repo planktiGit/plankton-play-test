@@ -13,7 +13,7 @@
 <!-- the Full screen button and, in an iPhone's browser, the line about the Home Screen: on / off (Export: PLOP Game Out) -->
 <meta name="plankton-full-screen" content="on">
 <!-- the size of plankton_engine.wasm (build_web.sh), for the bar while it downloads -->
-<meta name="plankton-engine-bytes" content="25392358">
+<meta name="plankton-engine-bytes" content="25551989">
 <!-- the version of the game's files (data/), asked for with it: a new game online never meets old files a browser still keeps. The
      engine's own is in its two addresses below (web/stamp.py, Export) -->
 <meta name="plankton-game-version" content="27ac849062">
@@ -352,7 +352,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
 }
 </script>
 <!-- The settings of the page with the blend modes (web/try/make_blend_page.py puts it into the game's index.html; the look of all_panel.html):
-     Previous / Next go from board to board, Opacity is every disc's, Rays the mirror's and the glass's. What it sets goes to the engine as
+     Previous / Next go from board to board, Opacity (and Mask, where the scene has masks) is every disc's, Rays the mirror's and the glass's. What it sets goes to the engine as
      window.plankton_set (core/src/tryout.rs), kept in the page's address (`set=`) and by the browser. -->
 <style>
   #note, #full, #home { display: none !important; }
@@ -377,8 +377,8 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   #steps[hidden] { display: none; }
   @media (orientation: portrait) { #steps { bottom: calc(var(--bottom, 0px) + 76px); right: calc(var(--right, 0px) + 12px); } }
   #steps button { flex: 0 0 84px; height: 52px; margin: 0; padding: 0; font: inherit; font-weight: 600; color: #eee; border: 1px solid #bbb; border-radius: 11px; background: rgba(0, 0, 0, 0.65); cursor: pointer; touch-action: manipulation; }
-  #steps div { flex: 0 0 100%; height: 22px; box-sizing: border-box; padding: 0 6px; line-height: 22px; text-align: center; white-space: nowrap; text-overflow: ellipsis; border-radius: 8px; background: rgba(0, 0, 0, 0.55); overflow: hidden; pointer-events: none; }
-  @media (orientation: landscape) and (max-height: 500px) { #steps { right: 44.5vw; bottom: calc(var(--bottom, 0px) + 8px); width: 298px; flex-wrap: nowrap; align-items: center; } #steps button { flex: 0 0 80px; height: 44px; } #steps div { flex: 0 1 126px; padding: 0 2px; font-size: 12px; } } /* a phone on its side: one row left of the signs, which reach nearly to the bottom */
+  #steps div { flex: 0 0 100%; min-height: 22px; box-sizing: border-box; padding: 3px 6px; line-height: 16px; text-align: center; text-wrap: balance; border-radius: 8px; background: rgba(0, 0, 0, 0.55); pointer-events: none; }
+  @media (orientation: landscape) and (max-height: 500px) { #steps { right: 44.5vw; bottom: calc(var(--bottom, 0px) + 8px); width: 298px; flex-wrap: nowrap; align-items: center; } #steps button { flex: 0 0 80px; height: 44px; } #steps div { flex: 0 1 126px; min-height: 40px; padding: 4px 2px; font-size: 12px; display: flex; align-items: center; justify-content: center; } } /* a phone on its side: one row left of the signs, which reach nearly to the bottom */
   @media (orientation: landscape) and (max-height: 500px) { body.panel #steps { display: none; } }   /* (a phone lying: the open settings need their place) */
   #panel > .setting:first-child { margin-top: 48px; }
   /* (an upright phone: at the bottom, so what the sliders change is seen above) */
@@ -392,7 +392,8 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
 (() => {
   // the boards as the scene has them (tools/build_blend_scene.py, places.json): mode, title, x, z, turn, low, high, wide
   const PLACES = [{ mode: 'start', title: 'All' }, ...[{"mode": "over", "title": "Over (Normal)", "x": -4.904, "z": -0.975, "turn": 78.75, "low": 0.407, "high": 2.2, "wide": 1.2}, {"mode": "add", "title": "Add", "x": -4.157, "z": -2.778, "turn": 56.25, "low": 0.407, "high": 2.2, "wide": 1.2}, {"mode": "multiply", "title": "Multiply", "x": -2.778, "z": -4.157, "turn": 33.75, "low": 0.407, "high": 2.2, "wide": 1.2}, {"mode": "screen", "title": "Screen", "x": -0.975, "z": -4.904, "turn": 11.25, "low": 0.407, "high": 2.2, "wide": 1.2}, {"mode": "max", "title": "Maximum (Lighten)", "x": 0.975, "z": -4.904, "turn": -11.25, "low": 0.407, "high": 2.2, "wide": 1.2}, {"mode": "min", "title": "Minimum (Darken)", "x": 2.778, "z": -4.157, "turn": -33.75, "low": 0.407, "high": 2.2, "wide": 1.2}, {"mode": "overlay", "title": "Overlay", "x": 4.157, "z": -2.778, "turn": -56.25, "low": 0.407, "high": 2.2, "wide": 1.2}, {"mode": "diff", "title": "Difference", "x": 4.904, "z": -0.975, "turn": -78.75, "low": 0.407, "high": 2.2, "wide": 1.2}]];
-  const SETS = { at: [0, PLACES.length - 1, 1, 0], opacity: [0, 1, 0.05, 1], rays: [0, 1, 1, 1] };
+  const MASK = false;
+  const SETS = { at: [0, PLACES.length - 1, 1, 0], opacity: [0, 1, 0.05, 1], ...(MASK && { mask: [0, 1, 0.05, 1] }), rays: [0, 1, 1, 1] };
   const v = {}, line = () => Object.keys(SETS).map((k) => k + '=' + v[k]).join(' ');
   const take = (t) => { for (const k in SETS) v[k] = SETS[k][3]; for (const w of (t ?? '').trim().split(/\s+/)) { const [k, x] = w.split('='), s = SETS[k]; if (s && x !== '' && isFinite(x)) v[k] = Math.min(s[1], Math.max(s[0], +x)); } v.at = Math.round(v.at); };
   const key = 'plankton_settings ' + location.pathname, q = new URLSearchParams(location.search);
@@ -413,7 +414,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   };
   const keep = () => { q.set('set', line()); history.replaceState(history.state, '', '?' + q); store((o) => o.setItem(key, line())); };
   const send = () => {
-    window.plankton_set = [`in_clear = ${(1 - v.opacity).toFixed(3)}`, ['go =', went, ...place()].join(' '), 'web_traced = ' + (v.rays ? 'on' : 'off'), 'phone_held = 2'].join('\n');
+    window.plankton_set = [`in_clear = ${(1 - v.opacity).toFixed(3)}`, ...(MASK ? [`in_nomask = ${(1 - v.mask).toFixed(3)}`] : []), ['go =', went, ...place()].join(' '), 'web_traced = ' + (v.rays ? 'on' : 'off'), 'phone_held = 2'].join('\n');
     clearTimeout(late); late = setTimeout(keep, 400);               // (Safari takes 100 new addresses in 30 seconds)
     for (const f of redraw) f();
   };
@@ -421,8 +422,11 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   addEventListener('resize', () => { if (!moved) { went++; send(); } });
   const el = (tag, more = {}, ...kids) => { const e = Object.assign(document.createElement(tag), more); e.append(...kids); return e; };
   const [panel, open, count, steps] = ['panel', 'open', 'count', 'steps'].map((i) => document.getElementById(i));
-  const s = el('input', { type: 'range', id: 'is_opacity', min: 0, max: 1, step: 0.05, oninput: () => { v.opacity = +s.value; send(); } }), n = el('output');
-  redraw.push(() => { s.value = v.opacity; n.textContent = v.opacity.toFixed(2); });
+  const slider = (k, name) => {
+    const i = el('input', { type: 'range', id: 'is_' + k, min: 0, max: 1, step: 0.05, oninput: () => { v[k] = +i.value; send(); } }), n = el('output');
+    redraw.push(() => { i.value = v[k]; n.textContent = v[k].toFixed(2); });
+    return el('label', { className: 'setting' }, el('span', { textContent: name }), i, n);
+  };
   const rays = ['Off', 'On'].map((t, i) => el('button', { type: 'button', textContent: t, onclick: () => { v.rays = i; send(); } }));
   redraw.push(() => rays.forEach((e, i) => { e.classList.toggle('on', v.rays === i); e.setAttribute('aria-pressed', v.rays === i); }));
   const said = el('textarea', { id: 'said', readOnly: true, hidden: true });
@@ -433,7 +437,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     try { await navigator.clipboard.writeText(t); said.hidden = true; copy.textContent = 'Copied'; } catch { said.value = t; said.hidden = false; said.focus(); said.select(); copy.textContent = 'Copy this line'; }
     setTimeout(() => { copy.textContent = 'Copy settings'; }, 2500);
   } });
-  panel.append(el('label', { className: 'setting' }, el('span', { textContent: 'Opacity' }), s, n), el('div', { className: 'setting' }, el('span', { textContent: 'Rays' }), ...rays), said,
+  panel.append(slider('opacity', 'Opacity'), ...(MASK ? [slider('mask', 'Mask')] : []), el('div', { className: 'setting' }, el('span', { textContent: 'Rays' }), ...rays), said,
     el('div', { id: 'foot' }, el('button', { type: 'button', textContent: 'Reset', onclick: () => { take(''); moved = false; went++; said.hidden = true; send(); } }), copy));
   const show = (x) => { panel.hidden = !x; document.body.classList.toggle('panel', x); open.textContent = x ? 'Close' : 'Settings'; open.setAttribute('aria-expanded', x); said.hidden = true; };
   open.onclick = () => show(panel.hidden);
@@ -441,7 +445,7 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
   document.getElementById('previous').onclick = () => go(v.at - 1);
   document.getElementById('next').onclick = () => go(v.at + 1);
   addEventListener('keydown', (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d && !e.repeat && !e.altKey && !e.ctrlKey && !e.metaKey && !e.target.closest?.('textarea, input')) { go(v.at + d); e.preventDefault(); e.stopPropagation(); } }, { capture: true });
-  redraw.push(() => { document.getElementById('place').textContent = `${PLACES[v.at].title} ${v.at + 1} / ${PLACES.length}`; });
+  redraw.push(() => { document.getElementById('place').textContent = `${PLACES[v.at].title} ${v.at + 1}\u00a0/\u00a0${PLACES.length}`; });
   for (const e of [panel, open, steps]) for (const k of ['pointerdown', 'touchstart', 'touchmove', 'mousedown', 'wheel', 'keydown']) e.addEventListener(k, (x) => x.stopPropagation(), { passive: true });
   setInterval(() => { try { pace = JSON.parse(window.plankton_pace); } catch { return; }
     count.textContent = Math.round(pace.reached) + (document.body.classList.contains('panel') ? '' : ' fps'); }, 250);
@@ -749,13 +753,13 @@ if (!Element.prototype.requestPointerLock) Element.prototype.requestPointerLock 
     window.plankton_version = version ? '?v=' + version : '';                  // (every file is asked for with it)
     for (const f of ['data/manifest.txt', 'data/game.json', 'data/look.cfg', 'data/game.plopg']) start.file(f);
     // the engine's glue: one that does not come is asked for at another address (a browser asks for the same one only once)
-    const GLUE = './plankton_engine.js?v=7771e0e02b';
+    const GLUE = './plankton_engine.js?v=c4a1b4e37e';
     const glue = start.tries('plankton_engine.js', (tick, signal, n) => import(n ? GLUE + (GLUE.includes('?') ? '&' : '?') + 'again=' + n : GLUE))
       .catch((e) => { throw Object.assign(e, { final: true }); });
     glue.catch(() => {});
     // the engine, counted while it comes
     start.tries('plankton_engine.wasm', async (tick, signal, n) => {
-      const r = await start.answer('./plankton_engine.wasm?v=7771e0e02b', signal, n);
+      const r = await start.answer('./plankton_engine.wasm?v=c4a1b4e37e', signal, n);
       const all = +document.querySelector('meta[name=plankton-engine-bytes]')?.content || 0, mb = (b) => (b / 1e6).toFixed(1);
       // (counted on a copy: only the browser's own answer lets it keep the engine made ready, for the next visit)
       const copy = r.clone().body.getReader();

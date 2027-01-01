@@ -1,0 +1,12 @@
+{
+ "textures/chart.png": {
+  "file": "chart_f16a84ab80f0.dds",
+  "kind": "colour",
+  "size": 1024
+ },
+ "textures/sign_pixelate.png": {
+  "file": "sign_pixelate_78aea16c546a.dds",
+  "kind": "colour",
+  "size": 1024
+ }
+}
